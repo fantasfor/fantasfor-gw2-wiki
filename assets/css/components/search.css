@@ -1,0 +1,87 @@
+.search-box{display:flex;gap:10px}
+.search-box input{flex:1;padding:10px 12px;border:1px solid rgba(255,255,255,.04);background:rgba(0,0,0,.18);color:var(--text)}
+
+/* Busca geral da barra lateral (assets/js/search.js) e botão "Copiar link" (assets/js/share.js) */
+.sidebar-search-results {
+  max-height: min(72vh, 560px);
+}
+
+.sidebar-search-group + .sidebar-search-group {
+  border-top: 1px solid #3a3d40;
+}
+
+.sidebar-search-group-title {
+  position: sticky;
+  top: 0;
+  z-index: 1;
+  padding: 6px 10px 4px;
+  background: #161717;
+  color: #e2463f;
+  font-size: 0.68rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.sidebar-search-group-title small {
+  color: var(--muted);
+  font-weight: 400;
+}
+
+a.sidebar-search-result {
+  padding: 6px 10px;
+  text-decoration: none;
+}
+
+.sidebar-search-result img,
+.sidebar-search-noicon {
+  grid-row: auto;
+  width: 28px;
+  height: 28px;
+}
+
+.sidebar-search-noicon {
+  display: block;
+  border: 1px solid #3a3d40;
+  background: #191a1a;
+}
+
+.sidebar-search-result strong {
+  font-size: 0.84rem;
+  font-weight: 600;
+}
+
+.sidebar-search-more {
+  display: block;
+  padding: 5px 10px 8px 46px;
+  color: #f08a7a;
+  font-size: 0.74rem;
+  text-decoration: none;
+}
+
+.sidebar-search-more:hover,
+.sidebar-search-more:focus-visible {
+  text-decoration: underline;
+  outline: none;
+}
+
+.copy-link-btn {
+  justify-self: start;
+  align-self: flex-start;
+  padding: 4px 10px;
+  font-size: 0.76rem;
+}
+
+.item-modal-copy {
+  margin-top: 8px;
+}
+
+.creature-card .copy-link-btn,
+.poi-card .copy-link-btn {
+  margin-top: 8px;
+}
+
+.creature-card.is-target {
+  border-color: #b83a32;
+  box-shadow: 0 0 0 1px #b83a32;
+}

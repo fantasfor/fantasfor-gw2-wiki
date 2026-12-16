@@ -1,0 +1,207 @@
+.home-page {
+	width: min(100%, 1180px);
+	margin: 0 auto;
+	padding: 24px 32px 48px;
+}
+
+.home-intro{padding:28px}
+.home .page-content p{max-width:860px}
+
+@media (max-width: 720px) {
+	.home-page {
+		padding: 16px 14px 32px;
+	}
+}
+
+/* v1.0.1: feed e notas centralizados (antes ficavam presos à esquerda) */
+.home-page .home-feed,
+.home-page .home-updates {
+	margin-left: auto;
+	margin-right: auto;
+}
+
+/* ícones da página inicial: todos no mesmo branco do ícone de Talentos (assets/img/home-icons,
+   gerados por tools/build_home_icons.py); textos e molduras também iguais */
+.home-quick-nav .home-nav-square {
+	color: #cecece;
+	font: inherit;
+	background: none;
+	border: 0;
+	padding: 0;
+	cursor: pointer;
+}
+
+.home-quick-nav .home-nav-box {
+	border-color: #686e73;
+}
+
+.home-quick-nav .home-nav-square:hover .home-nav-text,
+.home-quick-nav .home-nav-square:focus-visible .home-nav-text {
+	color: #f3efe8;
+}
+
+.home-quick-nav .home-nav-square:focus-visible {
+	outline: none;
+}
+
+.home-quick-nav .home-nav-square:focus-visible .home-nav-box {
+	border-color: #b83a32;
+}
+
+/* 3 servidores em destaque (home-servers.js), logo abaixo do "Bem-vindo" */
+.home-servers {
+	max-width: 900px;
+	margin: 18px 0 0;
+}
+
+.home-servers[hidden] {
+	display: none;
+}
+
+.home-servers-head {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: baseline;
+	justify-content: space-between;
+	gap: 6px 12px;
+	margin-bottom: 10px;
+}
+
+.home-servers-head h2 {
+	margin: 0;
+	font-family: Cinzel, serif;
+	font-size: 1.1rem;
+	color: #e8c26a;
+}
+
+.home-servers-all {
+	color: var(--accent);
+	font-size: 0.85rem;
+	text-decoration: none;
+}
+
+.home-servers-all:hover {
+	text-decoration: underline;
+}
+
+.home-servers-list {
+	display: grid;
+	grid-template-columns: repeat(3, minmax(0, 1fr));
+	gap: 10px;
+}
+
+.home-srv-card {
+	display: flex;
+	gap: 10px;
+	min-width: 0;
+	padding: 10px;
+	border: 1px solid #3a3d40;
+	background: #141515;
+	color: var(--text);
+	text-decoration: none;
+	transition: border-color 160ms ease;
+}
+
+.home-srv-card:hover,
+.home-srv-card:focus-visible {
+	border-color: var(--accent);
+	outline: none;
+}
+
+.home-srv-card.is-boosted {
+	border-color: #e8c26a;
+	background: linear-gradient(100deg, rgba(232, 194, 106, 0.1), #141515 55%);
+}
+
+.home-srv-icon {
+	flex: none;
+	width: 52px;
+	height: 52px;
+	border: 1px solid #686e73;
+	background: #0d0d0d;
+	object-fit: cover;
+}
+
+.home-srv-body {
+	display: grid;
+	align-content: start;
+	gap: 4px;
+	min-width: 0;
+}
+
+.home-srv-name {
+	overflow: hidden;
+	color: #e8c26a;
+	font-family: Cinzel, serif;
+	font-size: 0.9rem;
+	text-overflow: ellipsis;
+	white-space: nowrap;
+}
+
+.home-srv-meta {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	gap: 4px 10px;
+	font-size: 0.78rem;
+}
+
+.home-srv-players {
+	font-weight: 700;
+}
+
+.home-srv-tags {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 4px;
+}
+
+.home-srv-boost {
+	border-color: #e8c26a !important;
+	color: #e8c26a !important;
+}
+
+@media (max-width: 760px) {
+	.home-servers-list {
+		grid-template-columns: 1fr;
+	}
+}
+
+/* lista de páginas favoritas (usada no filtro Favoritos da página Comunidade) */
+.cm-fav-pages h2 {
+	margin: 0 0 12px;
+	color: #e8c26a;
+	font-family: Cinzel, serif;
+	font-size: 1.05rem;
+}
+
+.home-fav-list {
+	display: grid;
+	grid-template-columns: repeat(auto-fill, minmax(170px, 1fr));
+	gap: 8px;
+}
+
+.home-fav-link {
+	display: flex;
+	align-items: center;
+	gap: 10px;
+	min-height: 44px;
+	padding: 6px 10px;
+	border: 1px solid #686e73;
+	background: #191a1a;
+	color: var(--text);
+	font-size: 0.86rem;
+	text-decoration: none;
+}
+
+.home-fav-link:hover,
+.home-fav-link:focus-visible {
+	border-color: #e8c26a;
+	outline: none;
+}
+
+.home-fav-link img {
+	width: 26px;
+	height: 26px;
+	object-fit: contain;
+}

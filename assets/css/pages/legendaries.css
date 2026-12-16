@@ -1,0 +1,119 @@
+/* Itens lendários (#lendarias): assets/js/pages/legendaries.js */
+.leg-cats {
+  margin-bottom: 12px;
+}
+
+.leg-filters select[hidden] {
+  display: none;
+}
+
+.leg-list {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 320px), 1fr));
+  gap: 12px;
+  align-items: start;
+}
+
+.leg-card {
+  display: grid;
+  gap: 8px;
+  min-width: 0;
+  padding: 12px;
+  border: 1px solid #3a3d40;
+  border-top: 2px solid var(--legendary);
+  background: linear-gradient(180deg, rgba(168, 85, 247, 0.07), #141515 70px);
+}
+
+.leg-card.is-target {
+  border-color: var(--gold);
+  box-shadow: 0 0 0 1px var(--gold);
+}
+
+.leg-card header {
+  display: grid;
+  grid-template-columns: 56px minmax(0, 1fr) auto;
+  gap: 12px;
+  align-items: center;
+}
+
+.leg-icon {
+  width: 56px;
+  height: 56px;
+  border: 2px solid var(--legendary);
+  box-shadow: 0 0 10px rgba(168, 85, 247, 0.35);
+}
+
+.leg-title h3 {
+  margin: 0;
+  color: #d3a8ff;
+  font-family: Cinzel, serif;
+  font-size: 1rem;
+  line-height: 1.25;
+}
+
+.leg-type {
+  color: var(--muted);
+  font-size: 0.76rem;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+}
+
+.leg-max {
+  align-self: start;
+  padding: 1px 7px;
+  border: 1px solid #4a6b8a;
+  color: #8fc1ef;
+  font-size: 0.7rem;
+  white-space: nowrap;
+  cursor: help;
+}
+
+.leg-facts {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+}
+
+.leg-facts span {
+  padding: 1px 7px;
+  border: 1px solid #3a3d40;
+  color: #d9d2c5;
+  font-size: 0.74rem;
+}
+
+.leg-desc {
+  margin: 0;
+  color: #cfc8bb;
+  font-size: 0.84rem;
+  font-style: italic;
+  line-height: 1.5;
+  white-space: pre-line;
+}
+
+.leg-bonus {
+  color: #d9d2c5;
+  font-size: 0.8rem;
+}
+
+.leg-bonus strong {
+  color: var(--gold);
+}
+
+.leg-bonus ol {
+  margin: 4px 0 0;
+  padding-left: 20px;
+  list-style: decimal;
+}
+
+.leg-card footer {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  align-items: center;
+}
+
+.leg-card footer .copy-link-btn {
+  padding: 3px 10px;
+  font-size: 0.72rem;
+  min-height: 0;
+}

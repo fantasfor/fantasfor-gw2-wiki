@@ -1,0 +1,17 @@
+__pycache__/
+
+# segredos e chaves (nunca enviar ao GitHub)
+.dev.vars
+.dev.vars.*
+!.dev.vars.example
+.env
+.env.*
+*.pem
+*.key
+conta-de-servico*.json
+*firebase-adminsdk*.json
+client_secret*.json
+.claude/settings.local.json
+
+# cache das respostas da API do GW2 (tools/build_gw2_data.py)
+tools/.cache/

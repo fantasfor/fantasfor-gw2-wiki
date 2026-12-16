@@ -1,0 +1,23 @@
+<section class="items-page gp-page maps-page">
+  <div class="items-header">
+    <h1 data-i18n="maps.title">Mapas e zonas</h1>
+    <p class="items-subtitle" data-i18n="maps.subtitle"></p>
+  </div>
+
+  <section class="gw-how">
+    <h2 data-i18n="maps.howTitle">Completar mapas</h2>
+    <ul>
+      <li data-i18n-html="maps.how1"></li>
+      <li data-i18n-html="maps.how2"></li>
+      <li data-i18n-html="maps.how3"></li>
+    </ul>
+  </section>
+
+  <div class="guide-chips" id="maps-regions" role="group"></div>
+  <div class="items-filters">
+    <input type="search" id="maps-search" class="items-search-input" placeholder="Buscar mapa ou waypoint..." data-i18n-placeholder="maps.search" aria-label="Buscar" data-i18n-aria="maps.search" autocomplete="off" />
+    <select id="maps-type" class="items-filter-select" aria-label="Tipo" data-i18n-aria="maps.typeAny"></select>
+    <div class="items-stats"><span id="maps-count" data-i18n="site.loading">Carregando...</span></div>
+  </div>
+  <div id="maps-list"></div>
+</section>

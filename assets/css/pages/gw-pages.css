@@ -1,0 +1,560 @@
+/* Páginas Cofre, Conquistas, Receitas, Mapas, Montarias e Comandos (assets/js/pages/vault.js ... commands.js) */
+
+/* ------------------------------------------------ cores de raridade (como no jogo) */
+.rar-Junk { --rar: #aaa; }
+.rar-Basic { --rar: #e6e6e6; }
+.rar-Fine { --rar: #62a4da; }
+.rar-Masterwork { --rar: #1a9306; }
+.rar-Rare { --rar: #fcd00b; }
+.rar-Exotic { --rar: #ffa405; }
+.rar-Ascended { --rar: #fb3e8d; }
+.rar-Legendary { --rar: #a855f7; }
+
+/* ------------------------------------------------ peças comuns */
+.gp-list {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 320px), 1fr));
+  gap: 12px;
+  align-items: start;
+}
+
+.gp-card {
+  display: grid;
+  gap: 8px;
+  min-width: 0;
+  padding: 12px;
+  border: 1px solid #3a3d40;
+  border-top: 2px solid var(--rar, #3a3d40);
+  background: #141515;
+}
+
+.gp-card.is-target {
+  border-color: var(--gold);
+  box-shadow: 0 0 0 1px var(--gold);
+}
+
+.gp-card > header {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  gap: 10px;
+  align-items: center;
+}
+
+.gp-card > header:not(:has(img, .game-icon-empty)) {
+  grid-template-columns: minmax(0, 1fr) auto;
+}
+
+.gp-icon {
+  width: 48px;
+  height: 48px;
+  border: 1px solid var(--rar, #3a3d40);
+  background: #0e0f0f;
+}
+
+.gp-title h3,
+.gp-title h2 {
+  margin: 0;
+  font-size: 16px;
+  line-height: 1.25;
+  color: var(--rar, #f1f1f1);
+  overflow-wrap: anywhere;
+}
+
+.gp-title h2 {
+  font-size: 22px;
+}
+
+.gp-title small {
+  color: #a9adb1;
+  font-weight: 400;
+}
+
+.gp-sub {
+  display: block;
+  color: #a9adb1;
+  font-size: 13px;
+}
+
+.gp-desc {
+  margin: 0;
+  color: #d6d8da;
+  font-size: 14px;
+  white-space: pre-line;
+}
+
+.gp-note {
+  margin: 0;
+  color: #a9adb1;
+  font-size: 13px;
+}
+
+.gp-card footer {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 10px;
+}
+
+.gp-group {
+  margin-bottom: 18px;
+}
+
+.gp-group h2 {
+  margin: 0 0 8px;
+  font-size: 18px;
+}
+
+.gp-group h2 small {
+  color: #a9adb1;
+  font-weight: 400;
+}
+
+.gp-tabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-bottom: 10px;
+  border-bottom: 1px solid #3a3d40;
+}
+
+.gp-tab {
+  padding: 8px 14px;
+  border: 0;
+  border-bottom: 2px solid transparent;
+  background: none;
+  color: #c8cbce;
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.gp-tab.is-active {
+  border-bottom-color: var(--accent);
+  color: #fff;
+}
+
+/* ------------------------------------------------ cofre */
+.vault-season {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 4px 14px;
+  margin-bottom: 14px;
+  padding: 10px 14px;
+  border-left: 3px solid var(--gold);
+  background: #1b1c1d;
+}
+
+.vault-season strong {
+  color: var(--gold);
+  font-size: 18px;
+}
+
+.vault-season span {
+  color: #c8cbce;
+  font-size: 14px;
+}
+
+.vault-left {
+  font-weight: 700;
+}
+
+.vault-acclaim {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  color: #b9e3ff;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.vault-obj {
+  display: grid;
+  gap: 4px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.vault-obj li {
+  display: grid;
+  grid-template-columns: 64px minmax(0, 1fr) auto;
+  gap: 10px;
+  align-items: center;
+  padding: 6px 10px;
+  background: #1b1c1d;
+}
+
+.vault-obj .sk-tag {
+  justify-self: start;
+}
+
+/* ------------------------------------------------ conquistas */
+.ach-layout {
+  display: grid;
+  grid-template-columns: 260px minmax(0, 1fr);
+  gap: 14px;
+  align-items: start;
+  margin-top: 12px;
+}
+
+.ach-cats {
+  display: grid;
+  gap: 3px;
+  max-height: 75vh;
+  overflow: auto;
+}
+
+.ach-cat {
+  display: grid;
+  grid-template-columns: 32px minmax(0, 1fr);
+  gap: 8px;
+  align-items: center;
+  padding: 6px 8px;
+  border: 1px solid transparent;
+  background: #1b1c1d;
+  color: #e6e6e6;
+  font: inherit;
+  font-size: 14px;
+  text-align: left;
+  cursor: pointer;
+}
+
+.ach-cat small {
+  display: block;
+  color: #8d9196;
+  font-size: 12px;
+}
+
+.ach-cat.is-active {
+  border-color: var(--accent);
+  background: rgba(226, 70, 63, 0.14);
+}
+
+.ach-cat-icon {
+  width: 32px;
+  height: 32px;
+}
+
+.ach-head {
+  display: flex;
+  gap: 12px;
+  align-items: center;
+  margin-bottom: 8px;
+}
+
+.ach-head h2 {
+  margin: 0;
+  font-size: 20px;
+}
+
+.ach-head p {
+  margin: 2px 0 0;
+  color: #a9adb1;
+  font-size: 14px;
+}
+
+.ach-req {
+  margin: 0;
+  font-size: 14px;
+}
+
+.ach-flags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+  justify-content: flex-end;
+}
+
+.ach-tiers {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.ach-tiers li {
+  display: grid;
+  padding: 3px 8px;
+  background: #1b1c1d;
+  font-size: 13px;
+  text-align: center;
+}
+
+.ach-tiers small {
+  color: var(--gold);
+}
+
+.ach-bits {
+  margin: 0;
+  padding-left: 20px;
+  font-size: 13px;
+  columns: 2 200px;
+}
+
+.ach-rews {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  align-items: center;
+  font-size: 13px;
+}
+
+.ach-rew {
+  display: inline-flex;
+  gap: 6px;
+  align-items: center;
+  padding: 2px 8px 2px 2px;
+  background: #1b1c1d;
+  color: var(--rar, #e6e6e6);
+}
+
+.ach-rew-icon {
+  width: 24px;
+  height: 24px;
+}
+
+/* ------------------------------------------------ receitas */
+.rec-lv {
+  padding: 2px 8px;
+  background: #1b1c1d;
+  color: var(--gold);
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+
+.rec-ings {
+  display: grid;
+  gap: 4px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  font-size: 14px;
+}
+
+.rec-ings li {
+  display: grid;
+  grid-template-columns: 28px 44px minmax(0, 1fr);
+  gap: 8px;
+  align-items: center;
+}
+
+.rec-ing-icon {
+  width: 28px;
+  height: 28px;
+  border: 1px solid var(--rar, #3a3d40);
+}
+
+.rec-n {
+  color: #a9adb1;
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+
+.rec-ing-name,
+.rec-ing-name a {
+  color: var(--rar, #e6e6e6);
+  overflow-wrap: anywhere;
+}
+
+.rec-ing-name a {
+  text-decoration: underline dotted;
+}
+
+.rec-more {
+  display: block;
+  margin: 14px auto 0;
+}
+
+/* ------------------------------------------------ mapas */
+.maps-stats {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 12px;
+  font-size: 13px;
+  color: #c8cbce;
+}
+
+.maps-stats strong {
+  color: var(--gold);
+}
+
+.maps-sub {
+  margin: 4px 0 0;
+  font-size: 14px;
+  color: #c8cbce;
+}
+
+.maps-codes {
+  display: grid;
+  gap: 4px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  font-size: 13px;
+}
+
+.maps-codes li {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 8px;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.maps-codes small {
+  color: #8d9196;
+}
+
+.maps-codes .chat-copy {
+  font-size: 12px;
+}
+
+/* ------------------------------------------------ montarias */
+.mounts-nav {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-bottom: 14px;
+}
+
+.mounts-jump {
+  display: grid;
+  justify-items: center;
+  gap: 4px;
+  width: 96px;
+  padding: 8px 4px;
+  border: 1px solid #3a3d40;
+  background: #141515;
+  color: #e6e6e6;
+  font-size: 13px;
+  text-align: center;
+  text-decoration: none;
+}
+
+.mounts-jump:hover {
+  border-color: var(--accent);
+}
+
+.mounts-jump-icon {
+  width: 40px;
+  height: 40px;
+}
+
+.mounts-list {
+  display: grid;
+  gap: 14px;
+}
+
+.mounts-icon {
+  width: 72px;
+  height: 72px;
+}
+
+.mounts-skills {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 320px), 1fr));
+  gap: 8px;
+}
+
+.mounts-skins {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(110px, 1fr));
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.mounts-skins li {
+  display: grid;
+  justify-items: center;
+  gap: 4px;
+  font-size: 12px;
+  text-align: center;
+}
+
+.mounts-skin-icon {
+  width: 64px;
+  height: 64px;
+}
+
+/* ------------------------------------------------ comandos */
+.cmd-list {
+  display: grid;
+  gap: 3px;
+  margin: 0;
+}
+
+.cmd-row {
+  display: grid;
+  grid-template-columns: minmax(180px, 260px) minmax(0, 1fr);
+  gap: 12px;
+  align-items: baseline;
+  padding: 7px 10px;
+  background: #1b1c1d;
+}
+
+.cmd-row dt code,
+.cmd-row kbd {
+  color: var(--gold);
+  font-size: 15px;
+}
+
+.cmd-row dt small {
+  display: block;
+  color: #8d9196;
+  font-size: 12px;
+}
+
+.cmd-row dd {
+  margin: 0;
+  font-size: 14px;
+}
+
+.cmd-emotes {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.cmd-emotes code {
+  padding: 3px 8px;
+  border: 1px solid #3a3d40;
+  background: #1b1c1d;
+  color: #e6e6e6;
+}
+
+.cmd-emotes code.is-tome {
+  border-color: rgba(232, 194, 106, 0.5);
+  color: var(--gold);
+}
+
+@media (max-width: 900px) {
+  .ach-layout {
+    grid-template-columns: 1fr;
+  }
+
+  .ach-cats {
+    grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+    max-height: 260px;
+  }
+}
+
+@media (max-width: 560px) {
+  .cmd-row {
+    grid-template-columns: 1fr;
+    gap: 2px;
+  }
+
+  .vault-obj li {
+    grid-template-columns: minmax(0, 1fr) auto;
+  }
+
+  .vault-obj .sk-tag {
+    display: none;
+  }
+}

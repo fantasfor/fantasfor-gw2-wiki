@@ -1,0 +1,257 @@
+"""Gera o SEO do site (Google), igual às wikis de Soulmask e 7 Days to Die: uma página real por seção,
+sitemap.xml e robots.txt.
+
+O site usa rotas com "#" (index.html#mapa). O Google ignora tudo depois do "#", então para cada
+seção existir na busca ela precisa de um endereço próprio. Este script cria, na raiz, um arquivo
+por seção (profissoes.html, lendarias.html, ...) que é uma cópia do index.html com título, descrição e
+endereço canônico próprios. Ao abrir, o main.js mostra a seção certa e troca o endereço para ./#mapa.
+
+Rode depois de adicionar/renomear páginas ou mudar textos abaixo:
+    python tools/build_seo.py
+"""
+from __future__ import annotations
+
+import datetime as _dt
+import html
+import json
+import re
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parent.parent
+SITE_URL = 'https://fantasfor.github.io/fantasfor-gw2-wiki/'
+SITE_NAME = 'Guild Wars 2 Fantasfor Wiki'
+OG_IMAGE_FILE = ROOT / 'assets' / 'img' / 'og-banner.jpg'   # opcional (1200x630)
+OG_IMAGE = SITE_URL + 'assets/img/og-banner.jpg'
+OG_IMAGE_SIZE = (1200, 630)
+
+# Código de verificação do Google Search Console (só o valor de content="..."), quando houver.
+GOOGLE_SITE_VERIFICATION = ''
+
+ROOT_SITE = {'@type': 'WebSite', 'name': SITE_NAME, 'url': 'https://fantasfor.github.io/'}
+# a ArenaNet exige o rótulo "fansite" no título da aba (Content Terms of Use II.4)
+TITLE_SUFFIX = ' | Fantasfor Fansite'
+MAX_TITLE, MAX_DESC = 60, 155
+
+# página (pages/<nome>.html) -> (nome curto, título para o Google, descrição para o Google)
+PAGES: dict[str, tuple[str, str, str]] = {
+    'home': ('Início', 'GW2 Wiki PT-BR: profissões e builds',
+             'Wiki de Guild Wars 2 em português: builds, lendárias, world bosses, Wizard\'s Vault, conquistas, '
+             'receitas, mapas e montarias, com dados da API oficial.'),
+    'profissoes': ('Profissões e builds', 'GW2 profissões, especializações e traits',
+                   'As 9 profissões de Guild Wars 2 com especializações base e de elite, traits Adept, Expert e Master, '
+                   'armas, habilidades e mecânica F1 a F5.'),
+    'lendarias': ('Itens lendários', 'GW2 itens lendários: Arsenal Lendário',
+                  'Todas as armas, armaduras, acessórios, costas, runas, sigilos e relíquias lendárias de Guild Wars 2 '
+                  'no Arsenal Lendário, com filtros.'),
+    'eventos': ('World bosses e eventos', 'GW2 world bosses e eventos: horários',
+                'Horário dos world bosses e metaeventos de Guild Wars 2 no seu fuso, com contagem regressiva, linha do '
+                'tempo e código do waypoint.'),
+    'cofre': ("Wizard's Vault (dailies)", "GW2 Wizard's Vault: dailies e loja",
+              "Todos os objetivos diários, semanais e especiais do Wizard's Vault de Guild Wars 2 e a loja da "
+              'temporada com preço em Astral Acclaim.'),
+    'conquistas': ('Conquistas', 'GW2 conquistas e recompensas',
+                   'Todas as conquistas de Guild Wars 2 por grupo e categoria, com pontos de cada nível, etapas das '
+                   'coleções e recompensas.'),
+    'receitas': ('Receitas e crafting', 'GW2 receitas e crafting',
+                 'Todas as receitas de Guild Wars 2 por disciplina, com ingredientes, nível de crafting, raridade '
+                 'e código de chat.'),
+    'mapas': ('Mapas e zonas', 'GW2 mapas: waypoints, corações e vistas',
+              'Os mapas de Guild Wars 2 com nível, região, waypoints, corações, pontos de interesse, vistas e '
+              'desafios de herói para completar.'),
+    'montarias': ('Montarias', 'GW2 montarias e skins',
+                  'As montarias de Guild Wars 2: de onde vêm, para que servem e todas as skins.'),
+    'comandos': ('Comandos de chat', 'GW2 comandos de chat e emotes',
+                 'Os comandos de chat de Guild Wars 2 explicados em português: canais, grupo, esquadrão, contatos, '
+                 'informações e emotes.'),
+}
+
+# Card das redes sociais (og:* e twitter:*): em inglês, para o público internacional
+OG_EN: dict[str, tuple[str, str]] = {
+    'home': ('Guild Wars 2 Wiki — Professions, Builds & Legendaries',
+             'Free Guild Wars 2 wiki in English & Portuguese: professions, specializations, traits, skills and '
+             'legendary items — straight from the official API.'),
+    'profissoes': ('Guild Wars 2 Professions — Specializations, Traits & Skills',
+                   'All 9 GW2 professions with core and elite specializations, every trait, weapon skill, utility '
+                   'and the F1–F5 mechanic.'),
+    'lendarias': ('Guild Wars 2 Legendary Armory — Every Legendary Item',
+                  'Every GW2 legendary weapon, armor, trinket, back item, rune, sigil and relic in the Legendary '
+                  'Armory, with filters.'),
+    'eventos': ('Guild Wars 2 World Boss & Meta Event Timer',
+                'GW2 world boss and meta event times in your own time zone, with countdowns, a timeline and '
+                'waypoint codes.'),
+    'cofre': ("Guild Wars 2 Wizard's Vault — Objectives & Shop",
+              "Every GW2 Wizard's Vault daily, weekly and special objective and the season shop with Astral "
+              'Acclaim prices.'),
+    'conquistas': ('Guild Wars 2 Achievements — Categories & Rewards',
+                   'Every GW2 achievement by group and category, with tier points, collection steps and rewards.'),
+    'receitas': ('Guild Wars 2 Recipes — All 9 Crafting Disciplines',
+                 'Every GW2 recipe by discipline, with ingredients, crafting level, rarity and chat code.'),
+    'mapas': ('Guild Wars 2 Maps — Waypoints, Hearts & Vistas',
+              'GW2 maps with level, region, waypoints, hearts, points of interest, vistas and hero challenges.'),
+    'montarias': ('Guild Wars 2 Mounts & Skins',
+                  'Every GW2 mount: where it comes from, what it does and all skins.'),
+    'comandos': ('Guild Wars 2 Chat Commands & Emotes',
+                 'GW2 chat commands explained: channels, party, squad, contacts, information and emotes.'),
+}
+
+PRIORITY = {'home': '1.0', 'profissoes': '0.9', 'lendarias': '0.9', 'eventos': '0.9', 'cofre': '0.8', 'conquistas': '0.8', 'receitas': '0.8',
+            'mapas': '0.8', 'montarias': '0.8', 'comandos': '0.7'}
+
+def page_url(page: str) -> str:
+    return SITE_URL if page == 'home' else f'{SITE_URL}{page}.html'
+
+
+def full_title(page: str) -> str:
+    return PAGES[page][1] + TITLE_SUFFIX
+
+
+def structured_data(page: str) -> dict:
+    name, _title, desc = PAGES[page]
+    url = page_url(page)
+    webpage = {'@type': 'CollectionPage' if page == 'home' else 'WebPage', '@id': url + '#webpage', 'url': url,
+               'name': full_title(page), 'description': desc, 'inLanguage': 'pt-BR', 'isPartOf': ROOT_SITE}
+    if OG_IMAGE_FILE.exists():
+        webpage['primaryImageOfPage'] = {'@type': 'ImageObject', 'url': OG_IMAGE}
+    graph = [webpage]
+    if page == 'home':
+        graph.append({'@type': 'ItemList', '@id': url + '#sections', 'name': 'Seções da ' + SITE_NAME,
+                      'itemListElement': [{'@type': 'SiteNavigationElement', 'position': i, 'name': PAGES[p][0],
+                                           'description': PAGES[p][2], 'url': page_url(p)}
+                                          for i, p in enumerate((p for p in PAGES if p != 'home'), start=1)]})
+        webpage['mainEntity'] = {'@id': url + '#sections'}
+    else:
+        graph.append({'@type': 'BreadcrumbList', '@id': url + '#breadcrumb', 'itemListElement': [
+            {'@type': 'ListItem', 'position': 1, 'name': SITE_NAME, 'item': SITE_URL},
+            {'@type': 'ListItem', 'position': 2, 'name': name, 'item': url}]})
+        webpage['breadcrumb'] = {'@id': url + '#breadcrumb'}
+    return {'@context': 'https://schema.org', '@graph': graph}
+
+
+def head_block(page: str) -> str:
+    _name, _title, desc = PAGES[page]
+    title = full_title(page)
+    og_title, og_desc = OG_EN.get(page, (title, desc))
+    url = page_url(page)
+    e = lambda s: html.escape(s, quote=True)  # noqa: E731
+    ld = json.dumps(structured_data(page), ensure_ascii=False).replace('</', '<\\/')
+    lines = [
+        f'<title>{e(title)}</title>',
+        f'<meta name="description" content="{e(desc)}">',
+        f'<link rel="canonical" href="{e(url)}">',
+        '<meta name="robots" content="index,follow">',
+    ]
+    if GOOGLE_SITE_VERIFICATION:
+        lines.append(f'<meta name="google-site-verification" content="{e(GOOGLE_SITE_VERIFICATION)}">')
+    lines += [
+        f'<meta property="og:site_name" content="{e(SITE_NAME)}">',
+        f'<meta property="og:title" content="{e(og_title)}">',
+        f'<meta property="og:description" content="{e(og_desc)}">',
+        '<meta property="og:type" content="website">',
+        f'<meta property="og:url" content="{e(url)}">',
+        '<meta property="og:locale" content="pt_BR">',
+        '<meta property="og:locale:alternate" content="en_US">',
+        f'<meta name="twitter:card" content="{"summary_large_image" if OG_IMAGE_FILE.exists() else "summary"}">',
+        f'<meta name="twitter:title" content="{e(og_title)}">',
+        f'<meta name="twitter:description" content="{e(og_desc)}">',
+    ]
+    if OG_IMAGE_FILE.exists():
+        lines += [
+            f'<meta property="og:image" content="{e(OG_IMAGE)}">',
+            '<meta property="og:image:type" content="image/jpeg">',
+            f'<meta property="og:image:width" content="{OG_IMAGE_SIZE[0]}">',
+            f'<meta property="og:image:height" content="{OG_IMAGE_SIZE[1]}">',
+            f'<meta name="twitter:image" content="{e(OG_IMAGE)}">',
+        ]
+    lines.append(f'<script type="application/ld+json">{ld}</script>')
+    return '\n'.join('  ' + ln for ln in lines)
+
+
+def prerender_block(page: str) -> str:
+    """Texto para os buscadores, já no HTML (invisível pelo CSS .seo-prerender; o main.js troca pela página)."""
+    name, title, desc = PAGES[page]
+    e = html.escape
+    crumb = '' if page == 'home' else f'<p><a href="./">{e(SITE_NAME)}</a> › {e(name)}</p>'
+    links = ''.join(f'<li><a href="{"./" if p == "home" else p + ".html"}">{e(PAGES[p][0])}</a></li>'
+                    for p in PAGES if p != page)
+    return (f'          <div class="view seo-prerender">{crumb}<h1>{e(title)}</h1>'
+            f'<p>{e(desc)}</p><nav aria-label="{e(SITE_NAME)}"><ul>{links}</ul></nav></div>')
+
+
+def lastmod(page: str) -> str:
+    f = ROOT / ('assets/data/updates.json' if page == 'home' else f'pages/{page}.html')
+    return _dt.date.fromtimestamp(f.stat().st_mtime).isoformat() if f.exists() else _dt.date.today().isoformat()
+
+
+def replace_between(text: str, start: str, end: str, body: str) -> str:
+    pat = re.compile(rf'(<!-- {start}[^>]*-->)(.*?)(\s*<!-- {end} -->)', re.S)
+    if not pat.search(text):
+        raise SystemExit(f'Marcador <!-- {start} --> não encontrado no index.html')
+    return pat.sub(lambda m: f'{m.group(1)}\n{body}{m.group(3)}', text, count=1)
+
+
+# endereços antigos de páginas que foram juntadas: arquivo pequeno que leva à página nova (já no filtro certo),
+# com canonical apontando para ela e noindex (o Google passa a mostrar só a página nova)
+REDIRECTS: dict[str, tuple[str, str]] = {}
+
+
+def redirect_html(old: str, new: str, query: str) -> str:
+    url = page_url(new)
+    target = f'./#{new}?{query}'
+    return ('<!DOCTYPE html>\n<html lang="pt-BR">\n<head>\n<meta charset="utf-8">\n'
+            f'<title>{html.escape(full_title(new))}</title>\n'
+            f'<link rel="canonical" href="{html.escape(url)}">\n'
+            '<meta name="robots" content="noindex, follow">\n'
+            f'<meta http-equiv="refresh" content="0; url={html.escape(target)}">\n'
+            f'<script>location.replace({json.dumps(target)});</script>\n'
+            f'</head>\n<body><p><a href="{html.escape(target)}">{html.escape(PAGES[new][0])}</a></p></body>\n</html>\n')
+
+
+def render(template: str, page: str) -> str:
+    out = replace_between(template, 'SEO:START', 'SEO:END', head_block(page))
+    return replace_between(out, 'PRERENDER:START', 'PRERENDER:END', prerender_block(page))
+
+
+def main() -> None:
+    index = ROOT / 'index.html'
+    template = index.read_text(encoding='utf-8-sig')
+    for p in PAGES:
+        t, d = full_title(p), PAGES[p][2]
+        if len(t) > MAX_TITLE or len(d) > MAX_DESC:
+            print(f'Aviso: {p}: título {len(t)}/{MAX_TITLE}, descrição {len(d)}/{MAX_DESC}')
+    if len({full_title(p) for p in PAGES}) != len(PAGES):
+        raise SystemExit('Há títulos repetidos em PAGES')
+    missing = [p for p in PAGES if not (ROOT / 'pages' / f'{p}.html').exists()]
+    if missing:
+        raise SystemExit(f'Páginas sem arquivo em pages/: {missing}')
+    extra = sorted(p.stem for p in (ROOT / 'pages').glob('*.html') if p.stem not in PAGES)
+    if extra:
+        print('Aviso: páginas sem título/descrição em PAGES (não entram no Google):', extra)
+
+    index.write_text(render(template, 'home'), encoding='utf-8', newline='\n')
+    for page in PAGES:
+        if page != 'home':
+            (ROOT / f'{page}.html').write_text(render(template, page), encoding='utf-8', newline='\n')
+    for old, (new, query) in REDIRECTS.items():
+        (ROOT / f'{old}.html').write_text(redirect_html(old, new, query), encoding='utf-8', newline='\n')
+
+    urls = '\n'.join(
+        f'  <url><loc>{page_url(p)}</loc><lastmod>{lastmod(p)}</lastmod><priority>{PRIORITY.get(p, "0.6")}</priority></url>'
+        for p in PAGES)
+    # páginas de entrada extras (pastas com um .html por item), quando houver
+    extra_pages = sorted(p for d in () for p in (ROOT / d).glob('*.html'))
+    if extra_pages:
+        urls += '\n' + '\n'.join(
+            f'  <url><loc>{SITE_URL}{p.parent.name}/{p.name}</loc>'
+            f'<lastmod>{_dt.date.fromtimestamp(p.stat().st_mtime).isoformat()}</lastmod><priority>0.5</priority></url>'
+            for p in extra_pages)
+    (ROOT / 'sitemap.xml').write_text(
+        '<?xml version="1.0" encoding="UTF-8"?>\n'
+        '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n'
+        f'{urls}\n</urlset>\n', encoding='utf-8', newline='\n')
+    (ROOT / 'robots.txt').write_text(
+        f'User-agent: *\nAllow: /\n\nSitemap: {SITE_URL}sitemap.xml\n', encoding='utf-8', newline='\n')
+    print(f'OK: index.html + {len(PAGES) - 1} páginas, sitemap.xml e robots.txt gerados.')
+
+
+if __name__ == '__main__':
+    main()

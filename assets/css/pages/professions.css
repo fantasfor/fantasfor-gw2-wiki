@@ -1,0 +1,285 @@
+/* Profissões e builds (#profissoes): assets/js/pages/professions.js */
+.prof-picker {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(118px, 1fr));
+  gap: 8px;
+  margin-bottom: 18px;
+}
+
+.prof-pick {
+  --tone: #e8c26a;
+  display: grid;
+  justify-items: center;
+  gap: 4px;
+  padding: 10px 6px;
+  border: 1px solid #3a3d40;
+  background: #141515;
+  color: var(--text);
+  font: inherit;
+  cursor: pointer;
+  transition: border-color 160ms ease, background-color 160ms ease;
+}
+
+.prof-pick:hover,
+.prof-pick:focus-visible {
+  border-color: var(--tone);
+  outline: none;
+}
+
+.prof-pick.is-active {
+  border-color: var(--tone);
+  background: color-mix(in srgb, var(--tone) 12%, #141515);
+  box-shadow: inset 0 -3px 0 var(--tone);
+}
+
+.prof-pick-icon {
+  width: 40px;
+  height: 40px;
+}
+
+.prof-pick-name {
+  font-family: Cinzel, serif;
+  font-size: 0.82rem;
+  font-weight: 700;
+  color: var(--tone);
+}
+
+.prof-pick small {
+  color: var(--muted);
+  font-size: 0.68rem;
+}
+
+.prof-view {
+  --tone: #e8c26a;
+}
+
+.prof-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 14px;
+  padding: 14px 16px;
+  border: 1px solid #3a3d40;
+  border-left: 4px solid var(--tone);
+  background: linear-gradient(100deg, color-mix(in srgb, var(--tone) 10%, #121313), #121313 60%);
+}
+
+.prof-head-icon {
+  width: 64px;
+  height: 64px;
+}
+
+.prof-head-text {
+  flex: 1;
+  min-width: 200px;
+}
+
+.prof-head h2 {
+  margin: 0;
+  color: var(--tone);
+  font-family: Cinzel, serif;
+  font-size: 1.7rem;
+}
+
+.prof-head p {
+  margin: 2px 0 0;
+  color: var(--muted);
+  font-size: 0.86rem;
+}
+
+.prof-search {
+  margin: 12px 0 10px;
+}
+
+.prof-search .items-search-input {
+  width: 100%;
+}
+
+.prof-tabs {
+  margin-bottom: 14px;
+}
+
+.prof-tabs[hidden] {
+  display: none;
+}
+
+.prof-spec-chips,
+.prof-weapon-chips,
+.prof-filter-chips {
+  margin-bottom: 12px;
+}
+
+.prof-spec-chip-icon {
+  width: 22px;
+  height: 22px;
+}
+
+.prof-spec-chip small,
+.guide-chip .is-elite-text {
+  color: #c4a8ff;
+  font-size: 0.66rem;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+}
+
+.prof-spec {
+  display: grid;
+  gap: 12px;
+}
+
+.prof-spec-banner {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  min-height: 92px;
+  padding: 14px 18px;
+  border: 1px solid #3a3d40;
+  background-color: #121313;
+  background-position: left center;
+  background-size: cover;
+  box-shadow: inset 0 0 0 2000px rgba(8, 8, 8, 0.45);
+}
+
+.prof-spec-banner h3 {
+  margin: 0 0 4px;
+  color: #fff;
+  font-family: Cinzel, serif;
+  font-size: 1.45rem;
+  text-shadow: 0 2px 6px #000;
+}
+
+.prof-spec-icon {
+  width: 56px;
+  height: 56px;
+  filter: drop-shadow(0 2px 6px #000);
+}
+
+.prof-tier-hint {
+  margin: 0 0 8px;
+  color: var(--muted);
+  font-size: 0.82rem;
+}
+
+.prof-tiers {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 12px;
+  align-items: start;
+}
+
+@media (max-width: 1100px) {
+  .prof-tiers {
+    grid-template-columns: 1fr;
+  }
+}
+
+.prof-tier {
+  display: grid;
+  gap: 8px;
+  padding: 10px;
+  border: 1px solid #2c2e30;
+  background: #0f1010;
+}
+
+.prof-tier-title {
+  margin: 0 0 2px;
+  color: var(--tone);
+  font-family: Cinzel, serif;
+  font-size: 0.95rem;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+.prof-minor .sk-card {
+  border-style: dashed;
+  background: #111212;
+}
+
+.prof-minor .sk-name {
+  color: #d9d2c5;
+}
+
+.prof-wt {
+  display: grid;
+  gap: 6px;
+}
+
+.prof-weapon-info {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 12px;
+  margin-bottom: 10px;
+  color: var(--muted);
+  font-size: 0.88rem;
+}
+
+.prof-weapon-info strong {
+  color: var(--tone);
+  font-family: Cinzel, serif;
+  font-size: 1.1rem;
+}
+
+.prof-group-title {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 18px 0 8px;
+  color: var(--gold);
+  font-family: Cinzel, serif;
+  font-size: 1.02rem;
+}
+
+.prof-group-icon {
+  width: 24px;
+  height: 24px;
+}
+
+/* barra de habilidades 1-5 (como no jogo) */
+.prof-bar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-bottom: 10px;
+}
+
+.prof-bar-slot {
+  display: grid;
+  justify-items: center;
+  gap: 2px;
+  color: var(--muted);
+  font-size: 0.7rem;
+  text-decoration: none;
+}
+
+.prof-bar-icon {
+  width: 40px;
+  height: 40px;
+  border: 1px solid #3a3d40;
+}
+
+.prof-bar-slot:hover .prof-bar-icon,
+.prof-bar-slot:focus-visible .prof-bar-icon {
+  border-color: var(--gold);
+}
+
+.sk-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 340px), 1fr));
+  gap: 10px;
+  align-items: start;
+}
+
+.sk-tag.is-key {
+  border-color: color-mix(in srgb, var(--tone, #e8c26a) 60%, #3a3d40);
+  color: var(--tone, #e8c26a);
+  font-weight: 700;
+}
+
+.sk-sub {
+  margin-top: 4px;
+}
+
+.sk-sub .sk-card {
+  background: #101111;
+}

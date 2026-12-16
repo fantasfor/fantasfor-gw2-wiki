@@ -1,0 +1,24 @@
+<section class="items-page leg-page">
+  <div class="items-header">
+    <h1 data-i18n="leg.title">Itens lendários</h1>
+    <p class="items-subtitle" data-i18n="leg.subtitle"></p>
+  </div>
+
+  <section class="gw-how">
+    <h2 data-i18n="leg.howTitle">O que é o Arsenal Lendário</h2>
+    <ul>
+      <li data-i18n-html="leg.how1"></li>
+      <li data-i18n-html="leg.how2"></li>
+      <li data-i18n-html="leg.how3"></li>
+    </ul>
+  </section>
+
+  <div class="guide-chips leg-cats" id="leg-cats" role="group"></div>
+  <div class="items-filters leg-filters">
+    <input type="search" id="leg-search" class="items-search-input" placeholder="Buscar item lendário..." data-i18n-placeholder="leg.search" aria-label="Buscar" data-i18n-aria="leg.search" autocomplete="off" />
+    <select id="leg-sub" class="items-filter-select" aria-label="Tipo" data-i18n-aria="leg.sub"></select>
+    <select id="leg-weight" class="items-filter-select" aria-label="Peso da armadura" data-i18n-aria="leg.weight"></select>
+    <div class="items-stats"><span id="leg-count" data-i18n="site.loading">Carregando...</span></div>
+  </div>
+  <div id="leg-list" class="leg-list"></div>
+</section>

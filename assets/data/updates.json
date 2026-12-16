@@ -1,0 +1,64 @@
+[
+  {
+    "version": "1.0.0",
+    "date": "2026-12-16",
+    "pt": {
+      "added": [
+        "Primeira versão da Guild Wars 2 Fantasfor Wiki, com o mesmo visual das wikis de Soulmask e 7 Days to Die, em português e inglês",
+        "Profissões e builds: as 9 profissões com as 81 especializações (base e elite), os traits de cada linha Adept, Expert e Master, as armas com as habilidades 1 a 5, cura, utilitárias e elite, a mecânica F1 a F5 e as lendas do Revenant",
+        "Itens lendários: tudo o que entra no Arsenal Lendário (armas, armaduras, acessórios, costas, runas, sigilos e relíquias), com filtros por categoria, tipo e peso",
+        "Botão \"Copiar código\" em habilidades, traits e lendárias: cole no chat do jogo e ele vira o link",
+        "Busca na barra lateral que acha profissões, especializações, habilidades, traits e lendárias, mesmo sem acento ou com pequenos erros de digitação",
+        "Dados e ícones tirados da API oficial do Guild Wars 2",
+        "Nova página World bosses e eventos: horário de todos os world bosses e dos metaeventos dos mapas (de Heart of Thorns até Visions of Eternity), já no seu fuso horário",
+        "Lista \"Agora e a seguir\" com contagem regressiva, tabela dos world bosses do dia e linha do tempo das próximas 2 horas, com filtro por expansão",
+        "Botão Waypoint que copia o código do ponto de teleporte para colar no chat do jogo",
+        "A busca da barra lateral agora também acha eventos e world bosses",
+        "Wizard's Vault (dailies): todos os objetivos diários, semanais e especiais que podem aparecer, a temporada atual e a loja de recompensas com o preço em Astral Acclaim",
+        "Conquistas: todas as conquistas do jogo por grupo e categoria, com os pontos de cada nível, as etapas das coleções e as recompensas",
+        "Receitas e crafting: as receitas das 9 disciplinas, com ingredientes, nível de crafting e filtros por tipo e raridade; clique num ingrediente para ver a receita dele",
+        "Mapas e zonas: cada mapa com nível, região e o que conta para completar o mapa, com os códigos dos waypoints e dos corações",
+        "Montarias: de onde vem cada montaria, para que serve e a galeria de skins",
+        "Comandos de chat: os comandos de \"/\" do jogo explicados em português, as teclas do chat e a lista de emotes",
+        "A busca da barra lateral agora também acha categorias de conquistas, receitas de itens ascendidos e lendários, mapas e montarias"
+      ],
+      "changed": [
+        "Atalho para a nova página na página inicial e no menu",
+        "Rodapé com o aviso de marca exato pedido pela ArenaNet nas regras para sites de fãs",
+        "O título da aba agora diz que o site é um fansite, como pedem as regras da ArenaNet"
+      ],
+      "fixed": [
+        "Ao clicar num resultado da busca, a página às vezes abria vazia"
+      ]
+    },
+    "en": {
+      "added": [
+        "First version of the Guild Wars 2 Fantasfor Wiki, with the same look as the Soulmask and 7 Days to Die wikis, in Portuguese and English",
+        "Professions & builds: all 9 professions with the 81 specializations (core and elite), the traits of each Adept, Expert and Master row, weapons with skills 1 to 5, heal, utility and elite skills, the F1 to F5 mechanic and the Revenant legends",
+        "Legendary items: everything in the Legendary Armory (weapons, armor, trinkets, back items, runes, sigils and relics), with category, type and weight filters",
+        "\"Copy code\" button on skills, traits and legendaries: paste it in the game chat and it becomes a link",
+        "Sidebar search that finds professions, specializations, skills, traits and legendaries, even without accents or with small typos",
+        "Data and icons from the official Guild Wars 2 API",
+        "New World bosses & events page: times for every world boss and map meta event (from Heart of Thorns to Visions of Eternity), already in your time zone",
+        "\"Now and next\" list with countdowns, today's world boss table and a timeline of the next 2 hours, with an expansion filter",
+        "Waypoint button that copies the waypoint code to paste in the game chat",
+        "The sidebar search now also finds events and world bosses",
+        "Wizard's Vault (dailies): every daily, weekly and special objective that can appear, the current season and the reward shop with Astral Acclaim prices",
+        "Achievements: every achievement in the game by group and category, with tier points, collection steps and rewards",
+        "Recipes & crafting: recipes for all 9 disciplines, with ingredients, crafting level and type and rarity filters; click an ingredient to see its recipe",
+        "Maps & zones: every map with level, region and what counts for map completion, with waypoint and heart codes",
+        "Mounts: where each mount comes from, what it does and the skin gallery",
+        "Chat commands: the game's \"/\" commands explained, chat keys and the emote list",
+        "The sidebar search now also finds achievement categories, ascended and legendary recipes, maps and mounts"
+      ],
+      "changed": [
+        "Shortcut to the new page on the home page and in the menu",
+        "Footer with the exact trademark notice ArenaNet asks for in its fan site rules",
+        "The tab title now says the site is a fansite, as ArenaNet's rules ask"
+      ],
+      "fixed": [
+        "Clicking a search result sometimes opened an empty page"
+      ]
+    }
+  }
+]

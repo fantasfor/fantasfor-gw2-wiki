@@ -1,0 +1,286 @@
+/* World bosses e eventos (#eventos): assets/js/pages/events.js */
+.ev-clock {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 4px 14px;
+  margin: 0 0 14px;
+}
+
+.ev-clock strong {
+  font-size: 30px;
+  font-variant-numeric: tabular-nums;
+  color: var(--gold);
+}
+
+.ev-clock span {
+  color: #a9adb1;
+  font-size: 14px;
+}
+
+.ev-cats {
+  margin-bottom: 14px;
+}
+
+.ev-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr);
+  gap: 14px;
+  align-items: start;
+  margin-bottom: 14px;
+}
+
+.ev-box {
+  min-width: 0;
+  padding: 14px;
+  border: 1px solid #3a3d40;
+  background: #141515;
+}
+
+.ev-box h2 {
+  margin: 0 0 8px;
+  font-size: 18px;
+}
+
+.ev-hint {
+  margin: 0 0 10px;
+  color: #a9adb1;
+  font-size: 13px;
+}
+
+/* ------------------------------------------------ agora e a seguir */
+.ev-next {
+  display: grid;
+  gap: 6px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.ev-item {
+  display: grid;
+  grid-template-columns: 46px minmax(0, 1fr);
+  gap: 10px;
+  align-items: center;
+  padding: 8px 10px;
+  border-left: 3px solid #3a3d40;
+  background: #1b1c1d;
+}
+
+.ev-item.is-live {
+  border-left-color: var(--accent);
+  background: linear-gradient(90deg, rgba(226, 70, 63, 0.14), #1b1c1d 60%);
+}
+
+.ev-item.is-hard:not(.is-live) {
+  border-left-color: var(--gold);
+}
+
+.ev-item-time {
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+
+.ev-item-body {
+  min-width: 0;
+}
+
+.ev-item-body strong {
+  overflow-wrap: anywhere;
+}
+
+.ev-item-body small {
+  display: block;
+  color: #a9adb1;
+  font-size: 12px;
+}
+
+.ev-item-side {
+  grid-column: 2;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 4px 10px;
+}
+
+.ev-status {
+  font-size: 13px;
+  color: #d6d8da;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.ev-status.is-live {
+  color: #ff9b93;
+  font-weight: 700;
+}
+
+.ev-item .chat-copy {
+  font-size: 12px;
+}
+
+.sk-tag.is-hard {
+  color: #1a1408;
+  background: var(--gold);
+}
+
+/* ------------------------------------------------ tabela de world bosses */
+.ev-table-wrap {
+  position: relative;
+  max-height: 560px;
+  overflow: auto;
+}
+
+.ev-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 14px;
+}
+
+.ev-table th {
+  position: sticky;
+  top: 0;
+  padding: 6px 8px;
+  text-align: left;
+  background: #202223;
+  color: #a9adb1;
+  font-weight: 600;
+}
+
+.ev-table td {
+  padding: 5px 8px;
+  border-top: 1px solid #26282a;
+  vertical-align: top;
+}
+
+.ev-table td small {
+  display: block;
+  color: #8d9196;
+  font-size: 12px;
+}
+
+.ev-table-time {
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.ev-table tr.is-past {
+  opacity: 0.45;
+}
+
+.ev-table tr.is-next td {
+  background: rgba(226, 70, 63, 0.14);
+}
+
+.ev-table tr.is-next .ev-table-time {
+  color: var(--gold);
+  font-weight: 700;
+}
+
+/* ------------------------------------------------ linha do tempo */
+.ev-timeline {
+  display: grid;
+  gap: 3px;
+  overflow-x: auto;
+}
+
+.ev-tl-row {
+  display: grid;
+  grid-template-columns: 190px minmax(520px, 1fr);
+  gap: 8px;
+  align-items: center;
+}
+
+.ev-tl-row.is-target .ev-tl-label {
+  color: var(--gold);
+}
+
+.ev-tl-row.is-target .ev-tl-bar {
+  box-shadow: 0 0 0 1px var(--gold);
+}
+
+.ev-tl-label {
+  overflow: hidden;
+  font-size: 13px;
+  font-weight: 600;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+.ev-tl-label small {
+  display: block;
+  overflow: hidden;
+  color: #8d9196;
+  font-size: 11px;
+  font-weight: 400;
+  text-overflow: ellipsis;
+}
+
+.ev-tl-bar {
+  position: relative;
+  height: 30px;
+  background: #1b1c1d;
+}
+
+.ev-tl-head .ev-tl-bar {
+  height: 20px;
+  background: none;
+}
+
+.ev-tl-tick {
+  position: absolute;
+  top: 2px;
+  transform: translateX(-50%);
+  color: #8d9196;
+  font-size: 11px;
+  font-variant-numeric: tabular-nums;
+}
+
+.ev-tl-seg {
+  position: absolute;
+  top: 3px;
+  bottom: 3px;
+  overflow: hidden;
+  padding: 4px 6px;
+  border-left: 2px solid #141515;
+  background: #4b3a5c;
+  color: #f1ecf6;
+  font-size: 11px;
+  line-height: 16px;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+.ev-tl-cycle {
+  background: #3a3f46;
+}
+
+.ev-tl-boss {
+  background: #7a2c27;
+}
+
+.ev-tl-seg.is-live {
+  box-shadow: inset 0 0 0 1px var(--gold);
+}
+
+.ev-tl-now {
+  position: absolute;
+  top: -2px;
+  bottom: -2px;
+  width: 2px;
+  background: var(--accent);
+  pointer-events: none;
+}
+
+@media (max-width: 900px) {
+  .ev-layout {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (max-width: 560px) {
+  .ev-tl-row {
+    grid-template-columns: 110px minmax(520px, 1fr);
+  }
+}

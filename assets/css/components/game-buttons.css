@@ -1,0 +1,122 @@
+/* Padrão de botões do site: o mesmo card de comida de Domesticáveis e montarias (.tame-food, bloco Alimentação).
+   - normal: fundo #191a1a, borda fina de 1px #3a3d40, cantos retos;
+   - hover / foco: só a borda acende, em vermelho claro #f08a7a;
+   - selecionado: borda vermelho #b83a32 e fundo um pouco mais claro (#271b19); sem barra embaixo;
+   - destaque: .primary vermelho claro, comprar/Apoie dourado, .danger vermelho (borda na cor).
+   O quadrado girado da grade da página inicial é o ícone da home e tem o estilo próprio (layout/main.css).
+   Botões que identificam algo (dificuldade, raridade, categoria, mapa) usam a própria cor (--tone) no lugar do vermelho.
+   Para um botão novo, use uma classe que já está nas listas abaixo (ex.: tier-btn, guide-chip). */
+
+/* ------------------------------------------------------------ todos os botões (estilo do card de comida) */
+body :is(
+  .build-action-btn, .tier-btn, .tier-tab, .tier-category, .arm-seg-btn, .arm-compare-btn, .arm-small-btn,
+  .map-btn:not(.gb-off), .report-tab, .support-amount, .gb-btn, .talents-filter-btn,
+  .talent-tab, .account-login, .home-support-btn, .add-optional-slot, .boss-tab, .comfort-tab, .action-card,
+  .guide-chip, .bosses-groups > button, .foods-view-button, .foods-columns-button, .map-pick-btn,
+  .home-feed-item-button, .db-map-btn,
+  .saved-build-btn, .map-filter, .farming-sim-btn, .complete-armor-set-button, .account-logout,
+  .lang-switch-btn, .talent-picker-close, .mask-detail-close, .tier-viewer-close, .item-modal-close,
+  .tier-entry-submit, .tier-entry-remove, .map-marker-del, .slot-remove, .remove-optional-slot,
+  .boss-more > summary, .food-where-more, .ing-chip,
+  .sk-buy:not(.is-lock), .mod-compat-more, .gs-qbtn
+) {
+  --gb-line: color-mix(in srgb, var(--tone, #3a3d40) 35%, #3a3d40);
+  --gb-bg: #191a1a;
+  border: 1px solid var(--gb-line);
+  border-radius: 0;
+  background-color: var(--gb-bg);
+  background-image: none;
+  box-shadow: none;
+  transition: background-color 160ms ease, border-color 160ms ease, color 160ms ease;
+}
+
+/* hover / foco: só a borda acende (vermelho claro, ou a cor de identificação) */
+body :is(
+  .build-action-btn, .tier-btn, .tier-tab, .tier-category, .arm-seg-btn, .arm-compare-btn, .arm-small-btn,
+  .map-btn:not(.gb-off), .report-tab, .support-amount, .gb-btn, .talents-filter-btn,
+  .talent-tab, .account-login, .home-support-btn, .add-optional-slot, .boss-tab, .comfort-tab, .action-card,
+  .guide-chip, .bosses-groups > button, .foods-view-button, .foods-columns-button, .map-pick-btn,
+  .home-feed-item-button, .db-map-btn,
+  .saved-build-btn, .map-filter, .farming-sim-btn, .complete-armor-set-button, .account-logout,
+  .lang-switch-btn, .talent-picker-close, .mask-detail-close, .tier-viewer-close, .item-modal-close,
+  .tier-entry-submit, .tier-entry-remove, .map-marker-del, .slot-remove, .remove-optional-slot,
+  .boss-more > summary, .food-where-more, .ing-chip,
+  .sk-buy:not(.is-lock), .mod-compat-more, .gs-qbtn
+):is(:hover, :focus-visible):not(:disabled) {
+  --gb-line: var(--tone, #f08a7a);
+  color: var(--text);
+  outline: none;
+}
+
+/* selecionado / ativo: igual ao hover (as duas bordas vermelho, ou na cor de identificação; sem barra embaixo) */
+body :is(.tier-tab, .report-tab, .talent-tab, .boss-tab, .comfort-tab, .guide-chip, .bosses-groups > button)[aria-selected="true"],
+body :is(.arm-seg-btn, .guide-chip, .lang-switch-btn, .map-filter, .map-btn, .gs-qbtn)[aria-pressed="true"],
+body .sk-buy.is-owned,
+body :is(.support-amount)[aria-checked="true"],
+body :is(.tier-category, .arm-compare-btn, .talents-filter-btn, .guide-chip, .boss-tab, .bosses-groups > button, .foods-view-button).is-active,
+body .talents-filter-btn.active,
+body .foods-columns-button[aria-expanded="true"] {
+  --gb-line: var(--tone, #b83a32);
+  --gb-bg: var(--tone-bg, #271b19);
+  color: var(--text);
+}
+
+/* fundo do hover/selecionado com um toque da cor (raridades passam a cor por style="--tone:...") */
+body :is(
+  .boss-tab[class*="boss-tab-"], .talent-tab, .guide-chip[style*="--tone"],
+  .bosses-groups > button[data-group]:not([data-group=""]), .bosses-groups > button[data-cat]:not([data-cat=""]),
+  .map-btn[data-map-switch], .gs-qbtn, .sk-buy.is-owned
+) {
+  --tone-bg: color-mix(in srgb, var(--tone) 10%, #191a1a);
+}
+
+/* ------------------------------------------------------------ destaque */
+body :is(.build-action-btn.primary, .tier-btn.primary, .map-btn.primary, .db-map-btn) {
+  --gb-line: var(--accent);
+}
+
+body :is(.build-action-btn.primary, .tier-btn.primary, .map-btn.primary, .db-map-btn):is(:hover, :focus-visible):not(:disabled) {
+  --gb-line: var(--accent);
+  --gb-bg: #2c1c19;
+}
+
+body :is(.gb-btn.buy, .home-support-btn, .support-submit),
+body .support-amount[aria-checked="true"] {
+  --gb-line: #e8c26a;
+  color: #e8c26a;
+}
+
+body :is(.gb-btn.buy, .home-support-btn, .support-submit):is(:hover, :focus-visible):not(:disabled),
+body .support-amount[aria-checked="true"]:is(:hover, :focus-visible) {
+  --gb-line: #e8c26a;
+  --gb-bg: #2a2814;
+  color: #e8c26a;
+}
+
+body :is(.tier-btn.danger, .saved-build-btn.delete) {
+  --gb-line: rgba(255, 62, 80, 0.6);
+}
+
+body :is(.tier-btn.danger, .saved-build-btn.delete):is(:hover, :focus-visible):not(:disabled) {
+  --gb-line: #ff6a78;
+  --gb-bg: #2a1a1c;
+}
+
+/* ------------------------------------------------------------ botões de imagem (ícone que abre os detalhes) */
+body :is(.farming-icon-btn, .mask-card-icon-btn) :is(img, .farming-icon, .mask-card-icon) {
+  transition: border-color 160ms ease;
+}
+
+body :is(.farming-icon-btn, .mask-card-icon-btn):is(:hover, :focus-visible) :is(img, .farming-icon, .mask-card-icon) {
+  border-color: #b83a32;
+}
+
+body :is(.farming-icon-btn, .mask-card-icon-btn):focus-visible {
+  outline: none;
+}
+
+/* slots com cor de qualidade (Builder) e talentos dourados não trocam de cor ao passar o mouse */
+body .armor-slot[class*="quality-"].selected:hover {
+  border-color: var(--q-color, var(--accent));
+  background: rgba(255, 255, 255, 0.06);
+}

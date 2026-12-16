@@ -1,0 +1,337 @@
+/* Peças usadas por várias páginas: tema GW2, chips de filtro, "Mostrar mais", botões e cartões de habilidade */
+:root {
+  --bg: #0b0a0a;
+  --panel: #0e0d0d;
+  --accent: #e2463f;
+  --gold: #e8c26a;
+  --legendary: #a855f7;
+  --muted: #b5aa98;
+}
+
+/* ---------------------------------------------------------------- chips (filtros e abas pequenas) */
+.guide-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  max-width: 100%;
+}
+
+.guide-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 12px;
+  border: 1px solid #686e73;
+  background: #191a1a;
+  color: #d9d2c5;
+  font: inherit;
+  font-size: 0.82rem;
+  cursor: pointer;
+}
+
+.guide-chip small {
+  color: var(--muted);
+}
+
+.guide-chip img {
+  width: 20px;
+  height: 20px;
+}
+
+/* ---------------------------------------------------------------- "Mostrar mais" (moreBlock em data.js) */
+.boss-more summary {
+  display: flex;
+  justify-content: center;
+  padding: 7px;
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  background: rgba(255, 255, 255, 0.03);
+  color: var(--accent);
+  font-size: 0.82rem;
+  cursor: pointer;
+  list-style: none;
+}
+
+.boss-more summary::-webkit-details-marker {
+  display: none;
+}
+
+.boss-more summary::after {
+  content: "▾";
+  margin-left: 6px;
+}
+
+.boss-more[open] summary::after {
+  content: "▴";
+}
+
+.boss-more .boss-more-off,
+.boss-more[open] .boss-more-on {
+  display: none;
+}
+
+.boss-more[open] .boss-more-off {
+  display: inline;
+}
+
+.boss-more-body {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 8px;
+  padding-top: 10px;
+}
+
+.more-block {
+  margin: 6px 0 2px;
+}
+
+/* ---------------------------------------------------------------- botão simples */
+.map-btn {
+  min-height: 34px;
+  padding: 0 14px;
+  border: 1px solid #686e73;
+  background: #191a1a;
+  color: var(--text);
+  font: inherit;
+  font-size: 0.85rem;
+  cursor: pointer;
+}
+
+.map-btn.primary,
+.map-btn[aria-pressed="true"] {
+  border-color: var(--accent);
+  font-weight: 700;
+}
+
+/* ---------------------------------------------------------------- caixa de explicação no topo das páginas */
+.gw-how {
+  margin: 0 0 16px;
+  padding: 12px 16px;
+  border: 1px solid #3a3d40;
+  border-left: 3px solid var(--gold);
+  background: #111212;
+  color: #d9d2c5;
+  font-size: 0.88rem;
+  line-height: 1.55;
+}
+
+.gw-how h2 {
+  margin: 0 0 6px;
+  font-family: Cinzel, serif;
+  font-size: 1.02rem;
+  color: var(--gold);
+}
+
+.gw-how ul,
+.gw-how ol {
+  margin: 0;
+  padding-left: 20px;
+  list-style: disc;
+}
+
+.gw-how p {
+  margin: 0 0 6px;
+}
+
+/* ---------------------------------------------------------------- cartão de habilidade / trait */
+.sk-card {
+  display: grid;
+  grid-template-columns: 48px minmax(0, 1fr);
+  gap: 4px 12px;
+  align-content: start;
+  min-width: 0;
+  padding: 12px;
+  border: 1px solid #3a3d40;
+  background: #141515;
+}
+
+.sk-card.is-target {
+  border-color: var(--gold);
+  box-shadow: 0 0 0 1px var(--gold);
+}
+
+.sk-icon {
+  grid-row: span 2;
+  width: 48px;
+  height: 48px;
+  border: 1px solid #3a3d40;
+  background: #0d0d0d;
+}
+
+.sk-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 4px 8px;
+  min-width: 0;
+}
+
+.sk-name {
+  margin: 0;
+  color: var(--gold);
+  font-family: Cinzel, serif;
+  font-size: 0.95rem;
+  font-weight: 700;
+}
+
+.sk-tag {
+  padding: 0 6px;
+  border: 1px solid #3a3d40;
+  color: var(--muted);
+  font-size: 0.68rem;
+  letter-spacing: 0.03em;
+  white-space: nowrap;
+}
+
+.sk-tag.is-elite {
+  border-color: #7c5cbf;
+  color: #c4a8ff;
+}
+
+.sk-tag.is-cd {
+  border-color: #4a6b8a;
+  color: #8fc1ef;
+}
+
+.sk-desc {
+  margin: 0;
+  color: #d9d2c5;
+  font-size: 0.85rem;
+  line-height: 1.5;
+  white-space: pre-line;
+}
+
+.sk-body {
+  grid-column: 1 / -1;
+  display: grid;
+  gap: 8px;
+}
+
+.sk-facts {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 190px), 1fr));
+  gap: 3px 12px;
+  margin: 0;
+  padding: 0;
+}
+
+.sk-fact {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+  color: #cfc8bb;
+  font-size: 0.78rem;
+  line-height: 1.3;
+}
+
+.sk-fact img {
+  flex: none;
+  width: 18px;
+  height: 18px;
+}
+
+.sk-fact strong {
+  color: #f3efe8;
+  font-weight: 600;
+}
+
+.sk-fact[title] {
+  cursor: help;
+}
+
+.sk-foot {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+}
+
+.chat-copy {
+  padding: 3px 10px;
+  border: 1px solid #3a3d40;
+  background: #191a1a;
+  color: var(--muted);
+  font: inherit;
+  font-size: 0.72rem;
+  cursor: pointer;
+}
+
+.chat-copy:hover,
+.chat-copy:focus-visible {
+  border-color: var(--gold);
+  color: var(--text);
+  outline: none;
+}
+
+.chat-copy code {
+  color: #9ad3a0;
+  font-size: 0.72rem;
+}
+
+.gw-empty {
+  padding: 40px 20px;
+  color: var(--muted);
+  text-align: center;
+}
+
+/* rodapé: aviso de marca da ArenaNet em letra menor */
+.site-footer-legal {
+  font-size: 0.7rem;
+  opacity: 0.85;
+}
+
+/* barra lateral: links para as outras wikis */
+.sidebar-otherwiki {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 10px;
+  color: var(--muted);
+  font-size: 0.74rem;
+}
+
+.sidebar-otherwiki a {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  color: #d9d2c5;
+  text-decoration: none;
+}
+
+.sidebar-otherwiki a:hover,
+.sidebar-otherwiki a:focus-visible {
+  color: var(--gold);
+  outline: none;
+}
+
+.sidebar-otherwiki img {
+  width: 18px;
+  height: 18px;
+  object-fit: contain;
+}
+
+/* página inicial: números e build do jogo */
+.home-stats {
+  margin-top: 10px !important;
+  color: var(--gold) !important;
+  font-size: 0.9rem !important;
+}
+
+.home-stats small {
+  color: var(--muted);
+  font-size: 0.78rem;
+}
+
+/* celular / tela estreita: a barra lateral vira um bloco no topo (igual às wikis irmãs) */
+@media (max-width: 900px) {
+  .sidebar {
+    position: relative !important;
+    width: 100% !important;
+    min-width: 0 !important;
+    max-width: none !important;
+    height: auto !important;
+    max-height: none !important;
+    overflow: visible !important;
+  }
+  main, #main-content { margin-left: 0 !important; width: 100%; }
+}

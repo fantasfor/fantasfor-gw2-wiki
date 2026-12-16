@@ -1,0 +1,24 @@
+<section class="items-page gp-page rec-page">
+  <div class="items-header">
+    <h1 data-i18n="rec.title">Receitas e crafting</h1>
+    <p class="items-subtitle" data-i18n="rec.subtitle"></p>
+  </div>
+
+  <section class="gw-how">
+    <h2 data-i18n="rec.howTitle">Como funciona</h2>
+    <ul>
+      <li data-i18n-html="rec.how1"></li>
+      <li data-i18n-html="rec.how2"></li>
+      <li data-i18n-html="rec.how3"></li>
+    </ul>
+  </section>
+
+  <div class="guide-chips" id="rec-discs" role="group"></div>
+  <div class="items-filters">
+    <input type="search" id="rec-search" class="items-search-input" placeholder="Buscar item ou ingrediente..." data-i18n-placeholder="rec.search" aria-label="Buscar" data-i18n-aria="rec.search" autocomplete="off" />
+    <select id="rec-type" class="items-filter-select" aria-label="Tipo" data-i18n-aria="rec.typeAny"></select>
+    <select id="rec-rar" class="items-filter-select" aria-label="Raridade" data-i18n-aria="rec.rarAny"></select>
+    <div class="items-stats"><span id="rec-count" data-i18n="site.loading">Carregando...</span></div>
+  </div>
+  <div id="rec-list"></div>
+</section>

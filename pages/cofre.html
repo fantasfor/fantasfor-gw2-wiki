@@ -1,0 +1,29 @@
+<section class="items-page gp-page vault-page">
+  <div class="items-header">
+    <h1 data-i18n="vault.title">Wizard's Vault (dailies)</h1>
+    <p class="items-subtitle" data-i18n="vault.subtitle"></p>
+  </div>
+
+  <section class="gw-how">
+    <h2 data-i18n="vault.howTitle">Como funciona</h2>
+    <ul>
+      <li data-i18n-html="vault.how1"></li>
+      <li data-i18n-html="vault.how2"></li>
+      <li data-i18n-html="vault.how3"></li>
+      <li data-i18n-html="vault.how4"></li>
+    </ul>
+  </section>
+
+  <div class="vault-season" id="vault-season"></div>
+
+  <div class="gp-tabs" id="vault-tabs" role="tablist">
+    <button type="button" class="gp-tab" role="tab" data-tab="obj" data-i18n="vault.tabObj">Objetivos</button>
+    <button type="button" class="gp-tab" role="tab" data-tab="shop" data-i18n="vault.tabShop">Loja de recompensas</button>
+  </div>
+  <div class="guide-chips" id="vault-chips" role="group"></div>
+  <div class="items-filters">
+    <input type="search" id="vault-search" class="items-search-input" aria-label="Buscar" data-i18n-aria="common.search" autocomplete="off" />
+    <div class="items-stats"><span id="vault-count" data-i18n="site.loading">Carregando...</span></div>
+  </div>
+  <div id="vault-list"></div>
+</section>
