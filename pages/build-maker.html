@@ -1,0 +1,48 @@
+<section class="items-page gp-page bm-page">
+  <div class="items-header">
+    <h1 data-i18n="bm.title">Build Maker</h1>
+    <p class="items-subtitle" data-i18n="bm.subtitle"></p>
+  </div>
+
+  <section class="gw-how">
+    <h2 data-i18n="bm.howTitle">Como funciona</h2>
+    <ul>
+      <li data-i18n-html="bm.how1"></li>
+      <li data-i18n-html="bm.how2"></li>
+      <li data-i18n-html="bm.how3"></li>
+    </ul>
+  </section>
+
+  <!-- barra: nome, minhas builds, salvar, compartilhar, código de chat, .json -->
+  <section class="guide-tool bm-bar" aria-label="Build">
+    <div class="bm-bar-row">
+      <label class="bm-field bm-name-field"><span data-i18n="bm.name">Nome da build</span>
+        <input type="text" id="bm-name" class="items-search-input" maxlength="60" autocomplete="off" placeholder="Minha build" data-i18n-placeholder="bm.namePh" /></label>
+      <label class="bm-field"><span data-i18n="bm.saved">Minhas builds</span>
+        <select id="bm-saved" class="items-search-input itm-select"></select></label>
+      <div class="bm-actions">
+        <button type="button" class="guide-chip" data-act="save" data-i18n="bm.save">Salvar</button>
+        <button type="button" class="guide-chip" data-act="delete" data-i18n="bm.delete">Apagar</button>
+        <button type="button" class="guide-chip" data-act="new" data-i18n="bm.new">Nova</button>
+        <button type="button" class="guide-chip" data-act="share" data-i18n="bm.share">Copiar link</button>
+        <button type="button" class="guide-chip" data-act="export" data-i18n="bm.export">Exportar .json</button>
+        <button type="button" class="guide-chip" data-act="import" data-i18n="bm.import">Importar .json</button>
+        <input type="file" id="bm-file" accept=".json,application/json" hidden />
+      </div>
+    </div>
+    <div class="bm-bar-row bm-code-row">
+      <label class="bm-field bm-code-field"><span data-i18n="bm.chatCode">Código de chat da build</span>
+        <input type="text" id="bm-code" class="items-search-input" autocomplete="off" spellcheck="false" placeholder="[&amp;DQ...]" /></label>
+      <div class="bm-actions">
+        <button type="button" class="guide-chip" data-act="code-copy" data-i18n="bm.codeCopy">Copiar código</button>
+        <button type="button" class="guide-chip" data-act="code-load" data-i18n="bm.codeLoad">Carregar código</button>
+      </div>
+    </div>
+    <p class="bm-note" data-i18n="bm.codeNote"></p>
+    <p class="bm-msg" id="bm-msg" role="status" aria-live="polite"></p>
+  </section>
+
+  <div id="bm-main" class="bm-main">
+    <p class="wb-empty" data-i18n="site.loading">Carregando...</p>
+  </div>
+</section>

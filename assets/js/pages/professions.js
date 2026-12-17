@@ -2,9 +2,9 @@
 // armas e habilidades 1-5, cura/utilitárias/elite, mecânica F1-F5 e as lendas do Revenant.
 // Dados: assets/data/professions.json (lista) + assets/data/prof/<profissão>.json (detalhe, baixado ao abrir).
 // Endereço: #profissoes?p=guardian&tab=specs|weapons|skills|mechanic|legends&spec=ID&w=Arma&q=busca&focus=s123|t123
-import { t, tCount } from '../i18n.js?v=gw-ba986095';
-import { loadData, esc, normalize, gwIcon, iconUrl, skillCard } from '../data.js?v=gw-ba986095';
-import { copyLinkButton } from '../share.js?v=gw-ba986095';
+import { t, tCount } from '../i18n.js?v=gw-2db38f4a';
+import { loadData, esc, normalize, gwIcon, iconUrl, skillCard } from '../data.js?v=gw-2db38f4a';
+import { copyLinkButton } from '../share.js?v=gw-2db38f4a';
 
 // cores usadas pela comunidade para cada profissão (identificação visual)
 const COLORS = {

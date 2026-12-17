@@ -4,10 +4,10 @@
 // Dados: assets/data/map/points.json (tools/build_gw2_pages.py build_maps: posição = pixel no zoom 7 dos blocos),
 //        assets/data/events.json (horários) e assets/data/map/links.json (conquistas ligadas a cada evento).
 // Endereço: #mapas?m=15 (abre o mapa) · #mapas?wp=[&BPoAAAA=] (vai até o waypoint) · #mapas?ev=Tequatl the Sunless
-import { t, getLang, locale } from '../i18n.js?v=gw-ba986095';
-import { loadData, esc, normalize, chatButton, fmtNum } from '../data.js?v=gw-ba986095';
-import { copyLinkButton } from '../share.js?v=gw-ba986095';
-import { occurrences } from './events.js?v=gw-ba986095';
+import { t, getLang, locale } from '../i18n.js?v=gw-2db38f4a';
+import { loadData, esc, normalize, chatButton, fmtNum } from '../data.js?v=gw-2db38f4a';
+import { copyLinkButton } from '../share.js?v=gw-2db38f4a';
+import { occurrences } from './events.js?v=gw-2db38f4a';
 
 const LEAFLET_JS = 'https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js';
 const LEAFLET_CSS = 'https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css';

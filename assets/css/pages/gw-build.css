@@ -1,0 +1,432 @@
+/* Build Maker (#build-maker): barra de ações, profissões, especializações com traits, barra de habilidades,
+   equipamento e total de atributos. No PC: coluna principal + painel lateral; no celular tudo empilha. */
+
+.bm-bar {
+  display: grid;
+  gap: 10px;
+}
+
+.bm-bar-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: 10px;
+}
+
+.bm-field {
+  display: grid;
+  gap: 4px;
+  min-width: 0;
+  color: var(--muted);
+  font-size: 0.78rem;
+}
+
+.bm-name-field,
+.bm-code-field {
+  flex: 1 1 240px;
+}
+
+.bm-code-field input {
+  font-family: ui-monospace, Consolas, monospace;
+}
+
+.bm-actions,
+.bm-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.bm-chips {
+  margin: 8px 0;
+}
+
+.bm-note,
+.bm-desc {
+  margin: 0;
+  color: var(--muted);
+  font-size: 0.78rem;
+}
+
+.bm-msg {
+  min-height: 1.1em;
+  margin: 0;
+  color: #8fd19e;
+  font-size: 0.82rem;
+}
+
+.bm-main {
+  display: grid;
+  gap: 14px;
+  margin-top: 14px;
+}
+
+.bm-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(260px, 340px);
+  align-items: start;
+  gap: 14px;
+}
+
+.bm-col,
+.bm-side {
+  display: grid;
+  gap: 14px;
+  min-width: 0;
+}
+
+.bm-side {
+  position: sticky;
+  top: 12px;
+}
+
+.bm-sec {
+  min-width: 0;
+}
+
+.bm-h2 {
+  margin: 0 0 10px;
+  color: #ecd760;
+  font-family: "Cinzel", serif;
+  font-size: 0.95rem;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+}
+
+.bm-h3 {
+  margin: 0 0 6px;
+  color: #ecd760;
+  font-size: 0.85rem;
+}
+
+.bm-h3 small {
+  color: var(--muted);
+  font-weight: 400;
+}
+
+/* profissões */
+.bm-profs {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(118px, 1fr));
+  gap: 6px;
+}
+
+.bm-prof {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+  padding: 5px 8px;
+  border: 1px solid #3a3d40;
+  background: #111212;
+  color: #c8cbce;
+  font-size: 0.8rem;
+  cursor: pointer;
+}
+
+.bm-prof span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.bm-prof.is-on,
+.bm-prof:hover,
+.bm-prof:focus-visible {
+  border-color: #ecd760;
+  color: #ecd760;
+}
+
+.bm-prof-icon {
+  flex: none;
+  width: 28px;
+  height: 28px;
+}
+
+/* especializações */
+.bm-spec {
+  display: grid;
+  gap: 8px;
+  margin-bottom: 10px;
+  padding: 8px;
+  border: 1px solid #3a3d40;
+  background: linear-gradient(90deg, rgba(10, 10, 10, 0.88), rgba(10, 10, 10, 0.6)), var(--bm-bg, none) left center / cover no-repeat, #111212;
+}
+
+.bm-spec-head {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.bm-spec-head select {
+  flex: 1 1 auto;
+  min-width: 0;
+  max-width: 260px;
+}
+
+.bm-spec-icon {
+  width: 36px;
+  height: 36px;
+}
+
+.bm-traits {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.bm-minor {
+  display: flex;
+  align-items: center;
+}
+
+.bm-majors {
+  display: grid;
+  gap: 4px;
+}
+
+/* ícones de habilidade e trait (botões: clique abre o detalhe) */
+.bm-ico {
+  display: inline-grid;
+  flex: none;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  border: 1px solid #3a3d40;
+  background: #0b0b0b;
+  cursor: pointer;
+}
+
+.bm-ico.is-empty {
+  cursor: default;
+  opacity: 0.4;
+}
+
+.bm-ico-img {
+  display: block;
+  width: 40px;
+  height: 40px;
+}
+
+.bm-ico.is-minor {
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  overflow: hidden;
+}
+
+.bm-ico.is-minor .bm-ico-img {
+  width: 32px;
+  height: 32px;
+}
+
+.bm-ico.is-major {
+  opacity: 0.45;
+  filter: grayscale(0.7);
+}
+
+.bm-ico.is-major.is-on {
+  border-color: #ecd760;
+  opacity: 1;
+  filter: none;
+  box-shadow: 0 0 0 1px #ecd760;
+}
+
+.bm-ico:hover,
+.bm-ico:focus-visible {
+  border-color: #ecd760;
+  opacity: 1;
+}
+
+/* armas e barra */
+.bm-weapons {
+  display: grid;
+  gap: 8px;
+}
+
+.bm-wset {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+}
+
+.bm-wset strong {
+  min-width: 64px;
+  color: #c8cbce;
+  font-size: 0.82rem;
+}
+
+.bm-wset select {
+  flex: 1 1 140px;
+}
+
+.bm-skillbar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-bottom: 10px;
+}
+
+.bm-bar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+}
+
+.bm-slots,
+.bm-pets {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+  gap: 6px;
+}
+
+.bm-pets {
+  margin-top: 8px;
+}
+
+.bm-slot {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+}
+
+.bm-slot select {
+  flex: 1;
+  min-width: 0;
+}
+
+.bm-pet-ico {
+  flex: none;
+}
+
+.bm-legend {
+  display: grid;
+  gap: 6px;
+  margin-bottom: 8px;
+}
+
+/* equipamento */
+.bm-gear-all {
+  margin-bottom: 10px;
+}
+
+.bm-gear-cols {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+  gap: 14px;
+}
+
+.bm-gear-col {
+  display: grid;
+  align-content: start;
+  gap: 5px;
+  min-width: 0;
+}
+
+.bm-gear-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 6px;
+}
+
+.bm-gear-label {
+  flex: 1 1 100%;
+  color: #c8cbce;
+  font-size: 0.78rem;
+}
+
+.bm-gear-row select {
+  flex: 1 1 120px;
+  min-width: 0;
+}
+
+.bm-inf .bm-gear-label {
+  flex: 1 1 auto;
+}
+
+.bm-inf input {
+  width: 70px;
+}
+
+.bm-inf-ico {
+  width: 24px;
+  height: 24px;
+}
+
+.bm-rune-list {
+  margin: 0 0 4px;
+  padding-left: 18px;
+  list-style: decimal;
+}
+
+/* totais */
+.bm-totals {
+  display: grid;
+  gap: 3px;
+  margin: 0 0 8px;
+  padding: 0;
+  list-style: none;
+}
+
+.bm-totals li {
+  display: flex;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 3px 6px;
+  background: #111212;
+  font-size: 0.84rem;
+}
+
+.bm-totals li.is-derived {
+  background: rgba(236, 215, 96, 0.06);
+}
+
+.bm-totals strong {
+  color: #ecd760;
+}
+
+.bm-info .sk-card {
+  margin: 0;
+}
+
+@media (max-width: 520px) {
+  .bm-traits {
+    justify-content: space-between;
+    gap: 2px;
+  }
+
+  .bm-ico {
+    width: 38px;
+    height: 38px;
+  }
+
+  .bm-ico-img {
+    width: 34px;
+    height: 34px;
+  }
+
+  .bm-ico.is-minor {
+    width: 28px;
+    height: 28px;
+  }
+
+  .bm-ico.is-minor .bm-ico-img {
+    width: 26px;
+    height: 26px;
+  }
+}
+
+@media (max-width: 900px) {
+  .bm-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .bm-side {
+    position: static;
+  }
+}

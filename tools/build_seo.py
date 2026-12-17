@@ -56,6 +56,9 @@ PAGES: dict[str, tuple[str, str, str]] = {
     'conquistas': ('Conquistas', 'GW2 conquistas e recompensas',
                    'Todas as conquistas de Guild Wars 2 por grupo e categoria, com pontos de cada nível, etapas das '
                    'coleções e recompensas.'),
+    'build-maker': ('Build Maker', 'GW2 Build Maker: monte sua build',
+                    'Monte sua build de Guild Wars 2: profissão, traits, armas, habilidades e equipamento, com total de '
+                    'atributos e código de chat para colar no jogo.'),
     'crafting': ('Crafting', 'GW2 crafting: árvore e Mystic Forge',
                  'Árvore de fabricação do Guild Wars 2, das bancadas e da Mystic Forge até os materiais, com os '
                  'NPCs que vendem cada um, moeda e preço. Ex.: lendária Bolt.'),
@@ -99,6 +102,9 @@ OG_EN: dict[str, tuple[str, str]] = {
               'Acclaim prices.'),
     'conquistas': ('Guild Wars 2 Achievements — Categories & Rewards',
                    'Every GW2 achievement by group and category, with tier points, collection steps and rewards.'),
+    'build-maker': ('Guild Wars 2 Build Maker — Build Editor & Chat Codes',
+                    'Make your GW2 build: profession, traits, weapons, skills and gear, with stat totals and the '
+                    'in-game build chat code to share.'),
     'crafting': ('Guild Wars 2 Crafting — Full Crafting Trees & Mystic Forge',
                  'Full GW2 crafting trees from the crafting stations and the Mystic Forge down to raw materials, with '
                  'vendors (NPC, currency and price) and Trading Post prices. E.g. the legendary Bolt.'),
@@ -120,7 +126,7 @@ OG_EN: dict[str, tuple[str, str]] = {
                  'GW2 chat commands explained: channels, party, squad, contacts, information and emotes.'),
 }
 
-PRIORITY = {'home': '1.0', 'profissoes': '0.9', 'itens': '0.9', 'forja': '0.7', 'eventos': '0.9', 'cofre': '0.8', 'conquistas': '0.8', 'crafting': '0.8',
+PRIORITY = {'home': '1.0', 'profissoes': '0.9', 'itens': '0.9', 'forja': '0.7', 'eventos': '0.9', 'cofre': '0.8', 'conquistas': '0.8', 'crafting': '0.8', 'build-maker': '0.8',
             'mapas': '0.8', 'montarias': '0.8', 'comandos': '0.7', 'mercado': '0.8',
             'maestrias': '0.8', 'personagem': '0.6'}
 

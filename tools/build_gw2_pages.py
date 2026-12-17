@@ -372,6 +372,9 @@ def build_home_icons() -> dict:
     clover = get('items?ids=19675')   # Mystic Clover
     if clover and clover[0].get('icon'):
         home_icon('receitas', clover[0]['icon'])
+    tpl = get('items?ids=92209')   # Build Template Expansion (atalho do Build Maker)
+    if tpl and tpl[0].get('icon'):
+        home_icon('build-maker', tpl[0]['icon'])
     kit = get('items?ids=35991')   # Total Makeover Kit (atalho da aba Personagem)
     if kit and kit[0].get('icon'):
         home_icon('personagem', kit[0]['icon'])
@@ -381,10 +384,11 @@ def build_home_icons() -> dict:
 def build_all() -> dict:
     stats = {}
     from build_gw2_craft import build_craft   # Mystic Forge e mercadores (wiki, GFDL): depois das receitas
+    from build_gw2_builds import build_builds   # Build Maker: códigos do código de chat, atributos, runas, sigils...
     from build_gw2_items import build_items   # depois das receitas e do crafting (usa rec/all.json e craft/index.json)
     from build_gw2_links import build_links   # por último: usa mapas, conquistas e eventos
     for fn in (build_vault, build_achievements, build_recipes, build_maps, build_mounts, build_masteries, build_tp,
-               build_craft, build_items, build_home_icons, build_links):
+               build_craft, build_items, build_builds, build_home_icons, build_links):
         stats.update(fn())
     return stats
 

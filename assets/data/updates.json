@@ -45,7 +45,10 @@
         "Em cada material dá para trocar a receita ou escolher \"não fabricar\" para comprar o item pronto",
         "Receitas da Mystic Forge e mercadores com dados da Guild Wars 2 Wiki (licença GFDL 1.3, com crédito no rodapé, na aba Crafting e link para a origem de cada receita e mercador)",
         "Itens: novo filtro \"Fabricáveis por disciplina\" (as 9 disciplinas e a Mystic Forge, no lugar da antiga lista de receitas), atalhos \"Mystic Forge\" e \"Vendidos por NPC\" e o botão \"Ver no Crafting\" nos cartões",
-        "Janela do item: nova parte \"Vendido por\" (NPC, moeda, preço e lugar) e botão \"Ver no Crafting\"; os links antigos da aba Receitas continuam funcionando"
+        "Janela do item: nova parte \"Vendido por\" (NPC, moeda, preço e lugar) e botão \"Ver no Crafting\"; os links antigos da aba Receitas continuam funcionando",
+        "Nova aba Build Maker: monte sua build com profissão, 3 especializações e traits, armas e habilidades (lendas do Revenant e pets do Ranger), equipamento com atributos, runa, sigils, relíquia e infusões",
+        "Build Maker: total aproximado de atributos (com chance e dano crítico, vida, armadura e duração de bênçãos e condições) e painel com a descrição de cada habilidade e trait",
+        "Build Maker: código de chat da build ([&DQ...]) para copiar para o jogo ou colar e carregar; salvar builds no navegador, link para compartilhar e exportar/importar .json"
       ],
       "changed": [
         "Atalho para a nova página na página inicial e no menu",
@@ -105,7 +108,10 @@
         "For each material you can switch the recipe or pick \"don't craft\" to buy the item ready-made",
         "Mystic Forge recipes and vendors with data from the Guild Wars 2 Wiki (GFDL 1.3 license, credited in the footer, on the Crafting tab and with a link to the source of each recipe and vendor)",
         "Items: new \"Craftable by discipline\" filter (the 9 disciplines and the Mystic Forge, replacing the old recipe list), \"Mystic Forge\" and \"Sold by NPCs\" shortcuts and a \"See in Crafting\" button on the cards",
-        "Item sheet: new \"Sold by\" part (NPC, currency, price and place) and a \"See in Crafting\" button; old links to the Recipes tab still work"
+        "Item sheet: new \"Sold by\" part (NPC, currency, price and place) and a \"See in Crafting\" button; old links to the Recipes tab still work",
+        "New Build Maker tab: make your build with profession, 3 specializations and traits, weapons and skills (Revenant legends and Ranger pets), gear with stats, rune, sigils, relic and infusions",
+        "Build Maker: approximate stat totals (with critical chance and damage, health, armor, boon and condition duration) and a panel with each skill and trait description",
+        "Build Maker: build chat code ([&DQ...]) to copy into the game or paste and load; save builds in the browser, share link and .json export/import"
       ],
       "changed": [
         "Shortcut to the new page on the home page and in the menu",

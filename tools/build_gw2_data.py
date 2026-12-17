@@ -37,8 +37,8 @@ UA = 'fantasfor-gw2-wiki-builder/1.0 (fan site data script)'
 
 
 # ------------------------------------------------------------------ download com cache
-def get(path: str):
-    url = API + path + ('&' if '?' in path else '?') + 'v=' + SCHEMA + '&lang=en'
+def get(path: str, schema: str = SCHEMA):
+    url = API + path + ('&' if '?' in path else '?') + 'v=' + schema + '&lang=en'
     key = hashlib.sha1(url.encode()).hexdigest()[:20]
     f = CACHE / f'{key}.json'
     if f.exists() and (not FRESH or f.stat().st_mtime >= RUN_START):
@@ -390,7 +390,8 @@ PAGES = [('profissoes', 'Profissões e builds', 'Professions & builds', 'special
          ('eventos', 'World bosses e eventos', 'World bosses & events', 'timer horario meta event boss tequatl'),
          ('cofre', "Wizard's Vault (dailies)", "Wizard's Vault (dailies)", 'daily diarias semanais weekly astral acclaim cofre'),
          ('conquistas', 'Conquistas', 'Achievements', 'achievements ap pontos colecoes'),
-         ('crafting', 'Crafting', 'Crafting', 'crafting receitas recipes disciplinas craft mystic forge forja arvore tree mercador vendor npc'),
+         ('build-maker', 'Build Maker', 'Build Maker', 'build maker editor montar build template codigo chat traits especializacao equipamento runas sigils reliquia atributos'),
+    ('crafting', 'Crafting', 'Crafting', 'crafting receitas recipes disciplinas craft mystic forge forja arvore tree mercador vendor npc'),
          ('mapas', 'Mapa interativo', 'Interactive map', 'mapa interativo interactive map maps waypoint coracoes hearts vistas exploracao bosses'),
          ('montarias', 'Montarias', 'Mounts', 'mounts skins griffon skyscale raptor'),
          ('comandos', 'Comandos de chat', 'Chat commands', 'chat commands emotes /wiki /squadjoin'),
