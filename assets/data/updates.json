@@ -50,7 +50,10 @@
         "Build Maker: total aproximado de atributos (com chance e dano crítico, vida, armadura e duração de bênçãos e condições) e painel com a descrição de cada habilidade e trait",
         "Build Maker: código de chat da build ([&DQ...]) para copiar para o jogo ou colar e carregar; salvar builds no navegador, link para compartilhar e exportar/importar .json",
         "Nova aba Coleção: skins de armadura, arma, costas e coleta (filtros por tipo, peso e raridade), tintas com as cores no tecido, couro e metal, minis, novidades, roupas, planadores, finalizadores, carteiros, skiffs, emotes, jadebots e quaggans; clique para abrir o item que desbloqueia",
-        "Nova aba História e instâncias: a história por temporada com cada missão e seus objetivos (o texto de conclusão fica escondido), busca em todas as temporadas, masmorras com os caminhos, raids com alas e chefes, world bosses com waypoint e horários, baús de mapa e crafting diário"
+        "Nova aba História e instâncias: a história por temporada com cada missão e seus objetivos (o texto de conclusão fica escondido), busca em todas as temporadas, masmorras com os caminhos, raids com alas e chefes, world bosses com waypoint e horários, baús de mapa e crafting diário",
+        "Nova aba PvP e WvW: amuletos com os atributos, ranks, temporadas das ligas com as divisões, heróis do Stronghold, mapa do WvW (desenho com cada objetivo na posição real e link para o chat), melhorias dos objetivos, habilidades e ranks do WvW",
+        "Nova aba Homestead e guilda: decorações por categoria, glifos de coleta, nós e gatos do homestead, melhorias do salão de guilda com custo e pré-requisitos, permissões e emblemas",
+        "Profissões: aba Pets no Ranger com os 67 pets e as skills completas; Conquistas: botão Títulos com todos os títulos e a conquista que dá cada um; Personagem: raças com as skills raciais, perguntas da história pessoal e as respostas escolhidas pelo seu personagem"
       ],
       "changed": [
         "Atalho para a nova página na página inicial e no menu",
@@ -115,7 +118,10 @@
         "Build Maker: approximate stat totals (with critical chance and damage, health, armor, boon and condition duration) and a panel with each skill and trait description",
         "Build Maker: build chat code ([&DQ...]) to copy into the game or paste and load; save builds in the browser, share link and .json export/import",
         "New Collection tab: armor, weapon, back and gathering skins (filters by type, weight and rarity), dyes with their cloth, leather and metal colors, minis, novelties, outfits, gliders, finishers, mail carriers, skiffs, emotes, jadebots and quaggans; click to open the item that unlocks it",
-        "New Story & instances tab: the story by season with every quest and its objectives (the completion text stays hidden), search across all seasons, dungeons with paths, raids with wings and bosses, world bosses with waypoint and times, map chests and daily crafting"
+        "New Story & instances tab: the story by season with every quest and its objectives (the completion text stays hidden), search across all seasons, dungeons with paths, raids with wings and bosses, world bosses with waypoint and times, map chests and daily crafting",
+        "New PvP & WvW tab: amulets with their stats, ranks, league seasons with divisions, Stronghold heroes, WvW map (a drawing with every objective at its real position and its chat link), objective upgrades, WvW abilities and ranks",
+        "New Homestead & guild tab: decorations by category, gathering glyphs, homestead nodes and cats, guild hall upgrades with costs and prerequisites, permissions and emblems",
+        "Professions: Pets tab for the Ranger with all 67 pets and their full skills; Achievements: Titles button with every title and the achievement that gives it; Character: races with racial skills, personal story questions and the answers your character picked"
       ],
       "changed": [
         "Shortcut to the new page on the home page and in the menu",

@@ -392,6 +392,8 @@ PAGES = [('profissoes', 'Profissões e builds', 'Professions & builds', 'special
          ('conquistas', 'Conquistas', 'Achievements', 'achievements ap pontos colecoes'),
          ('colecao', 'Coleção', 'Collection', 'colecao collection skins guarda-roupa wardrobe tintas dyes cores minis novidades novelties roupas outfits planadores gliders finalizadores finishers carteiros mail carriers skiffs emotes jadebots quaggans'),
     ('historia', 'História e instâncias', 'Story and instances', 'historia story missoes quests objetivos temporadas seasons living world masmorras dungeons raids alas chefes world bosses baus map chests crafting diario'),
+    ('pvp-wvw', 'PvP e WvW', 'PvP and WvW', 'pvp wvw amuletos amulets ranks temporadas seasons ligas leagues stronghold herois heroes mapa map objetivos objectives castelo keep torre tower acampamento camp melhorias upgrades habilidades abilities world vs world'),
+    ('homestead', 'Homestead e guilda', 'Homestead and guild', 'homestead casa decoracoes decorations glifos glyphs nos nodes gatos cats guilda guild salao hall melhorias upgrades permissoes permissions emblemas emblems'),
     ('build-maker', 'Build Maker', 'Build Maker', 'build maker editor montar build template codigo chat traits especializacao equipamento runas sigils reliquia atributos'),
     ('crafting', 'Crafting', 'Crafting', 'crafting receitas recipes disciplinas craft mystic forge forja arvore tree mercador vendor npc'),
          ('mapas', 'Mapa interativo', 'Interactive map', 'mapa interativo interactive map maps waypoint coracoes hearts vistas exploracao bosses'),

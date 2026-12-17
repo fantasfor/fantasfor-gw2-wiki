@@ -5,7 +5,7 @@ Não lê nada do cliente do jogo. Usa o mesmo download com cache de build_gw2_da
 
     python tools/build_gw2_extra.py            # usa o cache
     python tools/build_gw2_extra.py --fresh    # baixa tudo de novo (depois de um patch)
-    python tools/build_gw2_extra.py colecao    # só um pacote: colecao, pve, pvpwvw, casa, extras
+    python tools/build_gw2_extra.py colecao    # só um pacote: colecao, pve, pvpwvw, casa, extras, paginas
 
 Pacotes e arquivos (o formato de cada um está em FORMATOS, no fim deste arquivo, e em extra/index.json):
   1 colecao  -> extra/colecao/*.json   (skins, tintas, minis, novidades, roupas, planadores, ...)
@@ -13,6 +13,7 @@ Pacotes e arquivos (o formato de cada um está em FORMATOS, no fim deste arquivo
   3 pvpwvw   -> extra/pvpwvw/*.json    (PvP: amuletos, heróis, ranks, temporadas; WvW: objetivos, ranks, ...)
   4 casa     -> extra/casa/*.json      (homestead, guilda, emblemas)
   5 extras   -> extra/extras/*.json    (todas as skills, pets, raças, backstory, títulos, moedas, materiais)
+  6 paginas  -> extra/extras/pets-full, races-full e titles-full (recortes para as páginas; sem download)
 
 Ícones: como no resto do site, guardamos só o final do endereço de render.guildwars2.com ("ASSINATURA/123.png").
 Os nomes ficam em inglês (a API não tem português).
@@ -293,7 +294,36 @@ def pkg_extras() -> None:
     }) for m in all_of('materials')]))
 
 
-PACKAGES = {'colecao': pkg_colecao, 'pve': pkg_pve, 'pvpwvw': pkg_pvpwvw, 'casa': pkg_casa, 'extras': pkg_extras}
+# ------------------------------------------------------------------ 6. Recortes para as páginas do site
+def pkg_paginas() -> None:
+    """Arquivos pequenos tirados dos pacotes já gravados (sem baixar nada): as skills completas dos pets e das
+    raças, para as abas Profissões e Personagem não baixarem as 4.700 skills (3,3 MB)."""
+    def read(rel):
+        d = json.loads((OUT / f'{rel}.json').read_text(encoding='utf-8'))
+        if isinstance(d, dict) and d.get('parts'):
+            d = [r for i in range(1, d['parts'] + 1)
+                 for r in json.loads((OUT / f'{rel}.{i}.json').read_text(encoding='utf-8'))]
+        return d
+    skills = {s['id']: s for s in read('extras/skills')}
+    full = lambda ids: [skills[i] for i in ids if i in skills]
+    print('Recortes: pets e raças com as skills completas...')
+    write('extras/pets-full', [{**p, 'skills': full(p.get('skills', []))} for p in read('extras/pets')])
+    write('extras/races-full', [{**r, 'skills': full(r.get('skills', []))} for r in read('extras/races')])
+    # títulos com a conquista que dá cada um (nome e categoria, para o link #conquistas?cat=..&a=..)
+    ach = {}
+    for f in (DATA / 'ach').glob('*.json'):
+        if f.stem == 'index':
+            continue
+        cat = json.loads(f.read_text(encoding='utf-8'))
+        for a in cat.get('a', []):
+            ach.setdefault(a['id'], (a['name'], cat['id'], cat['name']))
+    write('extras/titles-full', [prune({'id': t['id'], 'name': t.get('name'), 'ap': t.get('ap'),
+                                        'ach': [[i, *ach[i]] for i in t.get('ach', []) if i in ach]})
+                                 for t in read('extras/titles') if t.get('name')])
+
+
+PACKAGES = {'colecao': pkg_colecao, 'pve': pkg_pve, 'pvpwvw': pkg_pvpwvw, 'casa': pkg_casa, 'extras': pkg_extras,
+            'paginas': pkg_paginas}
 
 # Formato resumido de cada arquivo (vai para extra/index.json, para quem montar as páginas)
 FORMATOS = {
@@ -333,6 +363,8 @@ FORMATOS = {
     'extras/titles': 'lista {id,name,ach[ids de conquistas],ap}',
     'extras/currencies': 'lista {id,name,desc,icon,order}',
     'extras/materials': 'lista {id,name,order,items[ids]}',
+    'extras/pets-full|races-full': 'como pets/races, mas skills[] com a skill completa (formato de extras/skills)',
+    'extras/titles-full': 'lista {id,name,ap,ach[[id da conquista, nome, id da categoria, nome da categoria]]} (só títulos com nome)',
 }
 
 

@@ -245,3 +245,306 @@
   text-decoration: underline;
   cursor: pointer;
 }
+
+/* ------------------------------------------------ PvP e WvW, Homestead e guilda */
+.pw-tabgroups {
+  display: grid;
+  gap: 8px;
+}
+
+.pw-tabgroup {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+}
+
+.pw-tabgroup > strong {
+  min-width: 92px;
+  color: #ecd760;
+  font-family: "Cinzel", serif;
+  font-size: 0.85rem;
+}
+
+.pw-tabgroups [aria-selected="true"] {
+  border-color: #ecd760;
+  color: #ecd760;
+}
+
+.pw-head {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.pw-muted {
+  color: var(--muted);
+  font-size: 0.78rem;
+}
+
+.pw-attrs,
+.pw-stats,
+.pw-ups,
+.pw-divs,
+.pw-ranks,
+.hs-costs {
+  display: grid;
+  gap: 4px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  color: #c8cbce;
+  font-size: 0.84rem;
+}
+
+.pw-attrs li,
+.pw-stats li {
+  display: flex;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.pw-attrs b {
+  color: #9be28f;
+}
+
+.pw-bar {
+  display: inline-flex;
+  gap: 3px;
+}
+
+.pw-bar i {
+  width: 14px;
+  height: 8px;
+  background: #ecd760;
+}
+
+.pw-bar i.off {
+  background: #2a2c2e;
+}
+
+.pw-skins {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.pw-skin {
+  display: grid;
+  justify-items: center;
+  gap: 2px;
+  width: 78px;
+  padding: 4px;
+  border: 1px solid #3a3d40;
+  background: #0b0c0c;
+  color: #c8cbce;
+  font: inherit;
+  font-size: 0.68rem;
+  text-align: center;
+  cursor: pointer;
+}
+
+.pw-skin[disabled] {
+  cursor: default;
+}
+
+.pw-divs li,
+.pw-ups li {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.pw-divs span,
+.pw-ups span {
+  display: grid;
+}
+
+.pw-ups small {
+  color: var(--muted);
+}
+
+.pw-ranks {
+  list-style: decimal;
+  padding-left: 20px;
+}
+
+.pw-dot {
+  display: inline-block;
+  width: 10px;
+  height: 10px;
+  margin-right: 6px;
+  border: 1px solid #0b0a09;
+  border-radius: 50%;
+  vertical-align: middle;
+}
+
+.pw-map {
+  border: 1px solid #3a3d40;
+  background: #0b0c0c;
+}
+
+.pw-svg {
+  display: block;
+  width: 100%;
+  max-height: 70vh;
+}
+
+.pw-pt {
+  cursor: pointer;
+}
+
+.pw-pt text {
+  fill: #e8e4da;
+  paint-order: stroke;
+  stroke: #0b0a09;
+  stroke-width: 18px;
+  pointer-events: none;
+}
+
+.pw-pt.is-dim {
+  opacity: 0.25;
+}
+
+.pw-ring {
+  display: none;
+}
+
+.pw-pt:hover .pw-ring,
+.pw-pt:focus .pw-ring,
+.pw-pt.is-on .pw-ring {
+  display: inline;
+}
+
+.pw-pt:focus {
+  outline: none;
+}
+
+.pw-objs li.is-on {
+  border-color: #ecd760;
+}
+
+.pw-objs li {
+  flex-wrap: wrap;
+  align-items: center;
+}
+
+.pw-obj-name {
+  min-width: 0;
+}
+
+.pw-wranks {
+  counter-reset: none;
+}
+
+.pw-wranks b {
+  color: var(--muted);
+  font-weight: 400;
+  white-space: nowrap;
+}
+
+.hs-costs {
+  padding: 0 10px 10px;
+  font-size: 0.78rem;
+}
+
+.hs-cost {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: #c8cbce;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+.hs-cost:hover {
+  color: #ecd760;
+}
+
+.hs-emblems {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(64px, 1fr));
+  gap: 6px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.hs-emblems li {
+  display: grid;
+  place-items: center;
+  padding: 4px;
+  border: 1px solid #3a3d40;
+  background: radial-gradient(circle, #5a4a2a, #1b1712);
+}
+
+.hs-emblems img {
+  width: 100%;
+  max-width: 64px;
+  height: auto;
+}
+
+/* ------------------------------------------------ extras em outras abas */
+.prof-pets {
+  display: grid;
+  gap: 8px;
+}
+
+.prof-pet > summary {
+  align-items: center;
+}
+
+.prof-pet-icon {
+  width: 36px;
+  height: 36px;
+}
+
+.ach-titles {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+  gap: 6px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.ach-titles li {
+  display: grid;
+  gap: 2px;
+  padding: 8px 10px;
+  border: 1px solid #3a3d40;
+  background: #111212;
+  font-size: 0.84rem;
+}
+
+.ach-titles strong {
+  color: #ecd760;
+}
+
+.ach-titles small {
+  color: var(--muted);
+}
+
+.ach-titles a {
+  color: #c8cbce;
+}
+
+.char-ref {
+  display: grid;
+  gap: 10px;
+  margin-top: 16px;
+}
+
+.char-ref h3 {
+  margin: 6px 0 0;
+  color: #ecd760;
+  font-size: 0.92rem;
+}
+
+.char-back small {
+  color: var(--muted);
+}

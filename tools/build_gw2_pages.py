@@ -362,8 +362,8 @@ def build_tp() -> dict:
 
 def build_home_icons() -> dict:
     """Ícones oficiais dos atalhos da página inicial (categorias de conquistas e um item de crafting)."""
-    cats = {c['id']: c for c in get('achievements/categories?ids=5,6,7,10,496')}
-    for name, cid in (('mapas', 5), ('conquistas', 7), ('comandos', 10), ('colecao', 6), ('historia', 496)):
+    cats = {c['id']: c for c in get('achievements/categories?ids=5,6,7,10,13,496')}
+    for name, cid in (('mapas', 5), ('conquistas', 7), ('comandos', 10), ('colecao', 6), ('historia', 496), ('pvp-wvw', 13)):
         if cats.get(cid, {}).get('icon'):
             home_icon(name, cats[cid]['icon'])
     coin = get('items?ids=19976')   # Mystic Coin (atalho da Mystic Forge)
@@ -375,6 +375,9 @@ def build_home_icons() -> dict:
     tpl = get('items?ids=92209')   # Build Template Expansion (atalho do Build Maker)
     if tpl and tpl[0].get('icon'):
         home_icon('build-maker', tpl[0]['icon'])
+    hall = get('guild/upgrades?ids=1203')   # Isle of Reflection (salão de guilda; atalho de Homestead e guilda)
+    if hall and hall[0].get('icon'):
+        home_icon('homestead', hall[0]['icon'])
     kit = get('items?ids=35991')   # Total Makeover Kit (atalho da aba Personagem)
     if kit and kit[0].get('icon'):
         home_icon('personagem', kit[0]['icon'])

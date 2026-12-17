@@ -1,10 +1,11 @@
 // Profissões e builds (#profissoes): as 9 profissões com especializações (traits em Adept/Expert/Master),
 // armas e habilidades 1-5, cura/utilitárias/elite, mecânica F1-F5 e as lendas do Revenant.
 // Dados: assets/data/professions.json (lista) + assets/data/prof/<profissão>.json (detalhe, baixado ao abrir).
-// Endereço: #profissoes?p=guardian&tab=specs|weapons|skills|mechanic|legends&spec=ID&w=Arma&q=busca&focus=s123|t123
-import { t, tCount } from '../i18n.js?v=gw-d0d3602f';
-import { loadData, esc, normalize, gwIcon, iconUrl, skillCard } from '../data.js?v=gw-d0d3602f';
-import { copyLinkButton } from '../share.js?v=gw-d0d3602f';
+// Ranger: aba Pets, com os 67 pets e as skills completas (assets/data/extra/extras/pets-full.json).
+// Endereço: #profissoes?p=guardian&tab=specs|weapons|skills|mechanic|legends|pets&spec=ID&w=Arma&q=busca&focus=s123|t123
+import { t, tCount } from '../i18n.js?v=gw-6ef4f297';
+import { loadData, esc, normalize, gwIcon, iconUrl, skillCard } from '../data.js?v=gw-6ef4f297';
+import { copyLinkButton } from '../share.js?v=gw-6ef4f297';
 
 // cores usadas pela comunidade para cada profissão (identificação visual)
 const COLORS = {
@@ -40,6 +41,7 @@ export async function initProfessionsPage(root, params) {
   };
   if (!profs.some((p) => p.id.toLowerCase() === state.p)) state.p = profs[0].id.toLowerCase();
   let detail = null;
+  let pets = [];
 
   // endereço da tela atual (para "Copiar link" e para voltar/compartilhar)
   function stateHash() {
@@ -73,7 +75,9 @@ export async function initProfessionsPage(root, params) {
     }
     if (!detail.specs.some((s) => s.id === state.spec)) state.spec = detail.specs[0]?.id || 0;
     if (!detail.weapons.some((w) => w.name === state.w)) state.w = detail.weapons[0]?.name || '';
+    pets = detail.id === 'Ranger' ? await loadData('extra/extras/pets-full').catch(() => []) : [];
     if (state.tab === 'legends' && !detail.legends.length) state.tab = 'specs';
+    if (state.tab === 'pets' && !pets.length) state.tab = 'specs';
     return renderView();
   }
 
@@ -83,6 +87,7 @@ export async function initProfessionsPage(root, params) {
   function renderView() {
     const tabs = [['specs', 'prof.tab.specs'], ['weapons', 'prof.tab.weapons'], ['skills', 'prof.tab.skills'], ['mechanic', 'prof.tab.mechanic']];
     if (detail.legends.length) tabs.push(['legends', 'prof.tab.legends']);
+    if (pets.length) tabs.push(['pets', 'prof.tab.pets']);
     view.style.setProperty('--tone', COLORS[detail.id] || '#e8c26a');
     view.innerHTML = `
       <header class="prof-head">
@@ -112,6 +117,7 @@ export async function initProfessionsPage(root, params) {
     else if (state.tab === 'skills') body.innerHTML = slotSkillsHtml();
     else if (state.tab === 'mechanic') body.innerHTML = mechanicHtml();
     else if (state.tab === 'legends') body.innerHTML = legendsHtml();
+    else if (state.tab === 'pets') body.innerHTML = petsHtml();
     else body.innerHTML = specsHtml();
     view.querySelector('.prof-copy')?.setAttribute('data-copy-link', stateHash());
     syncUrl();
@@ -236,6 +242,18 @@ export async function initProfessionsPage(root, params) {
         </div>`).join('')}`;
   }
 
+  // ------------------------------------------------------------ pets (Ranger)
+  function petsHtml() {
+    return `<p class="prof-tier-hint">${esc(t('prof.petsHint', { n: pets.length }))}</p>
+      <div class="prof-pets">${pets.map((p) => `<details class="hist-story prof-pet" id="pet${p.id}">
+        <summary>${gwIcon(p.icon, 'prof-pet-icon', '', 36)}<strong>${esc(p.name)}</strong><span class="hist-n">${esc(t('prof.petSkills', { n: p.skills.length }))}</span></summary>
+        <div class="hist-story-body">
+          ${p.desc ? `<p class="hist-desc">${esc(p.desc)}</p>` : ''}
+          <div class="sk-grid">${p.skills.map((s) => skillCard(s, { id: `s${s.id}`, tags: [{ text: t('prof.petSkill'), cls: 'is-key' }] })).join('')}</div>
+        </div>
+      </details>`).join('')}</div>`;
+  }
+
   // ------------------------------------------------------------ busca dentro da profissão
   function allEntries() {
     const out = [];
@@ -245,6 +263,8 @@ export async function initProfessionsPage(root, params) {
     detail.weapons.forEach((w) => w.skills.forEach((s) => push(s, `${typeLabel(w.name)} · ${slotLabel(s.wslot)}`, 's')));
     detail.skills.forEach((s) => push(s, `${slotLabel(s.pslot)}${s.specialization ? ` · ${specName(s.specialization)}` : ''}`, 's'));
     detail.legends.forEach((lg) => [lg.swap, ...lg.skills].forEach((s) => push(s, lg.name, 's')));
+    // skills de pet: a busca também acha pelo nome do pet
+    pets.forEach((p) => p.skills.forEach((s) => { push(s, `${t('prof.tab.pets')} · ${p.name}`, 's'); const e = out.find((x) => x.id === `s${s.id}`); if (e) e.hay += ` ${normalize(p.name)}`; }));
     return out;
   }
 

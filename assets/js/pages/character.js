@@ -8,11 +8,11 @@
 // - as mensagens de erro nunca mostram o endereço da chamada, só o código de erro;
 // - o nome do personagem escolhido também não vai para o endereço da página.
 // Chaves do GW2 só leem dados: não dá para gastar, vender ou mudar nada na conta com elas.
-import { t, tCount, locale } from '../i18n.js?v=gw-d0d3602f';
-import { esc, fmtNum, gwIcon, loadData } from '../data.js?v=gw-d0d3602f';
-import { coins } from './tp.js?v=gw-d0d3602f';
-import { regionLabel } from './masteries.js?v=gw-d0d3602f';
-import { openItemModal } from '../crafting.js?v=gw-d0d3602f';
+import { t, tCount, locale } from '../i18n.js?v=gw-6ef4f297';
+import { esc, fmtNum, gwIcon, loadData, skillCard } from '../data.js?v=gw-6ef4f297';
+import { coins } from './tp.js?v=gw-6ef4f297';
+import { regionLabel } from './masteries.js?v=gw-6ef4f297';
+import { openItemModal } from '../crafting.js?v=gw-6ef4f297';
 
 const API = 'https://api.guildwars2.com/v2/';
 const KEY_STORE = 'gw2-api-key';
@@ -284,6 +284,12 @@ export async function initCharacterPage(root) {
     }).join('');
     const skillsHtml = skillIds.map((id) => skillMap.get(id)).filter(Boolean)
       .map((s) => `<span class="char-skill" title="${esc(s.name)}">${gwIcon(s.icon, 'char-skill-icon', s.name, 40)}<small>${esc(s.name)}</small></span>`).join('');
+    const bs = c.backstory?.length ? await loadBackstory().catch(() => null) : null;
+    if (my !== run) return;
+    const backHtml = bs ? c.backstory.map((id) => bs.a.get(id)).filter(Boolean).map((x) => {
+      const q = bs.q.find((y) => y.id === x.q);
+      return `<li><small>${esc(q ? qTitle(q) : '')}</small> <strong>${esc(x.title)}</strong>${x.journal ? `<br><span class="pw-muted">${esc(x.journal)}</span>` : ''}</li>`;
+    }).join('') : '';
     const crafting = (c.crafting || []).map((d) => `<li class="${d.active ? 'is-active' : ''}"><span>${esc(tr(`rec.disc.${d.discipline}`, d.discipline))}</span><b>${esc(d.rating)}</b></li>`).join('');
     const facts = [
       [t('char.lvl', { n: c.level }), ''],
@@ -304,12 +310,51 @@ export async function initCharacterPage(root) {
         : `<p class="char-warn">${esc(t(perms.has('builds') ? 'char.noBuild' : 'char.needBuilds'))}</p>`}
       <h3>${esc(t('char.equipment'))}</h3>
       ${groups || `<p class="char-warn">${esc(t(perms.has('inventories') && perms.has('builds') ? 'char.noEquip' : 'char.needInv'))}</p>`}
-      ${crafting ? `<h3>${esc(t('char.crafting'))}</h3><ul class="char-craft">${crafting}</ul>` : ''}`;
+      ${crafting ? `<h3>${esc(t('char.crafting'))}</h3><ul class="char-craft">${crafting}</ul>` : ''}
+      ${backHtml ? `<h3>${esc(t('char.backstory'))}</h3><ul class="hist-goals char-back">${backHtml}</ul>` : ''}`;
     box.onclick = (e) => {
       const b = e.target.closest('[data-item]');
       if (b) openItemModal(Number(b.dataset.item));
     };
   }
+
+  // ---------------------------------------------------------------- raças e história pessoal (sem chave)
+  // assets/data/extra/extras/races-full.json (skills raciais completas) e backstory-questions/answers.json
+  let backstory = null;
+  const loadBackstory = async () => {
+    if (!backstory) {
+      const [q, a, races] = await Promise.all([loadData('extra/extras/backstory-questions'), loadData('extra/extras/backstory-answers'), loadData('extra/extras/races-full')]);
+      backstory = { q, a: new Map(a.map((x) => [x.id, x])), races };
+    }
+    return backstory;
+  };
+  const qTitle = (q) => q.title || q.desc || '';
+  const questionHtml = (q, b) => `<details class="hist-story"><summary><strong>${esc(qTitle(q))}</strong>${q.prof ? ` <small>${esc(q.prof.join(', '))}</small>` : ''}<span class="hist-n">${esc(t('char.nAnswers', { n: q.answers.length }))}</span></summary>
+      <div class="hist-story-body">${q.title && q.desc ? `<p class="hist-desc">${esc(q.desc)}</p>` : ''}
+        <ul class="hist-goals">${q.answers.map((id) => b.a.get(id)).filter(Boolean).map((x) => `<li><strong>${esc(x.title)}</strong>: ${esc(x.desc || '')}${x.journal ? `<br><small class="pw-muted">${esc(x.journal)}</small>` : ''}</li>`).join('')}</ul>
+      </div></details>`;
+  async function renderRef(race) {
+    const racesEl = root.querySelector('#char-ref-races');
+    const body = root.querySelector('#char-ref-body');
+    let b;
+    try { b = await loadBackstory(); } catch (e) { body.innerHTML = `<p class="items-error">${esc(t('common.errorLoading', { msg: e.message }))}</p>`; return; }
+    const ids = [...b.races.map((r) => r.id), 'prof'];
+    racesEl.innerHTML = ids.map((id) => `<button type="button" class="guide-chip" data-race="${id}" aria-pressed="${id === race}">${esc(id === 'prof' ? t('char.refProf') : tr(`char.race.${id}`, id))}</button>`).join('');
+    if (race === 'prof') {
+      body.innerHTML = `<h3>${esc(t('char.refQuestions'))}</h3><div class="hist-list">${b.q.filter((q) => !q.races).map((q) => questionHtml(q, b)).join('')}</div>`;
+      return;
+    }
+    const r = b.races.find((x) => x.id === race);
+    body.innerHTML = `<h3>${esc(t('char.refSkills', { r: tr(`char.race.${race}`, race) }))}</h3>
+      <div class="sk-grid">${(r?.skills || []).map((s) => skillCard(s, { tags: [{ text: tr(`prof.slot.${s.slot}`, s.slot || ''), cls: 'is-key' }] })).join('')}</div>
+      <h3>${esc(t('char.refQuestions'))}</h3>
+      <div class="hist-list">${b.q.filter((q) => (q.races || []).includes(race)).map((q) => questionHtml(q, b)).join('')}</div>`;
+  }
+  root.querySelector('#char-ref-races').addEventListener('click', (e) => {
+    const b = e.target.closest('[data-race]');
+    if (b) renderRef(b.dataset.race);
+  });
+  renderRef('Human');
 
   // chave já guardada neste navegador: entra direto
   const saved = readKey();

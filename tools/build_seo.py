@@ -62,6 +62,12 @@ PAGES: dict[str, tuple[str, str, str]] = {
     'historia': ('História e instâncias', 'GW2 história, masmorras e raids',
                  'História do Guild Wars 2 por temporada com as missões e objetivos, masmorras e caminhos, raids com '
                  'alas e chefes, world bosses e baús de mapa.'),
+    'pvp-wvw': ('PvP e WvW', 'GW2 PvP e WvW: amuletos, ranks e mapa',
+                'PvP e WvW do Guild Wars 2: amuletos, ranks, temporadas e heróis do PvP; mapa do WvW com os objetivos, '
+                'melhorias, habilidades e ranks.'),
+    'homestead': ('Homestead e guilda', 'GW2 homestead e guilda: decorações',
+                  'Homestead e guilda no Guild Wars 2: decorações por categoria, glifos, nós e gatos; melhorias do salão '
+                  'de guilda com o custo, permissões e emblemas.'),
     'build-maker': ('Build Maker', 'GW2 Build Maker: monte sua build',
                     'Monte sua build de Guild Wars 2: profissão, traits, armas, habilidades e equipamento, com total de '
                     'atributos e código de chat para colar no jogo.'),
@@ -114,6 +120,12 @@ OG_EN: dict[str, tuple[str, str]] = {
     'historia': ('Guild Wars 2 Story, Dungeons & Raids — Quests and Objectives',
                  'GW2 story by season with every quest and objective, dungeons and paths, raids with wings and bosses, '
                  'world bosses and map chests.'),
+    'pvp-wvw': ('Guild Wars 2 PvP & WvW — Amulets, Ranks, Seasons and WvW Map',
+                'GW2 PvP amulets, ranks, seasons and Stronghold heroes; WvW map with objectives, upgrades, abilities '
+                'and ranks.'),
+    'homestead': ('Guild Wars 2 Homestead & Guild — Decorations, Upgrades, Emblems',
+                  'GW2 homestead decorations by category, glyphs, nodes and cats; guild hall upgrades with costs, '
+                  'permissions and emblems.'),
     'build-maker': ('Guild Wars 2 Build Maker — Build Editor & Chat Codes',
                     'Make your GW2 build: profession, traits, weapons, skills and gear, with stat totals and the '
                     'in-game build chat code to share.'),
@@ -138,7 +150,7 @@ OG_EN: dict[str, tuple[str, str]] = {
                  'GW2 chat commands explained: channels, party, squad, contacts, information and emotes.'),
 }
 
-PRIORITY = {'home': '1.0', 'profissoes': '0.9', 'itens': '0.9', 'forja': '0.7', 'eventos': '0.9', 'cofre': '0.8', 'conquistas': '0.8', 'crafting': '0.8', 'build-maker': '0.8', 'colecao': '0.8', 'historia': '0.8',
+PRIORITY = {'home': '1.0', 'profissoes': '0.9', 'itens': '0.9', 'forja': '0.7', 'eventos': '0.9', 'cofre': '0.8', 'conquistas': '0.8', 'crafting': '0.8', 'build-maker': '0.8', 'colecao': '0.8', 'historia': '0.8', 'pvp-wvw': '0.8', 'homestead': '0.8',
             'mapas': '0.8', 'montarias': '0.8', 'comandos': '0.7', 'mercado': '0.8',
             'maestrias': '0.8', 'personagem': '0.6'}
 
