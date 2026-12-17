@@ -10,18 +10,24 @@
       <li data-i18n-html="ev.how1"></li>
       <li data-i18n-html="ev.how2"></li>
       <li data-i18n-html="ev.how3"></li>
+      <li data-i18n-html="ev.how4"></li>
     </ul>
   </section>
 
   <div class="ev-clock">
     <strong id="ev-clock-time">--:--</strong>
     <span id="ev-clock-tz"></span>
+    <span class="ev-cycle" id="ev-cycle" title="Ciclo de dia e noite de Tyria" data-i18n-title="ev.cycleTitle"></span>
   </div>
+
+  <!-- aviso antes de um favorito (só com a página aberta) -->
+  <div class="ev-toast" id="ev-toast" role="status" aria-live="polite" hidden></div>
 
   <!-- destaque: o próximo world boss e o próximo metaevento (ou os que estão acontecendo agora) -->
   <div class="ev-hero" id="ev-hero" aria-live="polite"></div>
 
   <div class="guide-chips ev-cats" id="ev-cats" role="group"></div>
+  <div class="ev-tools" id="ev-tools"></div>
 
   <div class="ev-layout">
     <section class="ev-box">

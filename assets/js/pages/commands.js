@@ -1,8 +1,8 @@
 // Comandos de chat (#comandos): comandos de "/" do jogo, com explicações escritas por nós, e a lista de emotes.
 // Sem API: a lista fica aqui. Conferida com o jogo em dezembro de 2026.
 // Endereço: #comandos?q=busca
-import { t, getLang } from '../i18n.js?v=gw-c92f238e';
-import { esc, normalize } from '../data.js?v=gw-c92f238e';
+import { t, getLang } from '../i18n.js?v=gw-c085c1bb';
+import { esc, normalize } from '../data.js?v=gw-c085c1bb';
 
 // [comandos, atalhos, explicação PT, explicação EN]
 const SECTIONS = [

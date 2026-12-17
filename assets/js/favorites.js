@@ -1,8 +1,8 @@
 // Favoritos (igual às wikis de Soulmask e 7 Days to Die): estrela pequena dentro de cada botão da barra lateral;
 // as páginas favoritas aparecem na categoria "Favoritos" no topo da barra lateral (só quando há pelo menos uma)
 // e vêm primeiro na grade da página inicial, com borda dourada. Ficam salvas no navegador.
-import { t } from './i18n.js?v=gw-c92f238e';
-import { esc } from './data.js?v=gw-c92f238e';
+import { t } from './i18n.js?v=gw-c085c1bb';
+import { esc } from './data.js?v=gw-c085c1bb';
 
 export const FAV_KEY = 'gw2-favorites';
 const MAX = 60;

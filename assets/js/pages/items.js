@@ -6,9 +6,9 @@
 // Os ícones dos cartões na tela vêm da API pública (/v2/items, um pedido por bloco de 48): 74 mil ícones no índice
 // pesariam mais de 700 KB.
 // Endereço: #itens?q=ectoplasm&type=CraftingMaterial&rar=Exotic&quick=armory&item=19721
-import { t, tCount } from '../i18n.js?v=gw-c92f238e';
-import { loadData, esc, normalize, fmtNum } from '../data.js?v=gw-c92f238e';
-import { openItemModal, rarLabel } from '../crafting.js?v=gw-c92f238e';
+import { t, tCount } from '../i18n.js?v=gw-c085c1bb';
+import { loadData, esc, normalize, fmtNum } from '../data.js?v=gw-c085c1bb';
+import { openItemModal, rarLabel } from '../crafting.js?v=gw-c085c1bb';
 
 const PAGE = 48;
 const RAR_ORDER = ['Junk', 'Basic', 'Fine', 'Masterwork', 'Rare', 'Exotic', 'Ascended', 'Legendary'];

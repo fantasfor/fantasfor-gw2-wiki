@@ -33,7 +33,13 @@
         "Conquistas: bloco \"Onde fica\" com o mapa ou o evento da conquista (link para o Mapa interativo) e uma dica curta de como fazer",
         "Nova aba \"Personagem (chave de API)\": cole a sua chave de API do GW2 e veja a conta (mundo, tempo de jogo, expansões, fractais, WvW e pontos de maestria), a carteira e os personagens",
         "Ficha de cada personagem com a build ativa (especializações, traits e habilidades), o equipamento com os ícones, status e upgrades (clique para abrir o item) e as profissões de crafting",
-        "A chave de API fica só no seu navegador, vai direto para a API oficial da ArenaNet e pode ser apagada com o botão \"Apagar chave\"; a página explica quais permissões a chave precisa"
+        "A chave de API fica só no seu navegador, vai direto para a API oficial da ArenaNet e pode ser apagada com o botão \"Apagar chave\"; a página explica quais permissões a chave precisa",
+        "World bosses e eventos: etapas de cada world boss (texto nosso) e as fases dos metaeventos de cada mapa, no destaque e em \"Agora e a seguir\"",
+        "World bosses e eventos: favorite bosses e mapas com a ☆ e use o filtro \"Só favoritos\"; tudo fica salvo no seu navegador",
+        "World bosses e eventos: marque \"Já fiz hoje\" (✓); a marca some sozinha no reset diário do jogo (00:00 UTC)",
+        "World bosses e eventos: aviso opcional 5, 10 ou 15 minutos antes dos favoritos (vem desligado e só funciona com a página aberta)",
+        "World bosses e eventos: ciclo de dia e noite de Tyria ao lado do relógio e no topo da linha do tempo",
+        "World bosses e eventos: na linha do tempo, os grupos de cada expansão abrem e fecham, e a régua mostra os world bosses em círculos (com a foto, quando houver)"
       ],
       "changed": [
         "Atalho para a nova página na página inicial e no menu",
@@ -81,7 +87,13 @@
         "Achievements: a \"Where\" block with the achievement map or event (linking to the Interactive map) and a short tip on how to do it",
         "New \"Character (API key)\" tab: paste your GW2 API key to see your account (world, play time, expansions, fractals, WvW and mastery points), wallet and characters",
         "A sheet for each character with the active build (specializations, traits and skills), equipment with icons, stats and upgrades (click to open the item) and crafting disciplines",
-        "The API key stays only in your browser, goes straight to the official ArenaNet API and can be removed with the \"Delete key\" button; the page explains which permissions the key needs"
+        "The API key stays only in your browser, goes straight to the official ArenaNet API and can be removed with the \"Delete key\" button; the page explains which permissions the key needs",
+        "World bosses & events: steps for each world boss (our own text) and the phases of each map meta, in the highlight and in \"Now and next\"",
+        "World bosses & events: favorite bosses and maps with the ☆ and use the \"Favorites only\" filter; it is all saved in your browser",
+        "World bosses & events: mark \"Done today\" (✓); the mark clears by itself at the game's daily reset (00:00 UTC)",
+        "World bosses & events: optional alert 5, 10 or 15 minutes before your favorites (off by default, works only while the page is open)",
+        "World bosses & events: Tyria's day and night cycle next to the clock and at the top of the timeline",
+        "World bosses & events: timeline groups per expansion open and close, and the ruler shows the world bosses as circles (with the photo, when there is one)"
       ],
       "changed": [
         "Shortcut to the new page on the home page and in the menu",

@@ -5,11 +5,11 @@
 // Dados: assets/data/rec/index.json, rec/<disciplina>.json e rec/all.json (tools/build_gw2_pages.py).
 // Endereços: #receitas?d=weaponsmith&type=Sword&rar=Exotic&q=busca&r=RECEITA
 //            #receitas?item=ITEM (abre a janela do item) · #receitas?tab=tree&item=ITEM&qty=N (árvore)
-import { t, tCount } from '../i18n.js?v=gw-c92f238e';
-import { loadData, esc, normalize, gwIcon, chatButton, fmtNum } from '../data.js?v=gw-c92f238e';
-import { copyLinkButton } from '../share.js?v=gw-c92f238e';
-import { typeLabel, rarLabel, recipeBlock, treeHash, openItemModal } from '../crafting.js?v=gw-c92f238e';
-import { initCraftTree } from './craft-tree.js?v=gw-c92f238e';
+import { t, tCount } from '../i18n.js?v=gw-c085c1bb';
+import { loadData, esc, normalize, gwIcon, chatButton, fmtNum } from '../data.js?v=gw-c085c1bb';
+import { copyLinkButton } from '../share.js?v=gw-c085c1bb';
+import { typeLabel, rarLabel, recipeBlock, treeHash, openItemModal } from '../crafting.js?v=gw-c085c1bb';
+import { initCraftTree } from './craft-tree.js?v=gw-c085c1bb';
 
 export const DISCIPLINES = ['Armorsmith', 'Artificer', 'Chef', 'Huntsman', 'Jeweler', 'Leatherworker', 'Scribe', 'Tailor', 'Weaponsmith'];
 const RARITIES = ['Basic', 'Fine', 'Masterwork', 'Rare', 'Exotic', 'Ascended', 'Legendary'];

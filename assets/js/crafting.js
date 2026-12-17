@@ -2,9 +2,9 @@
 // a disciplina no lugar da bancada, e a janela do item com "Como fabricar", "Usado para fabricar" e o link
 // para a árvore de fabricação (#receitas?tab=tree&item=ID).
 // Dados: assets/data/rec/all.json (todas as receitas juntas) e rec/index.json (moedas), de tools/build_gw2_pages.py.
-import { t } from './i18n.js?v=gw-c92f238e';
-import { loadData, esc, gwIcon, chatButton, fmtNum, moreBlock } from './data.js?v=gw-c92f238e';
-import { copyLinkButton } from './share.js?v=gw-c92f238e';
+import { t } from './i18n.js?v=gw-c085c1bb';
+import { loadData, esc, gwIcon, chatButton, fmtNum, moreBlock } from './data.js?v=gw-c085c1bb';
+import { copyLinkButton } from './share.js?v=gw-c085c1bb';
 
 const tr = (key, fallback) => { const s = t(key); return s === key ? fallback : s; };
 // tipo da receita: tradução própria, senão o nome da arma/armadura (type.*), senão o original do jogo
