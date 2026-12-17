@@ -1,4 +1,4 @@
-<section class="items-page gp-page mounts-page">
+<section class="items-page gp-page tame-page mounts-page">
   <div class="items-header">
     <h1 data-i18n="mount.title">Montarias</h1>
     <p class="items-subtitle" data-i18n="mount.subtitle"></p>
@@ -13,6 +13,17 @@
     </ul>
   </section>
 
-  <nav class="mounts-nav" id="mounts-nav" aria-label="Montarias" data-i18n-aria="mount.title"></nav>
-  <div id="mounts-list" class="mounts-list"></div>
+  <!-- mesmo formato da página "Domesticáveis e montarias" da wiki do Soulmask:
+       lista à esquerda (no celular vira o seletor de cima) e a ficha da montaria escolhida à direita -->
+  <div class="tame-toolbar">
+    <input type="search" id="mount-search" class="items-search-input tame-search" placeholder="Buscar montaria ou skin..." data-i18n-placeholder="mount.search" aria-label="Buscar montaria ou skin" data-i18n-aria="mount.search" />
+    <div class="items-stats tame-count"><span id="mount-count" data-i18n="site.loading">Carregando...</span></div>
+  </div>
+  <div class="tame-layout">
+    <aside class="tame-side">
+      <select id="mount-pick" class="items-search-input tame-pick" aria-label="Escolha a montaria" data-i18n-aria="mount.pick"></select>
+      <ul id="mount-list" class="tame-list" role="listbox" aria-label="Montarias" data-i18n-aria="mount.title"></ul>
+    </aside>
+    <div id="mount-panel" class="tame-panel" aria-live="polite"></div>
+  </div>
 </section>

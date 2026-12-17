@@ -1,0 +1,41 @@
+<section class="items-page gp-page tp-page">
+  <div class="items-header">
+    <h1 data-i18n="tp.title">Trading Post</h1>
+    <p class="items-subtitle" data-i18n="tp.subtitle"></p>
+  </div>
+
+  <section class="gw-how">
+    <h2 data-i18n="tp.howTitle">Como funciona</h2>
+    <ul>
+      <li data-i18n-html="tp.how1"></li>
+      <li data-i18n-html="tp.how2"></li>
+      <li data-i18n-html="tp.how3"></li>
+    </ul>
+  </section>
+
+  <!-- câmbio de gemas (ao vivo) -->
+  <div class="tp-gems" id="tp-gems" aria-live="polite"></div>
+
+  <div class="items-filters tp-filters">
+    <input type="search" id="tp-search" class="items-search-input" placeholder="Buscar item..." data-i18n-placeholder="tp.search" aria-label="Buscar item" data-i18n-aria="tp.search" />
+    <select id="tp-rar" class="items-search-input tp-rar" aria-label="Raridade" data-i18n-aria="craft.rarity"></select>
+    <button type="button" id="tp-refresh" class="guide-chip tp-refresh" data-i18n="tp.refresh">Atualizar preços</button>
+    <div class="items-stats"><span id="tp-count" data-i18n="site.loading">Carregando...</span></div>
+  </div>
+
+  <div class="tp-table-wrap">
+    <table class="tp-table">
+      <thead>
+        <tr>
+          <th data-i18n="tp.colItem">Item</th>
+          <th class="tp-num" data-i18n="tp.colBuy">Compra</th>
+          <th class="tp-num" data-i18n="tp.colSell">Venda</th>
+          <th class="tp-num tp-col-profit" data-i18n="tp.colProfit">Lucro após taxa</th>
+        </tr>
+      </thead>
+      <tbody id="tp-body"></tbody>
+    </table>
+  </div>
+  <div class="tp-pager" id="tp-pager"></div>
+  <p class="tp-note" id="tp-updated"></p>
+</section>

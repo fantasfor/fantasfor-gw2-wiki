@@ -295,6 +295,47 @@ def build_mounts() -> dict:
     return {'mounts': len(out), 'mount_skins': sum(len(m['skins']) for m in out)}
 
 
+# ------------------------------------------------------------------ maestrias
+# montaria -> trilhas de maestria dela (os níveis descrevem as habilidades que a montaria ganha)
+MOUNT_MASTERIES = {'raptor': [14], 'springer': [17], 'skimmer': [15, 47], 'jackal': [18], 'griffon': [16],
+                   'roller_beetle': [20], 'warclaw': [43], 'skyscale': [21], 'turtle': [30]}
+
+
+def build_masteries() -> dict:
+    print('Maestrias...')
+    rows = []
+    for m in sorted(get('masteries?ids=all'), key=lambda m: (m.get('region', ''), m.get('order', 0), m['id'])):
+        rows.append({'id': m['id'], 'name': clean(m['name']), 'req': clean(m.get('requirement', '')), 'order': m.get('order', 0),
+                     'region': m.get('region', ''), 'bg': icon(m.get('background')),
+                     'levels': [{'name': clean(lv['name']), 'desc': clean(lv.get('description', '')),
+                                 'instr': clean(lv.get('instruction', '')), 'icon': icon(lv.get('icon')),
+                                 'pts': lv.get('point_cost', 0), 'xp': lv.get('exp_cost', 0)} for lv in m.get('levels', [])]})
+    write(DATA / 'masteries.json', {'mounts': MOUNT_MASTERIES, 'm': rows})
+    first = next((lv['icon'] for m in rows if m['id'] == 4 for lv in m['levels'] if lv['icon']), '')
+    if first:
+        home_icon('maestrias', RENDER + first)
+    print(f'  {len(rows)} trilhas, {sum(len(m["levels"]) for m in rows)} níveis')
+    return {'masteries': len(rows), 'mastery_levels': sum(len(m['levels']) for m in rows)}
+
+
+# ------------------------------------------------------------------ Trading Post
+def build_tp() -> dict:
+    """Índice leve dos itens vendáveis no Trading Post: [id, nome, raridade, nível].
+    Preços e ícones não ficam aqui: a página pede ao vivo em api.guildwars2.com (commerce/prices e items),
+    só para os itens que estão na tela."""
+    print('Trading Post...')
+    ids = get('commerce/prices')
+    items = get_many('items', ids)
+    rows = sorted(([i, clean(it.get('name')), it.get('rarity', ''), it.get('level', 0)]
+                   for i, it in items.items() if it.get('name')), key=lambda r: r[1].lower())
+    write(DATA / 'tp' / 'index.json', rows)
+    coin = next((c for c in get('currencies?ids=1') if c.get('icon')), None)
+    if coin:
+        home_icon('mercado', coin['icon'])
+    print(f'  {len(rows)} itens vendáveis')
+    return {'tp_items': len(rows)}
+
+
 def build_home_icons() -> dict:
     """Ícones oficiais dos atalhos da página inicial (categorias de conquistas e um item de crafting)."""
     cats = {c['id']: c for c in get('achievements/categories?ids=5,7,10')}
@@ -309,7 +350,8 @@ def build_home_icons() -> dict:
 
 def build_all() -> dict:
     stats = {}
-    for fn in (build_vault, build_achievements, build_recipes, build_maps, build_mounts, build_home_icons):
+    for fn in (build_vault, build_achievements, build_recipes, build_maps, build_mounts, build_masteries, build_tp,
+               build_home_icons):
         stats.update(fn())
     return stats
 

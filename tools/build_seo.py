@@ -59,7 +59,13 @@ PAGES: dict[str, tuple[str, str, str]] = {
               'Os mapas de Guild Wars 2 com nível, região, waypoints, corações, pontos de interesse, vistas e '
               'desafios de herói para completar.'),
     'montarias': ('Montarias', 'GW2 montarias e skins',
-                  'As montarias de Guild Wars 2: de onde vêm, para que servem e todas as skins.'),
+                  'As montarias de Guild Wars 2: como conseguir, habilidades, maestrias de cada uma e todas as skins.'),
+    'mercado': ('Trading Post (preços)', 'GW2 Trading Post: preços ao vivo',
+                'Preços ao vivo do Trading Post de Guild Wars 2: maior pedido de compra, menor oferta de venda, '
+                'lucro após a taxa e câmbio de gemas, com busca.'),
+    'maestrias': ('Maestrias', 'GW2 maestrias: níveis, pontos e XP',
+                  'Todas as trilhas de maestria de Guild Wars 2 por expansão: o que cada nível libera e o custo '
+                  'em pontos de maestria e experiência.'),
     'comandos': ('Comandos de chat', 'GW2 comandos de chat e emotes',
                  'Os comandos de chat de Guild Wars 2 explicados em português: canais, grupo, esquadrão, contatos, '
                  'informações e emotes.'),
@@ -89,13 +95,20 @@ OG_EN: dict[str, tuple[str, str]] = {
     'mapas': ('Guild Wars 2 Maps — Waypoints, Hearts & Vistas',
               'GW2 maps with level, region, waypoints, hearts, points of interest, vistas and hero challenges.'),
     'montarias': ('Guild Wars 2 Mounts & Skins',
-                  'Every GW2 mount: where it comes from, what it does and all skins.'),
+                  'Every GW2 mount: how to get it, its skills, its masteries and all skins.'),
+    'mercado': ('Guild Wars 2 Trading Post — Live Prices',
+                'Live GW2 Trading Post prices: highest buy order, lowest sell listing, profit after tax and the '
+                'gem exchange, with search.'),
+    'maestrias': ('Guild Wars 2 Masteries — Levels, Points & XP',
+                  'Every GW2 mastery track by expansion: what each level unlocks and its cost in mastery points '
+                  'and experience.'),
     'comandos': ('Guild Wars 2 Chat Commands & Emotes',
                  'GW2 chat commands explained: channels, party, squad, contacts, information and emotes.'),
 }
 
 PRIORITY = {'home': '1.0', 'profissoes': '0.9', 'lendarias': '0.9', 'eventos': '0.9', 'cofre': '0.8', 'conquistas': '0.8', 'receitas': '0.8',
-            'mapas': '0.8', 'montarias': '0.8', 'comandos': '0.7'}
+            'mapas': '0.8', 'montarias': '0.8', 'comandos': '0.7', 'mercado': '0.8',
+            'maestrias': '0.8'}
 
 def page_url(page: str) -> str:
     return SITE_URL if page == 'home' else f'{SITE_URL}{page}.html'

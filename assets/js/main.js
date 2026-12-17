@@ -20,6 +20,8 @@ const page_initRecipesPage = pageModule('./pages/recipes.js', 'initRecipesPage')
 const page_initMapsPage = pageModule('./pages/maps.js', 'initMapsPage');
 const page_initMountsPage = pageModule('./pages/mounts.js', 'initMountsPage');
 const page_initCommandsPage = pageModule('./pages/commands.js', 'initCommandsPage');
+const page_initTpPage = pageModule('./pages/tp.js', 'initTpPage');
+const page_initMasteriesPage = pageModule('./pages/masteries.js', 'initMasteriesPage');
 
 const PAGE_INIT = {
   profissoes: page_initProfessionsPage,
@@ -31,6 +33,8 @@ const PAGE_INIT = {
   mapas: page_initMapsPage,
   montarias: page_initMountsPage,
   comandos: page_initCommandsPage,
+  mercado: page_initTpPage,
+  maestrias: page_initMasteriesPage,
   home: (root) => { initHomeFavGrid(); return initHome(root); } // favoritas primeiro na grade
 };
 

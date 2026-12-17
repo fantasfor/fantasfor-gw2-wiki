@@ -20,13 +20,16 @@
         "Mapas e zonas: cada mapa com nível, região e o que conta para completar o mapa, com os códigos dos waypoints e dos corações",
         "Montarias: de onde vem cada montaria, para que serve e a galeria de skins",
         "Comandos de chat: os comandos de \"/\" do jogo explicados em português, as teclas do chat e a lista de emotes",
-        "A busca da barra lateral agora também acha categorias de conquistas, receitas de itens ascendidos e lendários, mapas e montarias"
+        "A busca da barra lateral agora também acha categorias de conquistas, receitas de itens ascendidos e lendários, mapas e montarias",
+        "Nova aba \"Trading Post (preços)\": preços de compra e venda ao vivo, direto da API oficial, com busca, filtro de raridade, lucro após a taxa, as 5 melhores ofertas de cada item e o câmbio de gemas",
+        "Nova aba \"Maestrias\": todas as trilhas de maestria por expansão, com o que cada nível libera e o custo em pontos e experiência"
       ],
       "changed": [
         "Atalho para a nova página na página inicial e no menu",
         "Rodapé com o aviso de marca exato pedido pela ArenaNet nas regras para sites de fãs",
         "O título da aba agora diz que o site é um fansite, como pedem as regras da ArenaNet",
-        "Receitas e crafting no mesmo jeito da wiki do Soulmask: cartões com os ingredientes em fichas clicáveis, a disciplina e o nível no lugar da bancada, janela do item com \"Como fabricar\" e \"Usado para fabricar\", e a nova aba \"Árvore de fabricação\", que soma todos os materiais básicos"
+        "Receitas e crafting no mesmo jeito da wiki do Soulmask: cartões com os ingredientes em fichas clicáveis, a disciplina e o nível no lugar da bancada, janela do item com \"Como fabricar\" e \"Usado para fabricar\", e a nova aba \"Árvore de fabricação\", que soma todos os materiais básicos",
+        "Montarias no mesmo jeito da página \"Domesticáveis e montarias\" da wiki do Soulmask: lista à esquerda e ficha à direita, com como conseguir, habilidades, as maestrias de cada montaria e as skins"
       ],
       "fixed": [
         "Ao clicar num resultado da busca, a página às vezes abria vazia"
@@ -50,13 +53,16 @@
         "Maps & zones: every map with level, region and what counts for map completion, with waypoint and heart codes",
         "Mounts: where each mount comes from, what it does and the skin gallery",
         "Chat commands: the game's \"/\" commands explained, chat keys and the emote list",
-        "The sidebar search now also finds achievement categories, ascended and legendary recipes, maps and mounts"
+        "The sidebar search now also finds achievement categories, ascended and legendary recipes, maps and mounts",
+        "New \"Trading Post (prices)\" tab: live buy and sell prices straight from the official API, with search, rarity filter, profit after tax, the 5 best offers of each item and the gem exchange",
+        "New \"Masteries\" tab: every mastery track by expansion, with what each level unlocks and its cost in points and experience"
       ],
       "changed": [
         "Shortcut to the new page on the home page and in the menu",
         "Footer with the exact trademark notice ArenaNet asks for in its fan site rules",
         "The tab title now says the site is a fansite, as ArenaNet's rules ask",
-        "Recipes & crafting now work like the Soulmask wiki: cards with clickable ingredient chips, discipline and level in place of the workbench, an item window with \"How to craft\" and \"Used to craft\", and the new \"Crafting tree\" tab that adds up all basic materials"
+        "Recipes & crafting now work like the Soulmask wiki: cards with clickable ingredient chips, discipline and level in place of the workbench, an item window with \"How to craft\" and \"Used to craft\", and the new \"Crafting tree\" tab that adds up all basic materials",
+        "Mounts now work like the \"Tameables & mounts\" page of the Soulmask wiki: list on the left and a sheet on the right, with how to get it, skills, each mount's masteries and skins"
       ],
       "fixed": [
         "Clicking a search result sometimes opened an empty page"

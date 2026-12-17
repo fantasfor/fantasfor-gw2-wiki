@@ -1,0 +1,289 @@
+/* Trading Post (#mercado): tabela de preços ao vivo */
+
+.tp-gems {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 22px;
+  margin: 12px 0 0;
+  font-size: 0.86rem;
+}
+
+.tp-gems:empty {
+  display: none;
+}
+
+.tp-gems-title {
+  color: #f08a84;
+  font-family: "Cinzel", serif;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+
+.tp-gems strong {
+  color: #8fd6ff;
+}
+
+.tp-filters {
+  flex-wrap: wrap;
+  gap: 8px 10px;
+}
+
+.tp-filters .items-search-input:first-child {
+  flex: 1 1 240px;
+}
+
+.tp-rar {
+  flex: 0 0 auto;
+  width: auto;
+}
+
+.tp-refresh {
+  padding: 7px 14px;
+}
+
+.tp-table-wrap {
+  margin-top: 12px;
+  scroll-margin-top: 12px;
+}
+
+.tp-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.86rem;
+}
+
+.tp-table th {
+  padding: 8px 10px;
+  border-bottom: 1px solid #686e73;
+  color: var(--muted);
+  font-size: 0.74rem;
+  font-weight: 600;
+  letter-spacing: 0.05em;
+  text-align: left;
+  text-transform: uppercase;
+}
+
+.tp-table td {
+  padding: 6px 10px;
+  border-bottom: 1px solid #2c2e30;
+  vertical-align: middle;
+}
+
+.tp-table .tp-num {
+  text-align: right;
+  white-space: nowrap;
+}
+
+.tp-row {
+  cursor: pointer;
+}
+
+.tp-row:hover,
+.tp-row:focus-visible {
+  background: #191a1a;
+  outline: none;
+}
+
+.tp-row.is-open {
+  background: rgba(226, 70, 63, 0.08);
+}
+
+.tp-item {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+}
+
+.tp-icon {
+  width: 32px;
+  height: 32px;
+  flex: none;
+  border: 1px solid var(--rar, #3a3d40);
+  background: #0d0d0d;
+}
+
+.tp-name {
+  display: grid;
+  min-width: 0;
+}
+
+.tp-name strong {
+  overflow: hidden;
+  color: var(--rar, #f1f1f1);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.tp-name small,
+.tp-num small {
+  color: var(--muted);
+  font-size: 0.72rem;
+}
+
+.tp-num small {
+  display: block;
+}
+
+.tp-none {
+  color: var(--muted);
+}
+
+/* moedas: ouro, prata e cobre com a cor de cada uma */
+.coins {
+  display: inline-flex;
+  gap: 6px;
+  font-variant-numeric: tabular-nums;
+}
+
+.coin::after {
+  display: inline-block;
+  width: 0.62em;
+  height: 0.62em;
+  margin-left: 2px;
+  border-radius: 50%;
+  background: currentColor;
+  content: "";
+}
+
+.coin-g { color: #f2c94c; }
+.coin-s { color: #c9ced3; }
+.coin-c { color: #d0845b; }
+.coins.is-neg { color: #e57a6a; }
+
+.tp-wait {
+  display: inline-block;
+  width: 56px;
+  height: 0.8em;
+  background: linear-gradient(90deg, #191a1a, #2c2e30, #191a1a);
+  background-size: 200% 100%;
+  animation: tp-wait 1.2s linear infinite;
+}
+
+@keyframes tp-wait {
+  to { background-position: -200% 0; }
+}
+
+.tp-detail td {
+  padding: 10px 12px 14px;
+  background: #111212;
+}
+
+.tp-detail-in {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr)) minmax(0, 1.2fr);
+  gap: 14px;
+}
+
+.tp-book h3 {
+  margin: 0 0 6px;
+  color: #ecd760;
+  font-family: "Cinzel", serif;
+  font-size: 0.8rem;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+}
+
+.tp-book table {
+  width: 100%;
+  border-collapse: collapse;
+}
+
+.tp-book th,
+.tp-book td {
+  padding: 3px 6px;
+  border-bottom: 1px solid #2c2e30;
+  font-size: 0.8rem;
+  text-align: right;
+}
+
+.tp-book th:first-child,
+.tp-book td:first-child {
+  text-align: left;
+}
+
+.tp-detail-side {
+  display: grid;
+  align-content: start;
+  gap: 6px;
+}
+
+.tp-pager {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 12px;
+  margin-top: 12px;
+  color: var(--muted);
+  font-size: 0.84rem;
+}
+
+.tp-pager:empty {
+  display: none;
+}
+
+.tp-note {
+  margin: 8px 0 0;
+  color: var(--muted);
+  font-size: 0.76rem;
+}
+
+/* celular: cada item vira um cartão, com os preços embaixo do nome */
+@media (max-width: 760px) {
+  /* a linha de filtros vira coluna: a busca não pode crescer na altura */
+  .tp-filters .items-search-input:first-child {
+    flex: 0 0 auto;
+  }
+
+  .tp-rar {
+    width: 100%;
+  }
+
+  .tp-table thead {
+    display: none;
+  }
+
+  .tp-table,
+  .tp-table tbody,
+  .tp-row,
+  .tp-detail,
+  .tp-detail td {
+    display: block;
+    width: 100%;
+  }
+
+  .tp-row {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    padding: 8px 0;
+    border-bottom: 1px solid #2c2e30;
+  }
+
+  .tp-table .tp-row td {
+    padding: 4px 6px;
+    border: 0;
+  }
+
+  .tp-table .tp-row .tp-item {
+    grid-column: 1 / -1;
+  }
+
+  .tp-table .tp-row .tp-num {
+    text-align: left;
+  }
+
+  .tp-table .tp-row .tp-num::before {
+    display: block;
+    color: var(--muted);
+    font-size: 0.68rem;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+    content: attr(data-label);
+  }
+
+  .tp-detail-in {
+    grid-template-columns: 1fr;
+  }
+}

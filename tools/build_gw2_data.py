@@ -381,7 +381,8 @@ def home_icon(name: str, url: str) -> None:
 
 # ------------------------------------------------------------------ índice da busca da barra lateral
 # linhas: [tipo, nome pt, nome en, ícone, endereço, palavras-chave]  (assets/js/search.js)
-SEARCH_TYPES = ['page', 'prof', 'spec', 'skill', 'trait', 'legendary', 'event', 'achcat', 'recipe', 'map', 'mount']
+SEARCH_TYPES = ['page', 'prof', 'spec', 'skill', 'trait', 'legendary', 'event', 'achcat', 'recipe', 'map', 'mount',
+                'mastery']
 PAGES = [('profissoes', 'Profissões e builds', 'Professions & builds', 'specializations traits skills weapons build'),
          ('lendarias', 'Itens lendários', 'Legendary items', 'legendary armory arsenal lendario'),
          ('eventos', 'World bosses e eventos', 'World bosses & events', 'timer horario meta event boss tequatl'),
@@ -390,7 +391,9 @@ PAGES = [('profissoes', 'Profissões e builds', 'Professions & builds', 'special
          ('receitas', 'Receitas e crafting', 'Recipes & crafting', 'crafting recipes disciplinas craft'),
          ('mapas', 'Mapas e zonas', 'Maps & zones', 'maps waypoint coracoes hearts vistas exploracao'),
          ('montarias', 'Montarias', 'Mounts', 'mounts skins griffon skyscale raptor'),
-         ('comandos', 'Comandos de chat', 'Chat commands', 'chat commands emotes /wiki /squadjoin')]
+         ('comandos', 'Comandos de chat', 'Chat commands', 'chat commands emotes /wiki /squadjoin'),
+         ('mercado', 'Trading Post (preços)', 'Trading Post (prices)', 'tp precos prices mercado comprar vender gemas gems'),
+         ('maestrias', 'Maestrias', 'Masteries', 'masteries pontos de maestria mastery points xp')]
 
 
 def build_search() -> None:
@@ -470,6 +473,11 @@ def build_search() -> None:
     if mounts_file.exists():
         for m in json.loads(mounts_file.read_text(encoding='utf-8')):
             add('mount', m['name'], m['name'], m['icon'], f'#montarias?m={m["id"]}', 'mount montaria')
+    mast_file = DATA / 'masteries.json'
+    if mast_file.exists():
+        for m in json.loads(mast_file.read_text(encoding='utf-8'))['m']:
+            ic = next((lv['icon'] for lv in m['levels'] if lv['icon']), '')
+            add('mastery', m['name'], m['name'], ic, f'#maestrias?r={m["region"]}&m={m["id"]}', f'mastery maestria {m["region"]}')
     write(DATA / 'search-index.json', {'types': SEARCH_TYPES, 'e': rows})
     print(f'  busca: {len(rows)} entradas')
 

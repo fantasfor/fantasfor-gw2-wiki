@@ -512,3 +512,166 @@
     display: none;
   }
 }
+
+/* ------------------------------------------------ maestrias (#maestrias) */
+.mast-list {
+  display: grid;
+  gap: 14px;
+}
+
+.mast-card {
+  --rar: #e2463f;
+  padding: 0 0 12px;
+}
+
+.mast-card > :not(.mast-head) {
+  margin-left: 12px;
+  margin-right: 12px;
+}
+
+.mast-head {
+  min-height: 96px;
+  padding: 14px 14px 10px;
+  background: linear-gradient(90deg, rgba(13, 13, 13, 0.95) 30%, rgba(13, 13, 13, 0.55)), var(--mast-bg, none) center / cover no-repeat;
+}
+
+.gp-card > header.mast-head {
+  grid-template-columns: minmax(0, 1fr);
+  align-items: end;
+}
+
+.mast-head h2 {
+  color: #fff;
+  font-family: "Cinzel", serif;
+  letter-spacing: 0.03em;
+}
+
+.mast-req strong {
+  color: #f08a84;
+}
+
+.mast-levels {
+  display: grid;
+  gap: 6px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.mast-level {
+  display: grid;
+  grid-template-columns: 44px minmax(0, 1fr) auto;
+  gap: 10px;
+  align-items: start;
+  padding: 8px 10px;
+  border: 1px solid #2c2e30;
+  background: #111212;
+}
+
+.mast-level-icon {
+  width: 44px;
+  height: 44px;
+}
+
+.mast-level-text strong {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+  color: #f1f1f1;
+  font-size: 14px;
+}
+
+.mast-level-n {
+  color: #f08a84;
+  font-size: 12px;
+}
+
+.mast-level-text p {
+  margin: 3px 0 0;
+  color: #d6d8da;
+  font-size: 13px;
+}
+
+.mast-level-text .mast-instr {
+  color: #a9adb1;
+  font-size: 12px;
+}
+
+.mast-cost {
+  display: grid;
+  justify-items: end;
+  gap: 2px;
+  white-space: nowrap;
+}
+
+.mast-pts {
+  padding: 1px 8px;
+  border: 1px solid #f08a84;
+  color: #f08a84;
+  font-size: 12px;
+  font-weight: 700;
+}
+
+.mast-cost small {
+  color: #a9adb1;
+  font-size: 11px;
+}
+
+@media (max-width: 760px) {
+  .mast-level {
+    grid-template-columns: 36px minmax(0, 1fr);
+  }
+
+  .mast-level-icon {
+    width: 36px;
+    height: 36px;
+  }
+
+  .mast-cost {
+    grid-column: 2;
+    grid-auto-flow: column;
+    justify-content: start;
+    align-items: center;
+    gap: 8px;
+  }
+}
+/* ficha da montaria (layout de tameable.css) */
+.mounts-page .tame-photo {
+  padding: 6px;
+}
+
+.tame-origin-pof { color: #ecb43c; }
+.tame-origin-lw4 { color: #8fd6ff; }
+.tame-origin-wvw { color: #f08a84; }
+.tame-origin-eod { color: #39d98a; }
+
+.mount-sk {
+  display: grid;
+  gap: 4px;
+  margin: 0;
+  padding-left: 18px;
+  color: #d9d2c5;
+  font-size: 0.86rem;
+}
+
+.mount-track {
+  display: grid;
+  gap: 6px;
+}
+
+.mount-track + .mount-track {
+  margin-top: 8px;
+}
+
+.mount-track .tame-sub strong {
+  color: #f1f1f1;
+}
+
+.mount-track a {
+  color: #f08a84;
+}
+
+.mount-foot {
+  display: flex;
+  justify-content: flex-end;
+}

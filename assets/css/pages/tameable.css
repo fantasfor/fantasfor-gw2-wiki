@@ -1,0 +1,582 @@
+/* Montarias (#montarias): cópia do layout "Domesticáveis e montarias" da wiki do Soulmask, com o vermelho do GW2.
+   Lista à esquerda, painel da montaria à direita */
+
+/* linha de filtros: busca, categorias e (com espaço a mais) os dois mapas; quebra no celular */
+.tame-toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 10px;
+}
+
+.tame-search {
+  flex: 1 1 220px;
+  max-width: 320px;
+}
+
+.tame-toolbar .bosses-groups {
+  margin: 0;
+}
+
+.tame-maps {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-left: 18px;
+}
+
+.tame-maps .guide-chip {
+  padding: 7px 14px;
+  color: var(--muted);
+  font-size: 0.85rem;
+}
+
+.tame-maps .guide-chip[aria-pressed="true"] {
+  color: var(--text);
+  font-weight: 700;
+}
+
+.tame-count {
+  margin-left: auto;
+}
+
+@media (max-width: 760px) {
+  .tame-search {
+    flex-basis: 100%;
+    max-width: none;
+  }
+
+  .tame-maps {
+    margin-left: 0;
+  }
+
+  .tame-count {
+    flex-basis: 100%;
+    margin-left: 0;
+  }
+}
+.tame-layout {
+  display: grid;
+  grid-template-columns: minmax(230px, 280px) minmax(0, 1fr);
+  align-items: start;
+  gap: 16px;
+  margin-top: 12px;
+}
+
+/* ---------------------------------------------------------------- lista */
+.tame-side {
+  position: sticky;
+  top: 12px;
+  min-width: 0;
+}
+
+.tame-pick {
+  display: none;
+  width: 100%;
+}
+
+.tame-list {
+  display: grid;
+  gap: 6px;
+  max-height: calc(100vh - 40px);
+  margin: 0;
+  padding: 0 4px 0 0;
+  overflow-y: auto;
+  list-style: none;
+  scrollbar-color: #686e73 #111212;
+}
+
+.tame-item {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  padding: 6px 8px;
+  border: 1px solid #3a3d40;
+  border-left: 3px solid transparent;
+  background: #111212;
+  color: var(--text);
+  cursor: pointer;
+  text-align: left;
+}
+
+.tame-item:hover {
+  border-color: #686e73;
+  background: #191a1a;
+}
+
+.tame-item.is-on {
+  border-color: #f08a84;
+  border-left-color: #f08a84;
+  background: rgba(226, 70, 63, 0.08);
+  box-shadow: 0 0 14px rgba(226, 70, 63, 0.12);
+}
+
+.tame-item img,
+.tame-item-noimg {
+  width: 48px;
+  height: 48px;
+  flex: none;
+  object-fit: contain;
+  background: #0d0d0d;
+  border: 1px solid #3a3d40;
+}
+
+.tame-item-text {
+  display: grid;
+  gap: 4px;
+  min-width: 0;
+}
+
+.tame-item-name {
+  font-family: "Cinzel", serif;
+  font-size: 0.86rem;
+  font-weight: 700;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.tame-item .tame-cats {
+  margin: 0;
+}
+
+.tame-item .tame-cat {
+  padding: 0 5px;
+  font-size: 0.62rem;
+}
+
+/* ---------------------------------------------------------------- selos */
+.tame-cats {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+  margin-top: 4px;
+}
+
+.tame-cat {
+  padding: 2px 8px;
+  border: 1px solid currentColor;
+  font-size: 0.72rem;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+
+.tame-cat-mount { color: #f08a84; }
+.tame-cat-farm { color: #39d98a; }
+.tame-cat-other { color: #d9d2c5; }
+.tame-diet-herbivore { color: #a8d672; }
+.tame-diet-carnivore { color: #e57a6a; }
+.tame-diet-insect { color: #ecb43c; }
+
+/* ---------------------------------------------------------------- painel */
+.tame-panel {
+  display: grid;
+  align-content: start;
+  gap: 12px;
+  min-width: 0;
+  padding: 16px 18px;
+  border: 1px solid #686e73;
+  background: #191a1a;
+  box-shadow: 0 0 18px rgba(226, 70, 63, 0.08);
+}
+
+.tame-panel-head {
+  display: flex;
+  align-items: flex-start;
+  gap: 16px;
+}
+
+.tame-panel-head h2 {
+  margin: 0;
+  color: var(--text);
+  font-family: "Cinzel", serif;
+  font-size: 1.5rem;
+  letter-spacing: 0.04em;
+}
+
+.tame-photo {
+  width: 120px;
+  height: 120px;
+  flex: none;
+  object-fit: contain;
+  background: #111212;
+  border: 1px solid #3a3d40;
+}
+
+.tame-desc {
+  margin: 8px 0 0;
+  color: #d9d2c5;
+  font-size: 0.9rem;
+  line-height: 1.5;
+}
+
+.tame-block {
+  display: grid;
+  gap: 8px;
+  padding: 12px 14px;
+  border: 1px solid #3a3d40;
+  background: #111212;
+}
+
+.tame-block h3 {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 0;
+  color: #ecd760;
+  font-family: "Cinzel", serif;
+  font-size: 0.9rem;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+.tame-ico {
+  width: 20px;
+  height: 20px;
+  flex: none;
+  fill: none;
+  stroke: #f2efe8;
+  stroke-width: 1.7;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.tame-cols {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+}
+
+/* status da montaria: barras e caixas */
+/* uma barra por linha, em 3 colunas fixas: rótulo (largura fixa) | barra | valor (à direita).
+   Assim todas as barras começam e terminam no mesmo lugar, com rótulos longos em PT ou EN */
+.tame-bars {
+  display: grid;
+  grid-template-columns: 11.5rem minmax(0, 1fr) 6.5rem;
+  align-items: start;   /* pelo topo: rótulo, barra e valor na mesma linha, mesmo se o rótulo quebrar */
+  gap: 6px 12px;
+}
+
+.tame-bar {
+  display: contents;
+}
+
+.tame-bars > .tame-none {
+  grid-column: 1 / -1;
+}
+
+.tame-bar-head {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+  font-size: 0.84rem;
+}
+
+.tame-bar-head span {
+  min-width: 0;
+  color: #d9d2c5;
+  line-height: 1.2;
+}
+
+.tame-bar-value {
+  color: #f08a84;
+  font-size: 0.9rem;
+  font-variant-numeric: tabular-nums;
+  text-align: right;
+  white-space: nowrap;
+}
+
+/* texto extra (andar e trote) embaixo da barra, alinhado com ela */
+.tame-bar small {
+  grid-column: 2 / 4;
+  margin: -4px 0 4px;
+}
+
+.tame-bar-track {
+  height: 8px;
+  margin-top: 6px;   /* centro da barra na altura da 1ª linha do rótulo (ícone de 20px) */
+  border: 1px solid #3a3d40;
+  background: #0d0d0d;
+}
+
+.tame-bar-head .tame-ico {
+  align-self: flex-start;
+}
+
+.tame-bar-head {
+  align-items: flex-start;
+}
+
+.tame-bar-head span,
+.tame-bar-value {
+  padding-top: 1px;
+}
+
+.tame-bar-track span {
+  display: block;
+  height: 100%;
+  background: linear-gradient(90deg, #8f3f38, #f08a84);
+}
+
+.tame-bar small,
+.tame-box small {
+  color: var(--muted);
+  font-size: 0.74rem;
+}
+
+.tame-boxes {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(130px, 1fr));
+  gap: 8px;
+}
+
+/* caixas alinhadas pelo topo: ícone, rótulo (área de 2 linhas) e número na mesma altura nas 3 caixas;
+   o texto extra (ex.: "precisam da sela") fica embaixo do número sem empurrar nada */
+.tame-box {
+  display: grid;
+  grid-template-rows: 24px 2.3em auto auto;
+  align-content: start;
+  align-items: center;
+  justify-items: center;
+  gap: 4px;
+  padding: 8px;
+  border: 1px solid #3a3d40;
+  background: #191a1a;
+  text-align: center;
+}
+
+.tame-box .tame-ico {
+  width: 24px;
+  height: 24px;
+}
+
+.tame-box span {
+  color: var(--muted);
+  font-size: 0.74rem;
+  line-height: 1.15;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+
+.tame-box strong {
+  color: #f08a84;
+  font-size: 1.05rem;
+  font-variant-numeric: tabular-nums;
+  line-height: 1.3;
+}
+
+/* valor em texto (ex.: "Só quem conduz"): menor e sem quebrar, para ficar na mesma altura dos números */
+.tame-box strong .tame-box-text {
+  color: #f08a84;
+  font-size: 0.86rem;
+  letter-spacing: 0;
+  text-transform: none;
+  white-space: nowrap;
+}
+
+/* alimentação */
+.tame-food-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(190px, 1fr));
+  gap: 6px;
+}
+
+.tame-food {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 8px;
+  border: 1px solid #3a3d40;
+  background: #191a1a;
+  color: var(--text);
+  cursor: pointer;
+  text-align: left;
+}
+
+.tame-food:hover {
+  border-color: #f08a84;
+}
+
+.tame-food-icon {
+  width: 34px;
+  height: 34px;
+  flex: none;
+  object-fit: contain;
+}
+
+.tame-food-text {
+  display: grid;
+  gap: 1px;
+  min-width: 0;
+}
+
+.tame-food-name {
+  font-size: 0.84rem;
+}
+
+.tame-food small {
+  color: #a8d672;
+  font-size: 0.72rem;
+}
+
+/* fatos (mapas, regiões, captura) */
+.tame-facts {
+  display: grid;
+  gap: 4px;
+  margin: 0;
+}
+
+.tame-facts div {
+  display: grid;
+  grid-template-columns: minmax(110px, 0.8fr) minmax(0, 1.4fr);
+  gap: 8px;
+  font-size: 0.82rem;
+}
+
+.tame-facts dt {
+  color: var(--muted);
+}
+
+.tame-facts dd {
+  margin: 0;
+  color: #d9d2c5;
+}
+
+.tame-facts.tame-stats div {
+  grid-template-columns: minmax(0, 1fr) auto;
+}
+
+.tame-stats dd {
+  font-variant-numeric: tabular-nums;
+  text-align: right;
+}
+
+.tame-block .db-map-btn {
+  justify-self: start;
+}
+
+.tame-drops {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.tame-drops li {
+  display: inline-flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.tame-drops small,
+.tame-note,
+.tame-none,
+.tame-sub {
+  color: var(--muted);
+  font-size: 0.74rem;
+}
+
+.tame-note,
+.tame-none,
+.tame-sub {
+  margin: 4px 0 0;
+}
+
+/* tópicos recolhidos ("Mostrar mais", mesmo estilo de .boss-more da página Chefes) */
+.tame-topic summary {
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+}
+
+.tame-topic summary strong {
+  color: #ecd760;
+  font-size: 0.8rem;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+
+.tame-topic summary span {
+  margin-left: auto;
+  white-space: nowrap;
+  color: var(--muted);
+  font-size: 0.78rem;
+}
+
+.tame-topic-body {
+  padding-top: 8px;
+}
+
+.tame-gear {
+  display: grid;
+  gap: 6px;
+}
+
+.tame-gear > div {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 8px;
+  font-size: 0.82rem;
+}
+
+.tame-gear > div > span {
+  min-width: 120px;
+  color: var(--muted);
+}
+
+.tame-unconfirmed {
+  color: #ecb43c;
+  font-style: italic;
+}
+
+/* ---------------------------------------------------------------- celular: a lista vira um seletor em cima */
+@media (max-width: 760px) {
+  .tame-layout {
+    grid-template-columns: 1fr;
+  }
+
+  .tame-side {
+    position: static;
+  }
+
+  .tame-pick {
+    display: block;
+  }
+
+  .tame-list {
+    display: none;
+  }
+
+  .tame-panel {
+    padding: 12px;
+  }
+
+  .tame-panel-head {
+    flex-direction: column;
+    align-items: center;
+    text-align: center;
+  }
+
+  .tame-panel-head .tame-cats {
+    justify-content: center;
+  }
+
+  .tame-cols {
+    grid-template-columns: 1fr;
+  }
+
+  .tame-bars {
+    grid-template-columns: 6.5rem minmax(0, 1fr) 4.6rem;
+    gap: 6px 8px;
+  }
+
+  .tame-facts div {
+    grid-template-columns: 1fr;
+    gap: 0;
+  }
+}
