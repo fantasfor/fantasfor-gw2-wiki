@@ -32,6 +32,7 @@ API = 'https://api.guildwars2.com/v2/'
 RENDER = 'https://render.guildwars2.com/file/'
 SCHEMA = '2022-03-23T19:00:00.000Z'   # versão do formato das respostas (fixa: o script não quebra com mudanças)
 FRESH = '--fresh' in sys.argv
+RUN_START = time.time()   # com --fresh, o que já foi baixado nesta mesma execução é reaproveitado
 UA = 'fantasfor-gw2-wiki-builder/1.0 (fan site data script)'
 
 
@@ -40,7 +41,7 @@ def get(path: str):
     url = API + path + ('&' if '?' in path else '?') + 'v=' + SCHEMA + '&lang=en'
     key = hashlib.sha1(url.encode()).hexdigest()[:20]
     f = CACHE / f'{key}.json'
-    if f.exists() and not FRESH:
+    if f.exists() and (not FRESH or f.stat().st_mtime >= RUN_START):
         return json.loads(f.read_text(encoding='utf-8'))
     for attempt in range(5):
         try:
@@ -389,7 +390,7 @@ PAGES = [('profissoes', 'Profissões e builds', 'Professions & builds', 'special
          ('eventos', 'World bosses e eventos', 'World bosses & events', 'timer horario meta event boss tequatl'),
          ('cofre', "Wizard's Vault (dailies)", "Wizard's Vault (dailies)", 'daily diarias semanais weekly astral acclaim cofre'),
          ('conquistas', 'Conquistas', 'Achievements', 'achievements ap pontos colecoes'),
-         ('receitas', 'Receitas e crafting', 'Recipes & crafting', 'crafting recipes disciplinas craft'),
+         ('crafting', 'Crafting', 'Crafting', 'crafting receitas recipes disciplinas craft mystic forge forja arvore tree mercador vendor npc'),
          ('mapas', 'Mapa interativo', 'Interactive map', 'mapa interativo interactive map maps waypoint coracoes hearts vistas exploracao bosses'),
          ('montarias', 'Montarias', 'Mounts', 'mounts skins griffon skyscale raptor'),
          ('comandos', 'Comandos de chat', 'Chat commands', 'chat commands emotes /wiki /squadjoin'),
@@ -461,8 +462,9 @@ def build_search() -> None:
                 add('achcat', cat['name'], cat['name'], cat['icon'], f'#conquistas?cat={cat["id"]}', g['name'])
     rec_search = DATA / 'rec' / 'search.json'
     if rec_search.exists():
-        for name, ic, disc, rid, rarity in json.loads(rec_search.read_text(encoding='utf-8')):
-            add('recipe', name, name, ic, f'#receitas?d={disc.lower()}&r={rid}', f'{disc} {rarity}')
+        for name, ic, disc, rid, rarity, *rest in json.loads(rec_search.read_text(encoding='utf-8')):
+            href = f'#crafting?item={rest[0]}' if rest else f'#receitas?d={disc.lower()}&r={rid}'
+            add('recipe', name, name, ic, href, f'{disc} {rarity}')
     maps_file = DATA / 'maps.json'
     if maps_file.exists():
         seen_maps = set()

@@ -203,7 +203,7 @@ def build_recipes() -> dict:
     for item_id, (disc, rid) in made_in.items():
         it = items[item_id]
         if it.get('rarity') in ('Legendary', 'Ascended'):
-            top.append([clean(it.get('name')), icon(it.get('icon')), disc, rid, it.get('rarity')])
+            top.append([clean(it.get('name')), icon(it.get('icon')), disc, rid, it.get('rarity'), item_id])
     write(DATA / 'rec' / 'search.json', top)
     print(f'  {len(recipes)} receitas, {len(made_in)} itens criáveis')
     return {'recipes': len(recipes)}
@@ -380,10 +380,11 @@ def build_home_icons() -> dict:
 
 def build_all() -> dict:
     stats = {}
-    from build_gw2_items import build_items   # depois das receitas (usa rec/all.json)
+    from build_gw2_craft import build_craft   # Mystic Forge e mercadores (wiki, GFDL): depois das receitas
+    from build_gw2_items import build_items   # depois das receitas e do crafting (usa rec/all.json e craft/index.json)
     from build_gw2_links import build_links   # por último: usa mapas, conquistas e eventos
     for fn in (build_vault, build_achievements, build_recipes, build_maps, build_mounts, build_masteries, build_tp,
-               build_items, build_home_icons, build_links):
+               build_craft, build_items, build_home_icons, build_links):
         stats.update(fn())
     return stats
 

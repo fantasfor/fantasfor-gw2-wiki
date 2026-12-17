@@ -12,7 +12,8 @@ Site estático da wiki do Guild Wars 2 (SPA com rotas `#`), com a mesma base e o
 - **World bosses e eventos** (`#eventos`): world bosses e metaeventos dos mapas no fuso de quem abre, com contagem regressiva, tabela do dia, linha do tempo e código do waypoint
 - **Wizard's Vault** (`#cofre`): temporada, todos os objetivos diários/semanais/especiais e a loja (os objetivos de hoje são de cada conta e precisam de chave; o site não pede chaves)
 - **Conquistas** (`#conquistas`): grupos, categorias e conquistas com pontos, etapas e recompensas
-- **Receitas e crafting** (`#receitas`): receitas das 9 disciplinas, com ingredientes que levam à receita deles
+- **Itens** (`#itens`): todos os itens da API, com filtros por tipo, raridade e "Fabricáveis por disciplina" (as receitas das 9 disciplinas e da Mystic Forge; os antigos links `#receitas` levam para cá), atalhos e o botão "Ver no Crafting"
+- **Crafting** (`#crafting`): árvore completa de fabricação (bancadas e Mystic Forge) até os materiais básicos, com lista de compras: NPCs que vendem cada material (nome, moeda e preço), preço ao vivo do Trading Post e o custo total. Exemplo: a lendária Bolt
 - **Mapa interativo** (`#mapas`): o mapa oficial de Tyria (Leaflet + tiles.guildwars2.com) com waypoints, corações, pontos de interesse, vistas, desafios de herói, pontos de maestria e world bosses; dados em `assets/data/map/` (`build_maps` e `tools/build_gw2_links.py`)
 - **Montarias** (`#montarias`): resumo de cada montaria (texto nosso), habilidades e skins
 - **Comandos de chat** (`#comandos`): comandos e emotes, com explicações escritas por nós (sem API; lista em `assets/js/pages/commands.js`)
@@ -29,6 +30,7 @@ Site estático da wiki do Guild Wars 2 (SPA com rotas `#`), com a mesma base e o
 - `assets/js/search.js`: busca da barra lateral (índice `assets/data/search-index.json`)
 - `assets/js/analytics.js`: Google Analytics 4 (desligado até colar o ID)
 - `assets/data/*.json`: dados do jogo, gerados por `tools/build_gw2_data.py` (que também roda `tools/build_gw2_pages.py` para cofre, conquistas, receitas, mapas e montarias)
+- `assets/data/craft/`: receitas da Mystic Forge e mercadores, gerados por `tools/build_gw2_craft.py` a partir da Guild Wars 2 Wiki. **Licença diferente do resto:** GNU FDL 1.3 (o texto da licença e o crédito ficam na própria pasta; o crédito também aparece no rodapé e na aba Crafting). Só os dados entram, nenhum texto ou imagem da wiki
 - `assets/data/updates.json`: notas de atualização do site (`added` / `changed` / `fixed`, em `pt` e `en`)
 
 ## Atualizar os dados (depois de um patch do jogo)

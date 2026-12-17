@@ -1,0 +1,233 @@
+/* Crafting (#crafting): árvore completa (bancadas + Mystic Forge), lista de compras com NPCs, e as partes
+   "Vendido por" / "Ver no Crafting" da janela do item e dos cartões da aba Itens. */
+
+/* receitas da Forja: chip roxo no lugar da disciplina */
+.bench-forge,
+.wb-bench.is-forge {
+  border-color: rgba(168, 85, 247, 0.45);
+  color: #c79bfb;
+}
+
+.wb-bench.is-forge {
+  background: rgba(168, 85, 247, 0.08);
+}
+
+.cr-sug-forge {
+  margin-left: 6px;
+  color: #c79bfb;
+  font-size: 0.72rem;
+}
+
+.cr-tags {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 4px;
+}
+
+.cr-tag {
+  padding: 0 6px;
+  border: 1px solid #686e73;
+  color: #c8cbce;
+  font-size: 0.66rem;
+  letter-spacing: 0.04em;
+  text-decoration: none;
+  text-transform: uppercase;
+}
+
+.cr-tag-wiki:hover,
+.cr-tag-wiki:focus-visible {
+  border-color: #ecd760;
+  color: #ecd760;
+}
+
+.cr-tag-npc {
+  border-color: #3f7a4c;
+  color: #8fd19e;
+}
+
+.cr-examples {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+  margin: 8px 0 0;
+}
+
+.cr-credit,
+.vend-credit {
+  margin: 10px 0 0;
+  color: var(--muted);
+  font-size: 0.76rem;
+}
+
+.vend-credit {
+  margin-top: 4px;
+  font-size: 0.7rem;
+}
+
+.cr-credit a,
+.vend-credit a,
+.cr-src a,
+.vend-who a {
+  color: #ecd760;
+}
+
+/* lista de compras */
+.cr-src {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 6px;
+  color: #c8cbce;
+  font-size: 0.78rem;
+  overflow-wrap: anywhere;
+}
+
+.cr-src strong {
+  color: #8fd19e;
+  font-weight: 600;
+}
+
+.cr-src-tp strong {
+  color: #f08a84;
+}
+
+.cr-src-game {
+  color: var(--muted);
+}
+
+.cr-src small {
+  color: var(--muted);
+}
+
+.cr-total {
+  display: grid;
+  gap: 4px;
+  margin: 8px 0;
+  padding: 8px 10px;
+  border: 1px solid rgba(236, 215, 96, 0.35);
+  background: rgba(236, 215, 96, 0.05);
+  font-size: 0.82rem;
+}
+
+.cr-total strong {
+  color: #ecd760;
+}
+
+.cr-total ul {
+  display: grid;
+  gap: 3px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.cr-total small {
+  color: var(--muted);
+}
+
+/* preço: moedas, ícones e itens pedidos como pagamento */
+.cost-part {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  color: inherit;
+  text-decoration: none;
+  white-space: nowrap;
+}
+
+a.cost-part:hover .cost-name,
+a.cost-part:focus-visible .cost-name {
+  color: #ecd760;
+  text-decoration: underline;
+}
+
+.cost-icon {
+  width: 18px;
+  height: 18px;
+  object-fit: contain;
+}
+
+.cost-name {
+  white-space: normal;
+}
+
+.cost-plus {
+  margin: 0 4px;
+  color: var(--muted);
+}
+
+/* "Vendido por" na janela do item */
+.vend-list {
+  display: grid;
+  gap: 6px;
+  margin: 6px 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.vend-row {
+  display: grid;
+  gap: 2px;
+  padding: 6px 8px;
+  border: 1px solid #3a3d40;
+  background: #111212;
+  font-size: 0.82rem;
+}
+
+.vend-cost {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 2px;
+}
+
+.vend-who {
+  color: #c8cbce;
+  overflow-wrap: anywhere;
+}
+
+.vend-where,
+.vend-cost small {
+  color: var(--muted);
+}
+
+.item-modal-craft {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 5px 12px;
+  border: 1px solid #ecd760;
+  color: #ecd760;
+  font-size: 0.82rem;
+  text-decoration: none;
+}
+
+.item-modal-craft:hover,
+.item-modal-craft:focus-visible {
+  background: rgba(236, 215, 96, 0.12);
+}
+
+/* cartões da aba Itens */
+.itm-tag-forge {
+  border-color: #7c4bb0;
+  color: #c79bfb;
+}
+
+.itm-tag-vend {
+  border-color: #3f7a4c;
+  color: #8fd19e;
+}
+
+a.itm-tag-craft {
+  margin-left: auto;
+  border-color: rgba(236, 215, 96, 0.5);
+  color: #ecd760;
+  text-decoration: none;
+}
+
+a.itm-tag-craft:hover,
+a.itm-tag-craft:focus-visible {
+  background: rgba(236, 215, 96, 0.12);
+}

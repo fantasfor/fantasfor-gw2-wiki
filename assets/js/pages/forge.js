@@ -1,11 +1,10 @@
 // Mystic Forge (#forja): guia escrito por nós com os usos mais comuns da Forja Mística.
-// Não há lista completa de receitas: a API oficial não traz as receitas da Forja, e a base aberta da comunidade
-// (gw2efficiency recipe-nesting) foi retirada do ar em 2026. Os itens citados em cada uso vêm do índice local
+// A lista completa das receitas (dados da Guild Wars 2 Wiki, GFDL 1.3) fica na aba Crafting (#crafting); aqui só o guia. Os itens citados em cada uso vêm do índice local
 // (assets/data/items/index.json, achados pelo nome) e o preço vem ao vivo do Trading Post (api.guildwars2.com).
-import { t } from '../i18n.js?v=gw-c085c1bb';
-import { esc, fmtNum } from '../data.js?v=gw-c085c1bb';
-import { loadItemIndex, BIT, fillIcons } from './items.js?v=gw-c085c1bb';
-import { rarLabel } from '../crafting.js?v=gw-c085c1bb';
+import { t } from '../i18n.js?v=gw-ba986095';
+import { esc, fmtNum } from '../data.js?v=gw-ba986095';
+import { loadItemIndex, BIT, fillIcons } from './items.js?v=gw-ba986095';
+import { rarLabel } from '../crafting.js?v=gw-ba986095';
 
 const API = 'https://api.guildwars2.com/v2/';
 

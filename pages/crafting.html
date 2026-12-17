@@ -1,0 +1,45 @@
+<section class="items-page gp-page cr-page">
+  <div class="items-header">
+    <h1 data-i18n="cr.title">Crafting</h1>
+    <p class="items-subtitle" data-i18n="cr.subtitle"></p>
+  </div>
+
+  <section class="gw-how">
+    <h2 data-i18n="cr.howTitle">Como funciona</h2>
+    <ul>
+      <li data-i18n-html="cr.how1"></li>
+      <li data-i18n-html="cr.how2"></li>
+      <li data-i18n-html="cr.how3"></li>
+    </ul>
+  </section>
+
+  <!-- árvore de fabricação (bancada + Mystic Forge): à esquerda busca, quantidade e lista de compras;
+       à direita a árvore. No PC cabe na tela; no celular empilha -->
+  <div id="wb-main" class="wb-layout cr-layout">
+    <aside class="guide-tool wb-side" aria-labelledby="wb-pick-title">
+      <div>
+        <h2 id="wb-pick-title" data-i18n="wb.pickTitle">Qual item você quer fabricar?</h2>
+        <p class="wb-side-hint" data-i18n="cr.pickHint"></p>
+      </div>
+      <div class="wb-pick">
+        <input type="search" id="wb-search" class="items-search-input" autocomplete="off" placeholder="Ex.: Bolt" data-i18n-placeholder="cr.searchPh" aria-label="Item" />
+        <ul id="wb-suggest" class="wb-suggest" role="listbox" hidden></ul>
+      </div>
+      <div class="cr-examples" id="cr-examples"></div>
+      <label class="items-check wb-qty-label"><span data-i18n="wb.qty">Quantidade</span> <input type="number" id="wb-qty" class="items-search-input wb-qty" min="1" max="999" value="1" /></label>
+      <div id="wb-result" class="wb-result"></div>
+    </aside>
+
+    <section class="guide-tool wb-tree-box" aria-labelledby="wb-tree-title">
+      <div class="wb-tree-head">
+        <h2 id="wb-tree-title"></h2>
+        <p id="wb-hint" class="wb-side-hint"></p>
+      </div>
+      <div id="wb-tree-area" aria-live="polite">
+        <p class="wb-empty" data-i18n="site.loading">Carregando...</p>
+      </div>
+    </section>
+  </div>
+
+  <p class="cr-credit" data-i18n-html="cr.credit"></p>
+</section>

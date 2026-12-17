@@ -5,14 +5,16 @@
 // a ficha completa de cada item fica em items/d/<id/1000>.json e só é baixada quando o item é aberto (crafting.js).
 // Os ícones dos cartões na tela vêm da API pública (/v2/items, um pedido por bloco de 48): 74 mil ícones no índice
 // pesariam mais de 700 KB.
-// Endereço: #itens?q=ectoplasm&type=CraftingMaterial&rar=Exotic&quick=armory&item=19721
-import { t, tCount } from '../i18n.js?v=gw-c085c1bb';
-import { loadData, esc, normalize, fmtNum } from '../data.js?v=gw-c085c1bb';
-import { openItemModal, rarLabel } from '../crafting.js?v=gw-c085c1bb';
+// Endereço: #itens?q=ectoplasm&type=CraftingMaterial&rar=Exotic&quick=armory&disc=weaponsmith&item=19721
+// (disc = disciplina em minúsculas ou "forge"; é a antiga lista da aba Receitas, que virou o filtro "Fabricáveis por
+// disciplina")
+import { t, tCount } from '../i18n.js?v=gw-ba986095';
+import { loadData, esc, normalize, fmtNum } from '../data.js?v=gw-ba986095';
+import { openItemModal, rarLabel } from '../crafting.js?v=gw-ba986095';
 
 const PAGE = 48;
 const RAR_ORDER = ['Junk', 'Basic', 'Fine', 'Masterwork', 'Rare', 'Exotic', 'Ascended', 'Legendary'];
-export const BIT = { tp: 1, armory: 2, craft: 4, used: 8 };
+export const BIT = { tp: 1, armory: 2, craft: 4, used: 8, forge: 16, vend: 32 };
 
 const tr = (key, fallback) => { const s = t(key); return s === key ? fallback : s; };
 export const itemTypeLabel = (ty) => tr(`itype.${ty}`, ty);
@@ -50,6 +52,7 @@ export async function initItemsPage(root, params) {
   const search = root.querySelector('#itm-search');
   const typeSel = root.querySelector('#itm-type');
   const rarSel = root.querySelector('#itm-rar');
+  const discSel = root.querySelector('#itm-disc');
   const count = root.querySelector('#itm-count');
   const grid = root.querySelector('#itm-grid');
   const quickEl = root.querySelector('#itm-quick');
@@ -72,6 +75,11 @@ export async function initItemsPage(root, params) {
   const rarOpts = RAR_ORDER.filter((r) => rar.includes(r));
   rarSel.innerHTML = `<option value="">${esc(t('tp.allRar'))}</option>${rarOpts.map((r) => `<option value="${r}">${esc(rarLabel(r))}</option>`).join('')}`;
 
+  const discs = data.disc || [];
+  discSel.innerHTML = `<option value="">${esc(t('itm.discLabel'))}</option>${discs.map((d) => `<option value="${esc(d.toLowerCase())}">${esc(tr(`rec.disc.${d}`, d))}</option>`).join('')}<option value="forge">${esc(t('itm.discForge'))}</option>`;
+  const discParam = (params.get('disc') || '').toLowerCase();
+  if (discParam === 'forge' || discs.some((d) => d.toLowerCase() === discParam)) discSel.value = discParam;
+
   if (params.get('q')) search.value = params.get('q');
   if (types.includes(params.get('type'))) typeSel.value = params.get('type');
   if (rar.includes(params.get('rar'))) rarSel.value = params.get('rar');
@@ -83,6 +91,8 @@ export async function initItemsPage(root, params) {
     const tags = [
       bits & BIT.armory ? `<span class="itm-tag itm-tag-armory">${esc(t('itm.tagArmory'))}</span>` : '',
       bits & BIT.craft ? `<span class="itm-tag">${esc(t('itm.tagCraft'))}</span>` : '',
+      bits & BIT.forge ? `<span class="itm-tag itm-tag-forge">${esc(t('itm.discForge'))}</span>` : '',
+      bits & BIT.vend ? `<span class="itm-tag itm-tag-vend">NPC</span>` : '',
       bits & BIT.tp ? `<span class="itm-tag itm-tag-tp">${esc(t('itm.tagTp'))}</span>` : ''
     ].join('');
     return `<article class="item-card itm-card rar-${esc(rarity)}">
@@ -93,7 +103,7 @@ export async function initItemsPage(root, params) {
             <span class="item-card-category">${esc([rarLabel(rarity), itemTypeLabel(types[ty]), lv ? t('craft.level', { n: lv }) : ''].filter(Boolean).join(' · '))}</span>
           </div>
         </button>
-        ${tags ? `<div class="itm-tags">${tags}</div>` : ''}
+        ${tags || bits & (BIT.craft | BIT.forge) ? `<div class="itm-tags">${tags}${bits & (BIT.craft | BIT.forge) ? `<a class="itm-tag itm-tag-craft" href="#crafting?item=${id}">${esc(t('cr.seeCrafting'))} →</a>` : ''}</div>` : ''}
       </article>`;
   }
 
@@ -115,6 +125,7 @@ export async function initItemsPage(root, params) {
     if (typeSel.value) sp.set('type', typeSel.value);
     if (rarSel.value) sp.set('rar', rarSel.value);
     if (quick) sp.set('quick', quick);
+    if (discSel.value) sp.set('disc', discSel.value);
     const s = sp.toString();
     history.replaceState(null, '', `#itens${s ? `?${s}` : ''}`);
   }
@@ -124,6 +135,8 @@ export async function initItemsPage(root, params) {
     const ty = typeSel.value ? types.indexOf(typeSel.value) : -1;
     const ra = rarSel.value ? rar.indexOf(rarSel.value) : -1;
     const bit = quick ? BIT[quick] : 0;
+    const dv = discSel.value;
+    const dmask = dv === 'forge' ? -1 : dv ? 1 << discs.findIndex((d) => d.toLowerCase() === dv) : 0;
     quickEl.querySelectorAll('[data-quick]').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.quick === quick)));
     const out = [];
     for (let i = 0; i < rows.length; i++) {
@@ -131,6 +144,7 @@ export async function initItemsPage(root, params) {
       if (ty >= 0 && r[2] !== ty) continue;
       if (ra >= 0 && r[3] !== ra) continue;
       if (bit && !(r[5] & bit)) continue;
+      if (dmask === -1 ? !(r[5] & BIT.forge) : dmask && !(r[6] & dmask)) continue;
       if (q && !keys[i].includes(q)) continue;
       out.push(r);
     }
@@ -148,6 +162,7 @@ export async function initItemsPage(root, params) {
   search.addEventListener('input', () => { clearTimeout(debounce); debounce = setTimeout(() => { syncUrl(); render(); }, 180); });
   typeSel.addEventListener('change', () => { syncUrl(); render(); });
   rarSel.addEventListener('change', () => { syncUrl(); render(); });
+  discSel.addEventListener('change', () => { syncUrl(); render(); });
   quickEl.addEventListener('click', (e) => {
     const b = e.target.closest('[data-quick]');
     if (!b) return;

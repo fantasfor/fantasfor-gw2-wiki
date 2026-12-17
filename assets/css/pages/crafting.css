@@ -1,4 +1,4 @@
-/* Crafting no mesmo jeito da wiki do Soulmask (assets/js/crafting.js, pages/recipes.js e pages/craft-tree.js):
+/* Crafting no mesmo jeito da wiki do Soulmask (assets/js/crafting.js, pages/crafting-page.js):
    cartões de receita, fichas de ingrediente, janela do item e árvore de fabricação.
    Cópia das regras do Soulmask (database.css e guides.css), com o vermelho do GW2 no lugar do azul. */
 
@@ -308,7 +308,7 @@
 }
 
 /* duas colunas: busca, quantidade e materiais à esquerda; árvore à direita.
-   No PC a altura é a que sobra na tela (--wb-h, calculada no craft-tree.js): a página não precisa rolar */
+   No PC a altura é a que sobra na tela (--wb-h, calculada no crafting-page.js): a página não precisa rolar */
 .wb-layout {
   display: grid;
   grid-template-columns: minmax(260px, 320px) minmax(0, 1fr);

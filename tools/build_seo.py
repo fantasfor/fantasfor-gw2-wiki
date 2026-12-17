@@ -56,9 +56,9 @@ PAGES: dict[str, tuple[str, str, str]] = {
     'conquistas': ('Conquistas', 'GW2 conquistas e recompensas',
                    'Todas as conquistas de Guild Wars 2 por grupo e categoria, com pontos de cada nível, etapas das '
                    'coleções e recompensas.'),
-    'receitas': ('Receitas e crafting', 'GW2 receitas e crafting',
-                 'Todas as receitas de Guild Wars 2 por disciplina, com ingredientes, nível de crafting, raridade '
-                 'e código de chat.'),
+    'crafting': ('Crafting', 'GW2 crafting: árvore e Mystic Forge',
+                 'Árvore de fabricação do Guild Wars 2, das bancadas e da Mystic Forge até os materiais, com os '
+                 'NPCs que vendem cada um, moeda e preço. Ex.: lendária Bolt.'),
     'mapas': ('Mapa interativo', 'GW2 mapa interativo com world bosses',
               'Mapa interativo de Guild Wars 2: waypoints, corações, pontos de interesse, vistas, desafios de herói, '
               'pontos de maestria e world bosses.'),
@@ -99,8 +99,9 @@ OG_EN: dict[str, tuple[str, str]] = {
               'Acclaim prices.'),
     'conquistas': ('Guild Wars 2 Achievements — Categories & Rewards',
                    'Every GW2 achievement by group and category, with tier points, collection steps and rewards.'),
-    'receitas': ('Guild Wars 2 Recipes — All 9 Crafting Disciplines',
-                 'Every GW2 recipe by discipline, with ingredients, crafting level, rarity and chat code.'),
+    'crafting': ('Guild Wars 2 Crafting — Full Crafting Trees & Mystic Forge',
+                 'Full GW2 crafting trees from the crafting stations and the Mystic Forge down to raw materials, with '
+                 'vendors (NPC, currency and price) and Trading Post prices. E.g. the legendary Bolt.'),
     'mapas': ('Guild Wars 2 Interactive Map — Waypoints, Hearts, Vistas & World Bosses',
               'GW2 interactive map of Tyria with waypoints, hearts, points of interest, vistas, hero challenges, '
               'mastery points and world bosses with their next time.'),
@@ -119,7 +120,7 @@ OG_EN: dict[str, tuple[str, str]] = {
                  'GW2 chat commands explained: channels, party, squad, contacts, information and emotes.'),
 }
 
-PRIORITY = {'home': '1.0', 'profissoes': '0.9', 'itens': '0.9', 'forja': '0.7', 'eventos': '0.9', 'cofre': '0.8', 'conquistas': '0.8', 'receitas': '0.8',
+PRIORITY = {'home': '1.0', 'profissoes': '0.9', 'itens': '0.9', 'forja': '0.7', 'eventos': '0.9', 'cofre': '0.8', 'conquistas': '0.8', 'crafting': '0.8',
             'mapas': '0.8', 'montarias': '0.8', 'comandos': '0.7', 'mercado': '0.8',
             'maestrias': '0.8', 'personagem': '0.6'}
 
@@ -219,12 +220,13 @@ def replace_between(text: str, start: str, end: str, body: str) -> str:
 # com canonical apontando para ela e noindex (o Google passa a mostrar só a página nova)
 REDIRECTS: dict[str, tuple[str, str]] = {
     'lendarias': ('itens', 'quick=armory'),   # a aba Lendárias virou o atalho "Arsenal Lendário" da aba Itens
+    'receitas': ('crafting', ''),             # "Receitas e crafting" virou "Crafting"; as receitas por disciplina ficam na aba Itens
 }
 
 
 def redirect_html(old: str, new: str, query: str) -> str:
     url = page_url(new)
-    target = f'./#{new}?{query}'
+    target = f'./#{new}?{query}' if query else f'./#{new}'
     return ('<!DOCTYPE html>\n<html lang="pt-BR">\n<head>\n<meta charset="utf-8">\n'
             f'<title>{html.escape(full_title(new))}</title>\n'
             f'<link rel="canonical" href="{html.escape(url)}">\n'

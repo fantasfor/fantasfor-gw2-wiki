@@ -26,6 +26,11 @@ https://fantasfor.github.io/fantasfor-gw2-wiki/
    dados de jogo pertencem aos seus respectivos donos (ArenaNet LLC e NCSOFT Corporation). Eles aparecem aqui apenas como referência em um site de fã, gratuito e
    sem vínculo oficial com o jogo, e não estão incluídos nesta licença.
 
+   Exceção: os dados da pasta "assets/data/craft" (receitas da Mystic Forge e
+   mercadores) vêm da Guild Wars 2 Wiki (https://wiki.guildwars2.com) e seguem a
+   licença GNU Free Documentation License 1.3 (texto completo na própria pasta),
+   não esta licença.
+
 5. O site é oferecido "como está", sem garantias de qualquer tipo.
 
 Pedidos de autorização: use a página "Reportar / Sugestão" do site.
@@ -55,6 +60,11 @@ https://fantasfor.github.io/fantasfor-gw2-wiki/
 4. Third-party content: Guild Wars 2 and its names, trademarks, images, icons, texts
    and game data belong to their respective owners (ArenaNet LLC and NCSOFT Corporation). They appear here only as reference on a free fan site with no official
    affiliation with the game, and are not covered by this license.
+
+   Exception: the data in the "assets/data/craft" folder (Mystic Forge recipes and
+   vendors) comes from the Guild Wars 2 Wiki (https://wiki.guildwars2.com) and is
+   under the GNU Free Documentation License 1.3 (full text in that folder), not
+   this license.
 
 5. The site is provided "as is", without warranty of any kind.
 

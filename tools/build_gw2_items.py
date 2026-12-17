@@ -4,9 +4,11 @@ Chamado por tools/build_gw2_pages.py (build_all). Usa o mesmo cache e as mesmas 
 
 Saída (assets/data/items/):
   index.json      lista leve para a busca e a grade:
-                  {types: [...], rar: [...], r: [[id, nome, tipo, raridade, nível, bits]]}
+                  {types: [...], rar: [...], disc: [...], r: [[id, nome, tipo, raridade, nível, bits, disciplinas]]}
                   (sem ícone: 74 mil ícones pesariam mais de 700 KB; os cartões na tela pedem os ícones à API)
-                  bits: 1 = vendável no Trading Post, 2 = Arsenal Lendário, 4 = tem receita, 8 = usado em receitas
+                  bits: 1 = vendável no Trading Post, 2 = Arsenal Lendário, 4 = tem receita, 8 = usado em receitas,
+                        16 = feito na Mystic Forge, 32 = vendido por NPC (os dois da wiki: tools/build_gw2_craft.py)
+                  disciplinas: máscara de bits na ordem de "disc" (0 = nenhuma)
   d/<id//1000>.json  ficha completa de cada item (descrição, atributos, defesa, dano, encaixes, bônus, vínculo...),
                   só baixada quando alguém abre o item.
   stats.json      nomes dos conjuntos de atributos (itemstats), para "escolha de atributos".
@@ -95,14 +97,27 @@ def build_items() -> dict:
     armory = {a['id'] for a in get('legendaryarmory?ids=all')}
     # receitas: quem tem receita e quem é ingrediente (usa o mesmo arquivo da aba Receitas)
     crafted, used = set(), set()
+    disc_names, disc_mask = [], defaultdict(int)
     rec_file = DATA / 'rec' / 'all.json'
     if rec_file.exists():
         rec = json.loads(rec_file.read_text(encoding='utf-8'))
+        disc_names = rec['disc']
         for r in rec['r']:
             crafted.add(r[1])
+            for d in r[4]:
+                disc_mask[r[1]] |= 1 << d
             for ing in r[5]:
                 if isinstance(ing[0], int):
                     used.add(ing[0])
+    # Mystic Forge e mercadores (wiki): quem sai da Forja, quem é ingrediente dela e quem tem mercador
+    forge_out, vend = set(), set()
+    craft_dir = DATA / 'craft'
+    if (craft_dir / 'forge.json').exists():
+        for out, _n, ing, _page in json.loads((craft_dir / 'forge.json').read_text(encoding='utf-8'))['r']:
+            forge_out.add(out)
+            used.update(i[0] for i in ing)
+    if (craft_dir / 'index.json').exists():
+        vend = set(json.loads((craft_dir / 'index.json').read_text(encoding='utf-8')).get('vend', []))
 
     types, rars = [], []
     idx = lambda lst, v: lst.index(v) if v in lst else (lst.append(v) or len(lst) - 1)  # noqa: E731
@@ -112,18 +127,20 @@ def build_items() -> dict:
         name = clean(it.get('name'))
         if not name:
             continue
-        bits = (1 if i in tp else 0) | (2 if i in armory else 0) | (4 if i in crafted else 0) | (8 if i in used else 0)
-        rows.append([i, name, idx(types, it.get('type', '')), idx(rars, it.get('rarity', '')), it.get('level', 0), bits])
+        bits = ((1 if i in tp else 0) | (2 if i in armory else 0) | (4 if i in crafted else 0) | (8 if i in used else 0)
+                | (16 if i in forge_out else 0) | (32 if i in vend else 0))
+        rows.append([i, name, idx(types, it.get('type', '')), idx(rars, it.get('rarity', '')), it.get('level', 0), bits,
+                     disc_mask.get(i, 0)])
         det = detail_row(it, stat_names)
         if bits:
             det['b'] = bits
         buckets[i // BUCKET][i] = det
     rows.sort(key=lambda r: (r[1].lower(), r[0]))
-    write(OUT / 'index.json', {'types': types, 'rar': rars, 'bucket': BUCKET, 'r': rows})
+    write(OUT / 'index.json', {'types': types, 'rar': rars, 'disc': disc_names, 'bucket': BUCKET, 'r': rows})
     for b, data in buckets.items():
         write(OUT / 'd' / f'{b}.json', {str(k): v for k, v in sorted(data.items())})
     write(OUT / 'stats.json', {str(k): v for k, v in sorted(stat_names.items())})
-    print(f'  {len(rows)} itens com nome, {len(buckets)} partes')
+    print(f'  {len(rows)} itens com nome ({len(items) - len(rows)} sem nome na API ficaram de fora), {len(buckets)} partes')
     return {'items': len(rows), 'item_parts': len(buckets)}
 
 

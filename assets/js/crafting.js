@@ -1,10 +1,12 @@
 // Crafting no mesmo jeito da wiki do Soulmask: ingredientes em fichas clicáveis (ícone, nome, ×quantidade),
-// a disciplina no lugar da bancada, e a janela do item com "Como fabricar", "Usado para fabricar" e o link
-// para a árvore de fabricação (#receitas?tab=tree&item=ID).
-// Dados: assets/data/rec/all.json (todas as receitas juntas) e rec/index.json (moedas), de tools/build_gw2_pages.py.
-import { t } from './i18n.js?v=gw-c085c1bb';
-import { loadData, esc, gwIcon, chatButton, fmtNum, moreBlock } from './data.js?v=gw-c085c1bb';
-import { copyLinkButton } from './share.js?v=gw-c085c1bb';
+// a disciplina no lugar da bancada, e a janela do item com "Como fabricar", "Vendido por", "Usado para fabricar" e
+// o botão "Ver no Crafting" (#crafting?item=ID).
+// Dados: assets/data/rec/all.json (receitas de bancada, API oficial) e rec/index.json (moedas), de tools/build_gw2_pages.py;
+// assets/data/craft/forge.json (Mystic Forge) e craft/vendors.json (mercadores), da Guild Wars 2 Wiki sob GFDL 1.3
+// (tools/build_gw2_craft.py): cada receita da Forja e cada mercador levam o link da página de origem na wiki.
+import { t } from './i18n.js?v=gw-ba986095';
+import { loadData, esc, gwIcon, chatButton, fmtNum, moreBlock } from './data.js?v=gw-ba986095';
+import { copyLinkButton } from './share.js?v=gw-ba986095';
 
 const tr = (key, fallback) => { const s = t(key); return s === key ? fallback : s; };
 // tipo da receita: tradução própria, senão o nome da arma/armadura (type.*), senão o original do jogo
@@ -12,15 +14,29 @@ export const typeLabel = (ty) => tr(`rec.type.${ty}`, tr(`type.${ty}`, ty));
 export const rarLabel = (r) => tr(`rar.${r}`, r || '');
 
 // ------------------------------------------------------------------ dados (carregados uma vez, quando precisa)
+export const WIKI = 'https://wiki.guildwars2.com/wiki/';
+export const wikiUrl = (page) => WIKI + encodeURIComponent(String(page).replace(/ /g, '_')).replace(/%2F/g, '/');
+// nome do mercador sem a subpágina da wiki ("Gharr Leadclaw/Weekly, Map Currency & Essence" -> "Gharr Leadclaw")
+export const vendorName = (v) => String(v).split('/')[0];
+export const wikiSearchUrl = (name) => `${WIKI}Special:Search?search=${encodeURIComponent(name)}`;
+
 let graphP = null;
 export function loadCraft() {
   if (!graphP) {
-    graphP = Promise.all([loadData('rec/all'), loadData('rec/index')]).then(([all, index]) => {
-      const byOut = new Map();   // item -> receitas que o criam
+    const forgeP = loadData('craft/forge').catch(() => ({ r: [], items: {} }));
+    graphP = Promise.all([loadData('rec/all'), loadData('rec/index'), forgeP]).then(([all, index, forge]) => {
+      const byOut = new Map();   // item -> receitas que o criam (bancada primeiro, depois a Mystic Forge)
       const usedIn = new Map();  // item -> itens que o usam como ingrediente
       const recipes = all.r.map(([id, out, n, lv, disc, ing, type, chat, learn]) => ({
         id, out, n, lv, disc: disc.map((i) => all.disc[i]), ing, type, chat, learn
       }));
+      // receitas da Forja (wiki): id "f<n>", sem disciplina nem nível; page = página de origem na wiki
+      forge.r.forEach(([out, n, ing, page], i) => {
+        // receitas que pedem o próprio item (promoção de material, sorteios) não entram na árvore
+        if (ing.some(([iid]) => iid === out)) return;
+        recipes.push({ id: `f${i}`, out, n, lv: 0, disc: [], ing, type: '', chat: '', learn: 0, src: 'forge', page });
+      });
+      const items = { ...forge.items, ...all.items };
       recipes.forEach((r) => {
         if (!byOut.has(r.out)) byOut.set(r.out, []);
         byOut.get(r.out).push(r);
@@ -30,8 +46,8 @@ export function loadCraft() {
           usedIn.get(id).add(r.out);
         });
       });
-      byOut.forEach((rs) => rs.sort((a, b) => a.lv - b.lv || a.id - b.id));
-      return { items: all.items, cur: index.cur || {}, byOut, usedIn };
+      byOut.forEach((rs) => rs.sort((a, b) => (a.src ? 1 : 0) - (b.src ? 1 : 0) || a.lv - b.lv || a.ing.length - b.ing.length));
+      return { items, cur: index.cur || {}, byOut, usedIn };
     }).catch((e) => { graphP = null; throw e; });
   }
   return graphP;
@@ -59,10 +75,20 @@ export function ingredientChip(g, id, n, tag = '') {
 
 // disciplina no lugar da bancada do Soulmask
 export const discChip = (d) => `<span class="bench-chip" title="${esc(t(`rec.disc.${d}`))}">${esc(d)}</span>`;
+export const forgeChip = () => `<span class="bench-chip bench-forge" title="${esc(t('cr.forgeTitle'))}">Mystic Forge</span>`;
+const wikiLink = (page, cls = 'wiki-src') => `<a class="${cls}" href="${esc(wikiUrl(page))}" target="_blank" rel="noopener" title="${esc(t('cr.wikiTitle'))}">${esc(t('cr.wikiSrc'))}</a>`;
 
 // ingredientes, disciplinas, nível e o que mais a receita tiver
 export function recipeBlock(g, r, { chat = true } = {}) {
   const ing = r.ing.map(([id, n]) => `<div class="ing-group">${ingredientChip(g, id, n)}</div>`).join('');
+  if (r.src === 'forge') {
+    return `
+    <div class="recipe-block">
+      <div class="recipe-ings">${ing}</div>
+      <div class="recipe-benches">${forgeChip()}</div>
+      <div class="recipe-meta">${r.n > 1 ? `<span>${esc(t('craft.yields', { n: fmtNum(r.n, 0) }))}</span>` : ''}${wikiLink(r.page)}</div>
+    </div>`;
+  }
   const meta = [
     `<span>${esc(t('craft.level', { n: fmtNum(r.lv, 0) }))}</span>`,
     r.n > 1 ? `<span>${esc(t('craft.yields', { n: fmtNum(r.n, 0) }))}</span>` : '',
@@ -77,7 +103,43 @@ export function recipeBlock(g, r, { chat = true } = {}) {
     </div>`;
 }
 
-export const treeHash = (id) => `#receitas?tab=tree&item=${encodeURIComponent(id)}`;
+export const treeHash = (id) => `#crafting?item=${encodeURIComponent(id)}`;
+
+// ------------------------------------------------------------------ mercadores (wiki, GFDL 1.3)
+let vendP = null;
+export function loadVendors() {
+  if (!vendP) vendP = loadData('craft/vendors').catch(() => { vendP = null; return { v: {}, cur: {}, items: {} }; });
+  return vendP;
+}
+
+// preço de uma oferta: [[valor, moeda]]; moeda 'c1' = cobre, 'cN' = moeda da carteira, número = item, texto = outro
+export function costHtml(vd, g, cost, mult = 1) {
+  return cost.map(([v, c]) => {
+    const val = typeof v === 'number' ? v * mult : v;
+    if (c === 'c1') return coinHtml(val);
+    if (typeof c === 'string' && c[0] === 'c' && (vd.cur[c] || g.cur?.[c.slice(1)])) {
+      const [nm, ic] = vd.cur[c] || g.cur[c.slice(1)];
+      return `<span class="cost-part">${esc(fmtNum(val, 0))} ${gwIcon(ic, 'cost-icon', '', 18)}<span class="cost-name">${esc(nm)}</span></span>`;
+    }
+    if (typeof c === 'number') {
+      const [nm, ic] = vd.items[c] || g.items?.[c] || [String(c), ''];
+      return `<a href="#" class="cost-part" data-item-link="${c}">${esc(fmtNum(val, 0))} ${gwIcon(ic, 'cost-icon', '', 18)}<span class="cost-name">${esc(nm)}</span></a>`;
+    }
+    return `<span class="cost-part">${esc(fmtNum(val, 0))} <span class="cost-name">${esc(c)}</span></span>`;
+  }).join('<span class="cost-plus">+</span>');
+}
+
+// linhas "Vendido por": mercadores (com link para a página na wiki), quantidade, preço e lugar
+export function vendorList(vd, g, id, max = 4) {
+  const groups = vd.v[id] || [];
+  if (!groups.length) return '';
+  const rows = groups.slice(0, max).map(([qty, cost, names, places, total]) => `<li class="vend-row">
+      <span class="vend-cost">${qty > 1 ? `<small>${esc(t('cr.vendQty', { n: qty }))}</small> ` : ''}${costHtml(vd, g, cost)}</span>
+      <span class="vend-who">${names.map((n) => `<a href="${esc(wikiUrl(n))}" target="_blank" rel="noopener">${esc(vendorName(n))}</a>`).join(', ')}${total > names.length ? ` <small>${esc(t('cr.vendMore', { n: total - names.length }))}</small>` : ''}${places.length ? ` <small class="vend-where">· ${esc(places.join(', '))}</small>` : ''}</span>
+    </li>`).join('');
+  const more = groups.length > max ? `<li class="vend-row"><small>${esc(t('cr.vendOther', { n: groups.length - max }))}</small></li>` : '';
+  return `<ul class="vend-list">${rows}${more}</ul><p class="vend-credit">${t('cr.creditShort')}</p>`;
+}
 
 // ------------------------------------------------------------------ janela do item
 let modalEl = null;
@@ -113,7 +175,7 @@ const USED_MAX = 60;
 
 // ------------------------------------------------------------------ ficha completa do item (aba Itens)
 // assets/data/items/d/<id/1000>.json (tools/build_gw2_items.py): uma parte só é baixada quando um item dela abre
-const BITS = { tp: 1, armory: 2, craft: 4, used: 8 };
+const BITS = { tp: 1, armory: 2, craft: 4, used: 8, forge: 16, vend: 32 };
 const SHOWN_FLAGS = ['AccountBound', 'AccountBindOnUse', 'SoulbindOnAcquire', 'SoulBindOnUse', 'NoSell', 'NoSalvage', 'NoMysticForge',
   'Unique', 'NoUnderwater', 'DeleteWarning'];
 const partP = new Map();
@@ -206,12 +268,14 @@ export async function openItemModal(id) {
   const num = Number(id);
   const d = await loadItemDetail(num);
   // receitas só quando o item tem receita ou é ingrediente (o arquivo de receitas é grande)
-  const needCraft = !d || (d.b || 0) & (BITS.craft | BITS.used);
+  const needCraft = !d || (d.b || 0) & (BITS.craft | BITS.used | BITS.forge);
   let g = { items: {}, cur: {}, byOut: new Map(), usedIn: new Map() };
   try {
-    const [cg, sn] = await Promise.all([needCraft ? loadCraft() : g, d?.sc ? loadStatNames() : {}]);
+    const [cg, sn, vd] = await Promise.all([needCraft ? loadCraft() : g, d?.sc ? loadStatNames() : {},
+      !d || (d.b || 0) & BITS.vend ? loadVendors() : null]);
     g = cg;
     d && (d._sn = sn);
+    d && (d._vd = vd);
   } catch (e) {
     body.innerHTML = `<p class="items-error">${esc(t('common.errorLoading', { msg: e.message }))}</p>`;
     return;
@@ -226,15 +290,16 @@ export async function openItemModal(id) {
   const icon = d?.ic || base[1];
   const rar = d?.rar || base[2];
   const own = g.byOut.get(num) || [];
+  const bench = own.filter((r) => !r.src);
   const used = [...(g.usedIn.get(num) || [])]
     .sort((a, b) => itemOf(g, a)[0].localeCompare(itemOf(g, b)[0]));
   const kind = d ? [tr(`itype.${d.ty}`, d.ty), d.st && d.st !== d.ty ? tr(`type.${d.st}`, d.st) : '', d.wc && d.wc !== 'Clothing' ? d.wc : ''].filter(Boolean).join(' · ') : '';
-  const cat = [rarLabel(rar), kind || (own[0] ? typeLabel(own[0].type) : '')].filter(Boolean).join(' · ');
+  const cat = [rarLabel(rar), kind || (bench[0] ? typeLabel(bench[0].type) : '')].filter(Boolean).join(' · ');
   const facts = [
     rar ? `<span>${esc(t('craft.rarity'))} <strong class="rar-name">${esc(rarLabel(rar))}</strong></span>` : '',
     d?.lv ? `<span>${esc(t('itm.reqLevel'))} <strong>${esc(d.lv)}</strong></span>` : '',
-    own.length ? `<span>${esc(t('craft.levelLabel'))} <strong>${esc(fmtNum(own[0].lv, 0))}</strong></span>` : '',
-    own.length ? `<span>${esc(t('craft.discLabel'))} <strong>${esc([...new Set(own.flatMap((r) => r.disc))].join(', '))}</strong></span>` : ''
+    bench.length ? `<span>${esc(t('craft.levelLabel'))} <strong>${esc(fmtNum(bench[0].lv, 0))}</strong></span>` : '',
+    own.length ? `<span>${esc(t('craft.discLabel'))} <strong>${esc([...new Set(own.flatMap((r) => (r.src ? ['Mystic Forge'] : r.disc)))].join(', '))}</strong></span>` : ''
   ].join('');
   const shown = used.slice(0, USED_MAX);
   const fold = shown.length > USED_FOLD + 1 ? USED_FOLD : shown.length;
@@ -255,13 +320,14 @@ export async function openItemModal(id) {
         <h2 id="itemModalTitle">${esc(name)}</h2>
         ${cat ? `<span class="item-modal-cat">${esc(cat)}</span>` : ''}
         ${facts ? `<div class="item-modal-facts">${facts}</div>` : ''}
-        <div class="item-modal-actions">${copyLinkButton(`#itens?item=${num}`, 'item-copy-link')}${d?.chat ? chatButton(d.chat) : ''}</div>
+        <div class="item-modal-actions">${copyLinkButton(`#itens?item=${num}`, 'item-copy-link')}${d?.chat ? chatButton(d.chat) : ''}${own.length ? `<a class="item-modal-craft" href="${esc(treeHash(num))}">${esc(t('cr.seeCrafting'))}</a>` : ''}</div>
       </div>
     </header>
     ${detailHtml(d, d?._sn || {})}
     ${d ? getHtml(num, d, own) : ''}
+    ${d?._vd?.v?.[num] ? `<h3>${esc(t('cr.soldBy'))}</h3>${vendorList(d._vd, g, num, 6)}` : ''}
     ${own.length ? `<h3>${esc(t('craft.howToCraft'))}</h3>${own.map((r) => recipeBlock(g, r)).join('')}
-      <p><a class="item-modal-link" href="${esc(treeHash(num))}">${esc(t('craft.seeTree'))}</a></p>`
+      <p><a class="item-modal-link" href="${esc(treeHash(num))}">${esc(t('cr.seeCrafting'))}</a></p>`
     : (d ? '' : `<p class="item-modal-desc">${esc(t('craft.notCrafted'))}</p>`)}
     ${used.length ? `<h3>${esc(t('craft.usedIn'))}</h3>${chips(shown.slice(0, fold))}
       ${shown.length > fold ? moreBlock(chips(shown.slice(fold))) : ''}

@@ -1,10 +1,10 @@
-import { initUI } from './ui.js?v=gw-c085c1bb';
-import { t, getLang, setLang, applyI18n, locale } from './i18n.js?v=gw-c085c1bb';
-import { loadData, esc, moreBlock } from './data.js?v=gw-c085c1bb';
-import { trackPageView } from './analytics.js?v=gw-c085c1bb';
-import { initFavorites, initHomeFavGrid } from './favorites.js?v=gw-c085c1bb';
-import { setupSidebarSearch } from './search.js?v=gw-c085c1bb';
-import { withVersion } from './site-version.js?v=gw-c085c1bb';
+import { initUI } from './ui.js?v=gw-ba986095';
+import { t, getLang, setLang, applyI18n, locale } from './i18n.js?v=gw-ba986095';
+import { loadData, esc, moreBlock } from './data.js?v=gw-ba986095';
+import { trackPageView } from './analytics.js?v=gw-ba986095';
+import { initFavorites, initHomeFavGrid } from './favorites.js?v=gw-ba986095';
+import { setupSidebarSearch } from './search.js?v=gw-ba986095';
+import { withVersion } from './site-version.js?v=gw-ba986095';
 
 // a ArenaNet exige que um site de fã se identifique como "fansite" no título da aba (Content Terms of Use II.4)
 const SITE_NAME = 'Guild Wars 2 Fantasfor Wiki (fansite)';
@@ -12,19 +12,19 @@ const SITE_NAME = 'Guild Wars 2 Fantasfor Wiki (fansite)';
 // página -> função de inicialização (recebe o elemento raiz e os parâmetros da URL)
 // módulos das páginas: cada um só é baixado quando a página abre
 const pageModule = (path, name) => (...args) => import(path).then((m) => m[name](...args));
-const page_initProfessionsPage = pageModule('./pages/professions.js?v=gw-c085c1bb', 'initProfessionsPage');
-const page_initItemsPage = pageModule('./pages/items.js?v=gw-c085c1bb', 'initItemsPage');
-const page_initForgePage = pageModule('./pages/forge.js?v=gw-c085c1bb', 'initForgePage');
-const page_initEventsPage = pageModule('./pages/events.js?v=gw-c085c1bb', 'initEventsPage');
-const page_initVaultPage = pageModule('./pages/vault.js?v=gw-c085c1bb', 'initVaultPage');
-const page_initAchievementsPage = pageModule('./pages/achievements.js?v=gw-c085c1bb', 'initAchievementsPage');
-const page_initRecipesPage = pageModule('./pages/recipes.js?v=gw-c085c1bb', 'initRecipesPage');
-const page_initMapsPage = pageModule('./pages/maps.js?v=gw-c085c1bb', 'initMapsPage');
-const page_initMountsPage = pageModule('./pages/mounts.js?v=gw-c085c1bb', 'initMountsPage');
-const page_initCommandsPage = pageModule('./pages/commands.js?v=gw-c085c1bb', 'initCommandsPage');
-const page_initTpPage = pageModule('./pages/tp.js?v=gw-c085c1bb', 'initTpPage');
-const page_initMasteriesPage = pageModule('./pages/masteries.js?v=gw-c085c1bb', 'initMasteriesPage');
-const page_initCharacterPage = pageModule('./pages/character.js?v=gw-c085c1bb', 'initCharacterPage');
+const page_initProfessionsPage = pageModule('./pages/professions.js?v=gw-ba986095', 'initProfessionsPage');
+const page_initItemsPage = pageModule('./pages/items.js?v=gw-ba986095', 'initItemsPage');
+const page_initForgePage = pageModule('./pages/forge.js?v=gw-ba986095', 'initForgePage');
+const page_initEventsPage = pageModule('./pages/events.js?v=gw-ba986095', 'initEventsPage');
+const page_initVaultPage = pageModule('./pages/vault.js?v=gw-ba986095', 'initVaultPage');
+const page_initAchievementsPage = pageModule('./pages/achievements.js?v=gw-ba986095', 'initAchievementsPage');
+const page_initCraftingPage = pageModule('./pages/crafting-page.js?v=gw-ba986095', 'initCraftingPage');
+const page_initMapsPage = pageModule('./pages/maps.js?v=gw-ba986095', 'initMapsPage');
+const page_initMountsPage = pageModule('./pages/mounts.js?v=gw-ba986095', 'initMountsPage');
+const page_initCommandsPage = pageModule('./pages/commands.js?v=gw-ba986095', 'initCommandsPage');
+const page_initTpPage = pageModule('./pages/tp.js?v=gw-ba986095', 'initTpPage');
+const page_initMasteriesPage = pageModule('./pages/masteries.js?v=gw-ba986095', 'initMasteriesPage');
+const page_initCharacterPage = pageModule('./pages/character.js?v=gw-ba986095', 'initCharacterPage');
 
 const PAGE_INIT = {
   profissoes: page_initProfessionsPage,
@@ -33,7 +33,7 @@ const PAGE_INIT = {
   eventos: page_initEventsPage,
   cofre: page_initVaultPage,
   conquistas: page_initAchievementsPage,
-  receitas: page_initRecipesPage,
+  crafting: page_initCraftingPage,
   mapas: page_initMapsPage,
   montarias: page_initMountsPage,
   comandos: page_initCommandsPage,
@@ -93,6 +93,7 @@ function renderFooter() {
     <p class="site-footer-main">${esc(t('footer.copyright', { year }))}</p>
     <p>${esc(t('footer.rights'))}</p>
     <p>${esc(t('footer.data'))}</p>
+    <p>${t('footer.wiki')}</p>
     <p class="site-footer-legal" lang="en">${esc(t('footer.game'))}</p>`;
 }
 
@@ -153,11 +154,26 @@ async function swapContent(html, token = loadToken) {
 let loadToken = 0;
 // páginas que foram juntadas: o endereço antigo abre a página nova já no filtro certo ({ antigo: [nova, parâmetro, valor] })
 // a antiga aba Lendárias agora é a aba Itens com o atalho "Arsenal Lendário"
-const ROUTE_ALIASES = { lendarias: ['itens', 'quick', 'armory'] };
+// "Receitas e crafting" virou "Crafting": a árvore (#receitas?tab=tree&item=X) vai para #crafting?item=X, a janela de
+// um item (#receitas?item=X) para #itens?item=X, e a lista por disciplina (#receitas?d=weaponsmith&q=...) para a aba
+// Itens já filtrada por disciplina
+const ROUTE_ALIASES = {
+  lendarias: ['itens', 'quick', 'armory'],
+  receitas: (p) => {
+    if (p.get('tab') === 'tree') return `crafting?${new URLSearchParams([...p].filter(([k]) => k === 'item' || k === 'qty'))}`;
+    if (p.get('item')) return `itens?item=${encodeURIComponent(p.get('item'))}`;
+    const q = new URLSearchParams();
+    q.set('disc', (p.get('d') || 'weaponsmith').toLowerCase());
+    if (p.get('q')) q.set('q', p.get('q'));
+    if (p.get('rar')) q.set('rar', p.get('rar'));
+    return `itens?${q}`;
+  }
+};
 function applyRouteAlias() {
   const a = ROUTE_ALIASES[currentPageName()];
   if (!a) return;
   const p = hashParams();
+  if (typeof a === 'function') { history.replaceState(null, '', `#${a(p).replace(/\?$/, '')}`); return; }
   p.set(a[1], a[2]);
   history.replaceState(null, '', `#${a[0]}?${p}`);
 }
