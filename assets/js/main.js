@@ -12,7 +12,8 @@ const SITE_NAME = 'Guild Wars 2 Fantasfor Wiki (fansite)';
 // módulos das páginas: cada um só é baixado quando a página abre
 const pageModule = (path, name) => (...args) => import(path).then((m) => m[name](...args));
 const page_initProfessionsPage = pageModule('./pages/professions.js', 'initProfessionsPage');
-const page_initLegendariesPage = pageModule('./pages/legendaries.js', 'initLegendariesPage');
+const page_initItemsPage = pageModule('./pages/items.js', 'initItemsPage');
+const page_initForgePage = pageModule('./pages/forge.js', 'initForgePage');
 const page_initEventsPage = pageModule('./pages/events.js', 'initEventsPage');
 const page_initVaultPage = pageModule('./pages/vault.js', 'initVaultPage');
 const page_initAchievementsPage = pageModule('./pages/achievements.js', 'initAchievementsPage');
@@ -25,7 +26,8 @@ const page_initMasteriesPage = pageModule('./pages/masteries.js', 'initMasteries
 
 const PAGE_INIT = {
   profissoes: page_initProfessionsPage,
-  lendarias: page_initLegendariesPage,
+  itens: page_initItemsPage,
+  forja: page_initForgePage,
   eventos: page_initEventsPage,
   cofre: page_initVaultPage,
   conquistas: page_initAchievementsPage,
@@ -147,7 +149,8 @@ async function swapContent(html, token = loadToken) {
 
 let loadToken = 0;
 // páginas que foram juntadas: o endereço antigo abre a página nova já no filtro certo ({ antigo: [nova, parâmetro, valor] })
-const ROUTE_ALIASES = {};
+// a antiga aba Lendárias agora é a aba Itens com o atalho "Arsenal Lendário"
+const ROUTE_ALIASES = { lendarias: ['itens', 'quick', 'armory'] };
 function applyRouteAlias() {
   const a = ROUTE_ALIASES[currentPageName()];
   if (!a) return;

@@ -1,0 +1,36 @@
+<section class="items-page gp-page itm-page">
+  <div class="items-header">
+    <h1 data-i18n="itm.title">Itens</h1>
+    <p class="items-subtitle" data-i18n="itm.subtitle"></p>
+  </div>
+
+  <section class="gw-how">
+    <h2 data-i18n="itm.howTitle">Como funciona</h2>
+    <ul>
+      <li data-i18n-html="itm.how1"></li>
+      <li data-i18n-html="itm.how2"></li>
+      <li data-i18n-html="itm.how3"></li>
+    </ul>
+  </section>
+
+  <!-- atalhos (o Arsenal Lendário é a antiga aba Lendárias) -->
+  <div class="itm-quick" id="itm-quick" role="group" aria-label="Atalhos" data-i18n-aria="itm.quick">
+    <button type="button" class="guide-chip" data-quick="" aria-pressed="false" data-i18n="itm.quickAll">Todos</button>
+    <button type="button" class="guide-chip" data-quick="armory" aria-pressed="false" data-i18n="itm.quickArmory">Arsenal Lendário</button>
+    <button type="button" class="guide-chip" data-quick="tp" aria-pressed="false" data-i18n="itm.quickTp">Vendáveis no Trading Post</button>
+    <button type="button" class="guide-chip" data-quick="craft" aria-pressed="false" data-i18n="itm.quickCraft">Fabricáveis</button>
+  </div>
+
+  <div class="items-filters itm-filters">
+    <input type="search" id="itm-search" class="items-search-input" placeholder="Buscar item (nome em inglês)..." data-i18n-placeholder="itm.search" aria-label="Buscar item" data-i18n-aria="itm.search" />
+    <select id="itm-type" class="items-search-input itm-select" aria-label="Tipo" data-i18n-aria="itm.type"></select>
+    <select id="itm-rar" class="items-search-input itm-select" aria-label="Raridade" data-i18n-aria="craft.rarity"></select>
+    <div class="items-stats"><span id="itm-count" data-i18n="site.loading">Carregando...</span></div>
+  </div>
+
+  <div id="itm-grid" class="items-grid itm-grid"></div>
+  <div class="items-more itm-more" id="itm-more" hidden>
+    <button type="button" class="guide-chip itm-more-btn"></button>
+    <small class="items-more-info"></small>
+  </div>
+</section>

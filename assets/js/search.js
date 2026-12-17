@@ -8,7 +8,7 @@ import { loadData, esc, normalize, iconUrl } from './data.js';
 const PER_GROUP = 5;
 // onde "Ver todos" leva para cada tipo (a busca da própria página)
 const SEE_ALL = {
-  legendary: (q) => `#lendarias?q=${q}`
+  legendary: (q) => `#itens?quick=armory&q=${q}`
 };
 
 let index = null;

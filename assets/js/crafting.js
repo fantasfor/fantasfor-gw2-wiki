@@ -111,26 +111,128 @@ function ensureModal() {
 const USED_FOLD = 12;  // "Usado para fabricar": 12 à vista, o resto no "Mostrar mais"
 const USED_MAX = 60;
 
+// ------------------------------------------------------------------ ficha completa do item (aba Itens)
+// assets/data/items/d/<id/1000>.json (tools/build_gw2_items.py): uma parte só é baixada quando um item dela abre
+const BITS = { tp: 1, armory: 2, craft: 4, used: 8 };
+const SHOWN_FLAGS = ['AccountBound', 'AccountBindOnUse', 'SoulbindOnAcquire', 'SoulBindOnUse', 'NoSell', 'NoSalvage', 'NoMysticForge',
+  'Unique', 'NoUnderwater', 'DeleteWarning'];
+const partP = new Map();
+function loadItemDetail(id) {
+  const k = Math.floor(id / 1000);
+  if (!partP.has(k)) partP.set(k, loadData(`items/d/${k}`).catch(() => { partP.delete(k); return {}; }));
+  return partP.get(k).then((p) => p[id] || null);
+}
+let statsP = null;
+const loadStatNames = () => { if (!statsP) statsP = loadData('items/stats').catch(() => { statsP = null; return {}; }); return statsP; };
+
+const coinHtml = (v) => {
+  if (v == null) return '—';
+  const g = Math.floor(v / 10000);
+  const s = Math.floor((v % 10000) / 100);
+  const c = v % 100;
+  const parts = [];
+  if (g) parts.push(`<span class="coin coin-g">${fmtNum(g, 0)}</span>`);
+  if (s) parts.push(`<span class="coin coin-s">${s}</span>`);
+  if (c || !parts.length) parts.push(`<span class="coin coin-c">${c}</span>`);
+  return `<span class="coins">${parts.join('')}</span>`;
+};
+const durText = (ms) => {
+  const m = Math.round(ms / 60000);
+  if (m >= 60) return `${Math.floor(m / 60)} h${m % 60 ? ` ${m % 60} min` : ''}`;
+  return m ? `${m} min` : `${Math.round(ms / 1000)} s`;
+};
+
+// descrição, atributos, bônus e marcas de vínculo
+function detailHtml(d, statNames) {
+  if (!d) return '';
+  const stats = [
+    d.def ? `<div class="itm-stat-main"><dt>${esc(t('itm.defense'))}</dt><dd>${esc(fmtNum(d.def, 0))}</dd></div>` : '',
+    d.pw ? `<div class="itm-stat-main"><dt>${esc(t('itm.power'))}</dt><dd>${esc(`${fmtNum(d.pw[0], 0)}–${fmtNum(d.pw[1], 0)}`)}</dd></div>` : '',
+    ...(d.at || []).map(([a, v]) => `<div><dt>${esc(tr(`attr.${a}`, a))}</dt><dd>+${esc(fmtNum(v, 0))}</dd></div>`)
+  ].join('');
+  const choice = d.sc?.length ? d.sc.map((s) => statNames[s]).filter(Boolean) : [];
+  const flags = (d.fl || []).filter((f) => SHOWN_FLAGS.includes(f)).map((f) => `<span class="itm-tag">${esc(tr(`itm.flag.${f}`, f))}</span>`).join('');
+  const extra = [
+    d.inf ? t('itm.infusions', { n: d.inf }) : '',
+    d.ch ? t('itm.charges', { n: d.ch }) : '',
+    d.size ? t('itm.bagSize', { n: d.size }) : '',
+    d.dur ? t('itm.duration', { t: durText(d.dur) }) : '',
+    d.rs?.length ? t('itm.restricted', { list: d.rs.join(', ') }) : ''
+  ].filter(Boolean);
+  return `
+    ${d.desc ? `<p class="itm-desc">${esc(d.desc)}</p>` : ''}
+    ${stats ? `<dl class="itm-stats">${d.sn ? `<div class="itm-stat-main"><dt>${esc(t('itm.stats'))}</dt><dd>${esc(d.sn)}</dd></div>` : ''}${stats}</dl>` : ''}
+    ${choice.length ? `<p class="itm-statsel">${esc(t('itm.statChoice', { list: choice.join(', ') }))}</p>` : ''}
+    ${d.buff ? `<p class="itm-buff">${esc(d.buff)}</p>` : ''}
+    ${d.bon?.length ? `<ol class="itm-bonuses">${d.bon.map((b) => `<li>${esc(b)}</li>`).join('')}</ol>` : ''}
+    ${d.use ? `<p class="itm-buff"><strong>${esc(t('itm.use'))}:</strong> ${esc(d.use)}</p>` : ''}
+    ${extra.length ? `<p class="itm-statsel">${esc(extra.join(' · '))}</p>` : ''}
+    ${flags ? `<div class="itm-flags">${flags}</div>` : ''}`;
+}
+
+// "Como conseguir": o que a API informa (receita, Trading Post, Arsenal) e o valor no mercador
+function getHtml(id, d, own) {
+  const b = d?.b || 0;
+  const rows = [
+    own.length ? `<li><strong>${esc(t('itm.getCraft'))}</strong>${esc(t('itm.getCraftText'))}</li>` : '',
+    b & BITS.tp ? `<li><strong>${esc(t('itm.getTp'))}</strong><span data-tp-live="${id}"><span class="tp-wait"></span></span>
+      <a class="item-modal-link" href="#mercado?item=${id}">${esc(t('itm.getTpLink'))}</a></li>` : '',
+    b & BITS.armory ? `<li><strong>${esc(t('itm.getArmory'))}</strong>${esc(t('itm.getArmoryText'))}</li>` : '',
+    d?.vv && !(d.fl || []).includes('NoSell') ? `<li><strong>${esc(t('itm.getVendor'))}</strong>${esc(t('itm.getVendorText'))} ${coinHtml(d.vv)}</li>` : ''
+  ].join('');
+  return `<h3>${esc(t('itm.howGet'))}</h3>${rows ? `<ul class="itm-get">${rows}</ul>` : ''}<p class="item-modal-desc">${esc(t('itm.getOther'))}</p>`;
+}
+
+async function fillTpPrice(body, id) {
+  const slot = body.querySelector(`[data-tp-live="${id}"]`);
+  if (!slot) return;
+  try {
+    const r = await fetch(`https://api.guildwars2.com/v2/commerce/prices/${id}`, { credentials: 'omit', cache: 'no-store' });
+    if (!r.ok) throw new Error(String(r.status));
+    const p = await r.json();
+    slot.innerHTML = `${esc(t('itm.getTpBuy'))} ${coinHtml(p.buys?.unit_price || null)} · ${esc(t('itm.getTpSell'))} ${coinHtml(p.sells?.unit_price || null)}`;
+  } catch (e) {
+    slot.textContent = '—';
+  }
+}
+
+let openToken = 0;
 export async function openItemModal(id) {
   const el = ensureModal();
   const body = el.querySelector('.item-modal-body');
+  const my = ++openToken;
   body.innerHTML = `<p class="item-modal-loading">${esc(t('site.loading'))}</p>`;
   el.hidden = false;
-  let g;
+  const num = Number(id);
+  const d = await loadItemDetail(num);
+  // receitas só quando o item tem receita ou é ingrediente (o arquivo de receitas é grande)
+  const needCraft = !d || (d.b || 0) & (BITS.craft | BITS.used);
+  let g = { items: {}, cur: {}, byOut: new Map(), usedIn: new Map() };
   try {
-    g = await loadCraft();
+    const [cg, sn] = await Promise.all([needCraft ? loadCraft() : g, d?.sc ? loadStatNames() : {}]);
+    g = cg;
+    d && (d._sn = sn);
   } catch (e) {
     body.innerHTML = `<p class="items-error">${esc(t('common.errorLoading', { msg: e.message }))}</p>`;
     return;
   }
-  const num = Number(id);
-  const [name, icon, rar] = itemOf(g, num);
+  if (my !== openToken) return;
+  if (!d && !g.items[num]) {
+    body.innerHTML = `<p class="item-modal-desc">${esc(t('itm.notFound'))}</p>`;
+    return;
+  }
+  const base = itemOf(g, num);
+  const name = d?.n || base[0];
+  const icon = d?.ic || base[1];
+  const rar = d?.rar || base[2];
   const own = g.byOut.get(num) || [];
   const used = [...(g.usedIn.get(num) || [])]
     .sort((a, b) => itemOf(g, a)[0].localeCompare(itemOf(g, b)[0]));
-  const cat = [rarLabel(rar), own[0] ? typeLabel(own[0].type) : ''].filter(Boolean).join(' · ');
+  const kind = d ? [tr(`itype.${d.ty}`, d.ty), d.st && d.st !== d.ty ? tr(`type.${d.st}`, d.st) : '', d.wc && d.wc !== 'Clothing' ? d.wc : ''].filter(Boolean).join(' · ') : '';
+  const cat = [rarLabel(rar), kind || (own[0] ? typeLabel(own[0].type) : '')].filter(Boolean).join(' · ');
   const facts = [
     rar ? `<span>${esc(t('craft.rarity'))} <strong class="rar-name">${esc(rarLabel(rar))}</strong></span>` : '',
+    d?.lv ? `<span>${esc(t('itm.reqLevel'))} <strong>${esc(d.lv)}</strong></span>` : '',
     own.length ? `<span>${esc(t('craft.levelLabel'))} <strong>${esc(fmtNum(own[0].lv, 0))}</strong></span>` : '',
     own.length ? `<span>${esc(t('craft.discLabel'))} <strong>${esc([...new Set(own.flatMap((r) => r.disc))].join(', '))}</strong></span>` : ''
   ].join('');
@@ -153,16 +255,19 @@ export async function openItemModal(id) {
         <h2 id="itemModalTitle">${esc(name)}</h2>
         ${cat ? `<span class="item-modal-cat">${esc(cat)}</span>` : ''}
         ${facts ? `<div class="item-modal-facts">${facts}</div>` : ''}
-        ${copyLinkButton(`#receitas?item=${num}`, 'item-copy-link')}
+        <div class="item-modal-actions">${copyLinkButton(`#itens?item=${num}`, 'item-copy-link')}${d?.chat ? chatButton(d.chat) : ''}</div>
       </div>
     </header>
+    ${detailHtml(d, d?._sn || {})}
+    ${d ? getHtml(num, d, own) : ''}
     ${own.length ? `<h3>${esc(t('craft.howToCraft'))}</h3>${own.map((r) => recipeBlock(g, r)).join('')}
       <p><a class="item-modal-link" href="${esc(treeHash(num))}">${esc(t('craft.seeTree'))}</a></p>`
-    : `<p class="item-modal-desc">${esc(t('craft.notCrafted'))}</p>`}
+    : (d ? '' : `<p class="item-modal-desc">${esc(t('craft.notCrafted'))}</p>`)}
     ${used.length ? `<h3>${esc(t('craft.usedIn'))}</h3>${chips(shown.slice(0, fold))}
       ${shown.length > fold ? moreBlock(chips(shown.slice(fold))) : ''}
       ${used.length > USED_MAX ? `<p class="item-modal-desc">${esc(t('craft.usedMore', { n: fmtNum(used.length - USED_MAX, 0) }))}</p>` : ''}` : ''}
   `;
+  if (d && (d.b || 0) & BITS.tp) fillTpPrice(body, num);
 }
 
 window.openItemModal = openItemModal;

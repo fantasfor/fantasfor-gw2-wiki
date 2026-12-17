@@ -342,6 +342,9 @@ def build_home_icons() -> dict:
     for name, cid in (('mapas', 5), ('conquistas', 7), ('comandos', 10)):
         if cats.get(cid, {}).get('icon'):
             home_icon(name, cats[cid]['icon'])
+    coin = get('items?ids=19976')   # Mystic Coin (atalho da Mystic Forge)
+    if coin and coin[0].get('icon'):
+        home_icon('forja', coin[0]['icon'])
     clover = get('items?ids=19675')   # Mystic Clover
     if clover and clover[0].get('icon'):
         home_icon('receitas', clover[0]['icon'])
@@ -350,8 +353,9 @@ def build_home_icons() -> dict:
 
 def build_all() -> dict:
     stats = {}
+    from build_gw2_items import build_items   # depois das receitas (usa rec/all.json)
     for fn in (build_vault, build_achievements, build_recipes, build_maps, build_mounts, build_masteries, build_tp,
-               build_home_icons):
+               build_items, build_home_icons):
         stats.update(fn())
     return stats
 

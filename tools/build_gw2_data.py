@@ -384,7 +384,8 @@ def home_icon(name: str, url: str) -> None:
 SEARCH_TYPES = ['page', 'prof', 'spec', 'skill', 'trait', 'legendary', 'event', 'achcat', 'recipe', 'map', 'mount',
                 'mastery']
 PAGES = [('profissoes', 'Profissões e builds', 'Professions & builds', 'specializations traits skills weapons build'),
-         ('lendarias', 'Itens lendários', 'Legendary items', 'legendary armory arsenal lendario'),
+         ('itens', 'Itens', 'Items', 'items itens legendary armory arsenal lendario lendarias atributos stats'),
+         ('forja', 'Mystic Forge', 'Mystic Forge', 'forja mistica mystic forge clover trevo promocao'),
          ('eventos', 'World bosses e eventos', 'World bosses & events', 'timer horario meta event boss tequatl'),
          ('cofre', "Wizard's Vault (dailies)", "Wizard's Vault (dailies)", 'daily diarias semanais weekly astral acclaim cofre'),
          ('conquistas', 'Conquistas', 'Achievements', 'achievements ap pontos colecoes'),
@@ -436,7 +437,7 @@ def build_search() -> None:
                     f'{p["name"]} {lg["name"]}')
     leg = json.loads((DATA / 'legendaries.json').read_text(encoding='utf-8'))
     for it in leg['items']:
-        add('legendary', it['name'], it['name'], it['icon'], f'#lendarias?item={it["id"]}',
+        add('legendary', it['name'], it['name'], it['icon'], f'#itens?quick=armory&item={it["id"]}',
             f'{it["type"]} {it["sub"]} {it["weight"]}')
     # eventos com horário (assets/data/events.json, gerado por tools/build_events.py)
     ev_file = DATA / 'events.json'

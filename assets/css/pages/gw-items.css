@@ -1,0 +1,287 @@
+/* Itens (#itens), ficha do item na janela (crafting.js) e Mystic Forge (#forja) */
+
+/* ------------------------------------------------ atalhos e filtros */
+.itm-quick {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin: 12px 0 0;
+}
+
+.itm-quick .guide-chip {
+  padding: 7px 14px;
+  color: var(--muted);
+  font-size: 0.85rem;
+}
+
+.itm-quick .guide-chip[aria-pressed="true"] {
+  border-color: #e2463f;
+  color: var(--text);
+  font-weight: 700;
+}
+
+.itm-filters {
+  flex-wrap: wrap;
+  gap: 8px 10px;
+}
+
+.itm-filters .items-search-input:first-child {
+  flex: 1 1 240px;
+}
+
+.itm-select {
+  flex: 0 0 auto;
+  width: auto;
+}
+
+@media (max-width: 760px) {
+  .itm-filters .items-search-input:first-child {
+    flex: 0 0 auto;
+  }
+
+  .itm-select {
+    width: 100%;
+  }
+}
+
+/* ------------------------------------------------ cartões */
+.itm-grid {
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 260px), 1fr));
+}
+
+.itm-card {
+  border-top: 2px solid var(--rar, #3a3d40);
+}
+
+.itm-head {
+  width: 100%;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+.itm-icon {
+  border: 1px solid var(--rar, #3a3d40);
+  background: #0d0d0d;
+}
+
+.itm-name {
+  color: var(--rar, #f1f1f1);
+  overflow-wrap: anywhere;
+}
+
+.itm-tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+  padding: 0 12px 10px;
+}
+
+.itm-tag {
+  padding: 1px 7px;
+  border: 1px solid #686e73;
+  color: #c8cbce;
+  font-size: 0.68rem;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+
+.itm-tag-armory {
+  border-color: #a855f7;
+  color: #c79bfb;
+}
+
+.itm-tag-tp {
+  border-color: #8f3f38;
+  color: #f08a84;
+}
+
+.itm-more {
+  display: grid;
+  justify-items: center;
+  gap: 4px;
+  margin-top: 14px;
+}
+
+.itm-more[hidden] {
+  display: none;
+}
+
+.itm-more-btn {
+  padding: 8px 18px;
+}
+
+.itm-more small {
+  color: var(--muted);
+  font-size: 0.76rem;
+}
+
+/* ------------------------------------------------ ficha do item (janela) */
+.itm-desc {
+  margin: 0 0 6px;
+  color: #d6d8da;
+  font-size: 0.88rem;
+  white-space: pre-line;
+}
+
+.itm-flavor {
+  color: #a9adb1;
+  font-style: italic;
+}
+
+.itm-stats {
+  display: grid;
+  gap: 2px;
+  margin: 0 0 8px;
+  padding: 8px 10px;
+  border: 1px solid #2c2e30;
+  background: #111212;
+  font-size: 0.86rem;
+}
+
+.itm-stats div {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.itm-stats dt {
+  color: #a9adb1;
+}
+
+.itm-stats dd {
+  margin: 0;
+  color: #8fe28f;
+  font-variant-numeric: tabular-nums;
+}
+
+.itm-stats .itm-stat-main dd {
+  color: #f1f1f1;
+}
+
+.itm-bonuses {
+  margin: 0 0 8px;
+  padding-left: 20px;
+  color: #8fd6ff;
+  font-size: 0.84rem;
+}
+
+.itm-buff {
+  margin: 0 0 8px;
+  color: #8fd6ff;
+  font-size: 0.86rem;
+  white-space: pre-line;
+}
+
+.itm-flags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+  margin: 0 0 8px;
+}
+
+.itm-get {
+  display: grid;
+  gap: 6px;
+  margin: 0 0 8px;
+  padding: 0;
+  list-style: none;
+  font-size: 0.86rem;
+}
+
+.itm-get li {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 10px;
+  padding: 6px 10px;
+  border-left: 3px solid #8f3f38;
+  background: #111212;
+}
+
+.itm-get li strong {
+  color: #f08a84;
+}
+
+.itm-get .coins {
+  margin-left: 4px;
+}
+
+.itm-statsel {
+  color: #c8cbce;
+  font-size: 0.84rem;
+}
+
+/* ------------------------------------------------ Mystic Forge */
+.forge-list {
+  margin-top: 14px;
+}
+
+.forge-card {
+  --rar: #e2463f;
+}
+
+.forge-items {
+  display: grid;
+  gap: 6px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.forge-item {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 6px 8px;
+  border: 1px solid #2c2e30;
+  background: #111212;
+}
+
+.forge-item-link {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+  color: inherit;
+  text-decoration: none;
+}
+
+.forge-item-link span {
+  display: grid;
+  min-width: 0;
+}
+
+.forge-item-link strong {
+  color: var(--rar, #f1f1f1);
+  font-size: 0.86rem;
+}
+
+.forge-item-link small {
+  color: var(--muted);
+  font-size: 0.7rem;
+}
+
+.forge-icon {
+  width: 36px;
+  height: 36px;
+  flex: none;
+  border: 1px solid var(--rar, #3a3d40);
+}
+
+.forge-price {
+  display: grid;
+  justify-items: end;
+  color: var(--muted);
+  font-size: 0.78rem;
+  white-space: nowrap;
+}
+
+.forge-price small {
+  font-size: 0.66rem;
+  text-transform: uppercase;
+}
