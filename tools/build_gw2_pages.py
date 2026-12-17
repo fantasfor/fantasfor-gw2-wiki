@@ -362,8 +362,8 @@ def build_tp() -> dict:
 
 def build_home_icons() -> dict:
     """Ícones oficiais dos atalhos da página inicial (categorias de conquistas e um item de crafting)."""
-    cats = {c['id']: c for c in get('achievements/categories?ids=5,7,10')}
-    for name, cid in (('mapas', 5), ('conquistas', 7), ('comandos', 10)):
+    cats = {c['id']: c for c in get('achievements/categories?ids=5,6,7,10,496')}
+    for name, cid in (('mapas', 5), ('conquistas', 7), ('comandos', 10), ('colecao', 6), ('historia', 496)):
         if cats.get(cid, {}).get('icon'):
             home_icon(name, cats[cid]['icon'])
     coin = get('items?ids=19976')   # Mystic Coin (atalho da Mystic Forge)

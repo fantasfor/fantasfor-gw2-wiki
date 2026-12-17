@@ -4,10 +4,10 @@
 // preço, link para a página na wiki), preço ao vivo no Trading Post ou "obtido jogando", e o custo total por moeda.
 // No mesmo formato da Bancada de trabalho da wiki do Soulmask (produto no topo, materiais embaixo ligados por linhas).
 // Endereço: #crafting?item=30699&qty=1 (os antigos #receitas?tab=tree&item=... também chegam aqui, pelo main.js)
-import { t } from '../i18n.js?v=gw-2db38f4a';
-import { esc, normalize, gwIcon, fmtNum } from '../data.js?v=gw-2db38f4a';
-import { loadItemIndex } from './items.js?v=gw-2db38f4a';
-import { loadCraft, loadVendors, itemOf, rarLabel, treeHash, costHtml, wikiUrl, wikiSearchUrl, vendorName } from '../crafting.js?v=gw-2db38f4a';
+import { t } from '../i18n.js?v=gw-d0d3602f';
+import { esc, normalize, gwIcon, fmtNum } from '../data.js?v=gw-d0d3602f';
+import { loadItemIndex } from './items.js?v=gw-d0d3602f';
+import { loadCraft, loadVendors, itemOf, rarLabel, treeHash, costHtml, wikiUrl, wikiSearchUrl, vendorName } from '../crafting.js?v=gw-d0d3602f';
 
 const MAX_DEPTH = 10;
 const DEFAULT_ITEM = 30699;                         // Bolt (lendária): o exemplo pedido

@@ -1,0 +1,247 @@
+/* Páginas dos dados extras da API: Coleção (#colecao) e História e instâncias (#historia).
+   Os cartões usam o mesmo jeito da aba Itens (gw-items.css); aqui só o que é próprio. */
+
+/* ------------------------------------------------ Coleção */
+.col-tabs [aria-selected="true"],
+.hist-tabs [aria-selected="true"] {
+  border-color: #ecd760;
+  color: #ecd760;
+}
+
+.col-filters select[hidden] {
+  display: none;
+}
+
+.col-card {
+  display: grid;
+  align-content: start;
+}
+
+.col-text {
+  display: -webkit-box;
+  margin: 0;
+  padding: 0 10px 10px;
+  overflow: hidden;
+  color: var(--muted);
+  font-size: 0.76rem;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 3;
+}
+
+/* tinta: tecido, couro e metal lado a lado */
+.col-swatch {
+  display: grid;
+  flex: none;
+  grid-template-columns: repeat(3, 1fr);
+  width: 48px;
+  height: 48px;
+  overflow: hidden;
+  border: 1px solid #3a3d40;
+}
+
+.col-swatch i {
+  display: block;
+}
+
+.col-grid.is-quaggans {
+  grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+}
+
+.col-grid.is-quaggans .col-quaggan {
+  width: 96px;
+  height: 96px;
+  object-fit: cover;
+}
+
+/* ------------------------------------------------ História e instâncias */
+.hist-main {
+  display: grid;
+  gap: 12px;
+  margin-top: 12px;
+}
+
+.hist-seasons {
+  margin: 0;
+}
+
+.hist-list {
+  display: grid;
+  gap: 8px;
+}
+
+.hist-story {
+  border: 1px solid #3a3d40;
+  background: #111212;
+}
+
+.hist-story > summary {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 4px 10px;
+  padding: 10px 12px;
+  cursor: pointer;
+  list-style: none;
+}
+
+.hist-story > summary::-webkit-details-marker {
+  display: none;
+}
+
+.hist-story > summary::before {
+  content: "▸";
+  color: #ecd760;
+}
+
+.hist-story[open] > summary::before {
+  content: "▾";
+}
+
+.hist-story > summary strong {
+  color: #ecd760;
+}
+
+.hist-story > summary small,
+.hist-n {
+  color: var(--muted);
+  font-size: 0.78rem;
+}
+
+.hist-n {
+  margin-left: auto;
+}
+
+.hist-story-body {
+  display: grid;
+  gap: 8px;
+  padding: 0 12px 12px;
+}
+
+.hist-desc,
+.hist-chapters {
+  margin: 0;
+  color: #c8cbce;
+  font-size: 0.84rem;
+}
+
+.hist-quests {
+  display: grid;
+  gap: 8px;
+  margin: 0;
+  padding-left: 22px;
+  list-style: decimal;
+}
+
+.hist-quest-head small {
+  color: var(--muted);
+}
+
+.hist-goals {
+  display: grid;
+  gap: 4px;
+  margin: 4px 0 0;
+  padding-left: 16px;
+  list-style: disc;
+  color: #c8cbce;
+  font-size: 0.82rem;
+}
+
+.hist-goal-c summary {
+  color: var(--muted);
+  font-size: 0.76rem;
+  cursor: pointer;
+}
+
+.hist-goal-c p {
+  margin: 4px 0 0;
+  color: var(--muted);
+}
+
+.hist-cards {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+  gap: 10px;
+}
+
+.hist-card {
+  display: grid;
+  align-content: start;
+  gap: 6px;
+  padding: 10px 12px;
+  border: 1px solid #3a3d40;
+  background: #111212;
+}
+
+.hist-h2 {
+  margin: 0 0 6px;
+  color: #ecd760;
+  font-family: "Cinzel", serif;
+  font-size: 0.95rem;
+}
+
+.hist-h3 {
+  margin: 0;
+  color: #ecd760;
+  font-size: 0.88rem;
+}
+
+.hist-paths {
+  display: grid;
+  gap: 4px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  color: #c8cbce;
+  font-size: 0.84rem;
+}
+
+.hist-wing {
+  display: grid;
+  gap: 4px;
+  margin-top: 4px;
+}
+
+.hist-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.hist-sec {
+  display: grid;
+  gap: 8px;
+}
+
+.hist-chests {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+  gap: 6px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.hist-chests li {
+  display: flex;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 6px 8px;
+  border: 1px solid #3a3d40;
+  background: #111212;
+  font-size: 0.84rem;
+}
+
+.hist-chests a,
+.hist-item {
+  color: #ecd760;
+}
+
+.hist-item {
+  padding: 0;
+  border: 0;
+  background: none;
+  font: inherit;
+  text-align: left;
+  text-decoration: underline;
+  cursor: pointer;
+}

@@ -2,8 +2,8 @@
 // especiais) e a loja de recompensas com o preço em Astral Acclaim.
 // Os objetivos sorteados para HOJE são de cada conta: a API só mostra com uma chave da conta, e o site não pede chaves.
 // Dados: assets/data/vault.json (tools/build_gw2_pages.py). Endereço: #cofre?tab=shop&track=PvE&q=busca
-import { t, tCount, locale } from '../i18n.js?v=gw-2db38f4a';
-import { loadData, esc, normalize, gwIcon, chatButton, fmtNum, iconUrl } from '../data.js?v=gw-2db38f4a';
+import { t, tCount, locale } from '../i18n.js?v=gw-d0d3602f';
+import { loadData, esc, normalize, gwIcon, chatButton, fmtNum, iconUrl } from '../data.js?v=gw-d0d3602f';
 
 const TRACKS = ['all', 'PvE', 'PvP', 'WvW', 'Bonus'];
 const SHOP_TYPES = ['all', 'Featured', 'Normal', 'Legacy'];

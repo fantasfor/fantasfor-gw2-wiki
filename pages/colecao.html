@@ -1,0 +1,30 @@
+<section class="items-page gp-page col-page">
+  <div class="items-header">
+    <h1 data-i18n="col.title">Coleção</h1>
+    <p class="items-subtitle" data-i18n="col.subtitle"></p>
+  </div>
+
+  <section class="gw-how">
+    <h2 data-i18n="col.howTitle">Como funciona</h2>
+    <ul>
+      <li data-i18n-html="col.how1"></li>
+      <li data-i18n-html="col.how2"></li>
+    </ul>
+  </section>
+
+  <div class="itm-quick col-tabs" id="col-tabs" role="tablist" aria-label="Coleção" data-i18n-aria="col.title"></div>
+
+  <div class="items-filters itm-filters col-filters">
+    <input type="search" id="col-search" class="items-search-input" placeholder="Buscar pelo nome..." data-i18n-placeholder="col.search" aria-label="Buscar" data-i18n-aria="col.search" />
+    <select id="col-f1" class="items-search-input itm-select" hidden></select>
+    <select id="col-f2" class="items-search-input itm-select" hidden></select>
+    <select id="col-f3" class="items-search-input itm-select" hidden></select>
+    <div class="items-stats"><span id="col-count" data-i18n="site.loading">Carregando...</span></div>
+  </div>
+
+  <div id="col-grid" class="items-grid itm-grid col-grid"></div>
+  <div class="items-more itm-more" id="col-more" hidden>
+    <button type="button" class="guide-chip itm-more-btn"></button>
+    <small class="items-more-info"></small>
+  </div>
+</section>
