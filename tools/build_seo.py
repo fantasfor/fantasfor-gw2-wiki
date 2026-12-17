@@ -58,9 +58,9 @@ PAGES: dict[str, tuple[str, str, str]] = {
     'receitas': ('Receitas e crafting', 'GW2 receitas e crafting',
                  'Todas as receitas de Guild Wars 2 por disciplina, com ingredientes, nível de crafting, raridade '
                  'e código de chat.'),
-    'mapas': ('Mapas e zonas', 'GW2 mapas: waypoints, corações e vistas',
-              'Os mapas de Guild Wars 2 com nível, região, waypoints, corações, pontos de interesse, vistas e '
-              'desafios de herói para completar.'),
+    'mapas': ('Mapa interativo', 'GW2 mapa interativo com world bosses',
+              'Mapa interativo de Guild Wars 2: waypoints, corações, pontos de interesse, vistas, desafios de herói, '
+              'pontos de maestria e world bosses.'),
     'montarias': ('Montarias', 'GW2 montarias e skins',
                   'As montarias de Guild Wars 2: como conseguir, habilidades, maestrias de cada uma e todas as skins.'),
     'mercado': ('Trading Post (preços)', 'GW2 Trading Post: preços ao vivo',
@@ -97,8 +97,9 @@ OG_EN: dict[str, tuple[str, str]] = {
                    'Every GW2 achievement by group and category, with tier points, collection steps and rewards.'),
     'receitas': ('Guild Wars 2 Recipes — All 9 Crafting Disciplines',
                  'Every GW2 recipe by discipline, with ingredients, crafting level, rarity and chat code.'),
-    'mapas': ('Guild Wars 2 Maps — Waypoints, Hearts & Vistas',
-              'GW2 maps with level, region, waypoints, hearts, points of interest, vistas and hero challenges.'),
+    'mapas': ('Guild Wars 2 Interactive Map — Waypoints, Hearts, Vistas & World Bosses',
+              'GW2 interactive map of Tyria with waypoints, hearts, points of interest, vistas, hero challenges, '
+              'mastery points and world bosses with their next time.'),
     'montarias': ('Guild Wars 2 Mounts & Skins',
                   'Every GW2 mount: how to get it, its skills, its masteries and all skins.'),
     'mercado': ('Guild Wars 2 Trading Post — Live Prices',
@@ -209,7 +210,9 @@ def replace_between(text: str, start: str, end: str, body: str) -> str:
 
 # endereços antigos de páginas que foram juntadas: arquivo pequeno que leva à página nova (já no filtro certo),
 # com canonical apontando para ela e noindex (o Google passa a mostrar só a página nova)
-REDIRECTS: dict[str, tuple[str, str]] = {}
+REDIRECTS: dict[str, tuple[str, str]] = {
+    'lendarias': ('itens', 'quick=armory'),   # a aba Lendárias virou o atalho "Arsenal Lendário" da aba Itens
+}
 
 
 def redirect_html(old: str, new: str, query: str) -> str:

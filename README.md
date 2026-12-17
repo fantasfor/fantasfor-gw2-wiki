@@ -13,7 +13,7 @@ Site estático da wiki do Guild Wars 2 (SPA com rotas `#`), com a mesma base e o
 - **Wizard's Vault** (`#cofre`): temporada, todos os objetivos diários/semanais/especiais e a loja (os objetivos de hoje são de cada conta e precisam de chave; o site não pede chaves)
 - **Conquistas** (`#conquistas`): grupos, categorias e conquistas com pontos, etapas e recompensas
 - **Receitas e crafting** (`#receitas`): receitas das 9 disciplinas, com ingredientes que levam à receita deles
-- **Mapas e zonas** (`#mapas`): mapas com waypoints, corações, pontos de interesse, vistas e desafios de herói
+- **Mapa interativo** (`#mapas`): o mapa oficial de Tyria (Leaflet + tiles.guildwars2.com) com waypoints, corações, pontos de interesse, vistas, desafios de herói, pontos de maestria e world bosses; dados em `assets/data/map/` (`build_maps` e `tools/build_gw2_links.py`)
 - **Montarias** (`#montarias`): resumo de cada montaria (texto nosso), habilidades e skins
 - **Comandos de chat** (`#comandos`): comandos e emotes, com explicações escritas por nós (sem API; lista em `assets/js/pages/commands.js`)
 

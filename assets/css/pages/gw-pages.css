@@ -675,3 +675,50 @@
   display: flex;
   justify-content: flex-end;
 }
+/* ---------------------------------------------------------------- conquistas: onde fica e como fazer */
+.ach-where {
+  display: grid;
+  gap: 6px;
+  margin-top: 8px;
+  padding: 8px 10px;
+  border: 1px solid #2e3133;
+  border-left: 3px solid #e2463f;
+  background: #111212;
+  font-size: 0.82rem;
+}
+
+.ach-where > strong {
+  color: #f08a84;
+  font-size: 0.72rem;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+}
+
+.ach-where-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+}
+
+.ach-where-chip {
+  padding: 2px 8px;
+  border: 1px solid #4fa3ff;
+  background: rgba(79, 163, 255, 0.1);
+  color: var(--text);
+  text-decoration: none;
+}
+
+.ach-where-chip.is-ev {
+  border-color: #e2463f;
+  background: rgba(226, 70, 63, 0.12);
+}
+
+.ach-how {
+  margin: 0;
+  color: #d6d8da;
+  line-height: 1.45;
+}
+
+.ach-how a {
+  color: #f08a84;
+}

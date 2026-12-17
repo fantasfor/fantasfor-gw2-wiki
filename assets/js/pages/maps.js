@@ -1,83 +1,279 @@
-// Mapas e zonas (#mapas): cada mapa com nível, região e o que conta para completar o mapa (waypoints, corações,
-// pontos de interesse, vistas, desafios de herói), mais os códigos de chat dos waypoints e dos corações.
-// Dados: assets/data/maps.json (tools/build_gw2_pages.py: /v2/maps + /v2/continents/.../floors/1).
-// Endereço: #mapas?region=Kryta&q=busca&m=MAPA
-import { t, tCount } from '../i18n.js';
-import { loadData, esc, normalize, chatButton, moreBlock, fmtNum } from '../data.js';
+// Mapa interativo (#mapas): o mapa oficial de Tyria (blocos de tiles.guildwars2.com, com zoom pelo Leaflet, igual ao
+// Mapa interativo da wiki do Soulmask) com waypoints, pontos de interesse, vistas, corações, desafios de herói,
+// pontos de maestria e os world bosses e metaeventos (pelo waypoint de cada um).
+// Dados: assets/data/map/points.json (tools/build_gw2_pages.py build_maps: posição = pixel no zoom 7 dos blocos),
+//        assets/data/events.json (horários) e assets/data/map/links.json (conquistas ligadas a cada evento).
+// Endereço: #mapas?m=15 (abre o mapa) · #mapas?wp=[&BPoAAAA=] (vai até o waypoint) · #mapas?ev=Tequatl the Sunless
+import { t, getLang, locale } from '../i18n.js';
+import { loadData, esc, normalize, chatButton, fmtNum } from '../data.js';
 import { copyLinkButton } from '../share.js';
+import { occurrences } from './events.js';
+
+const LEAFLET_JS = 'https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js';
+const LEAFLET_CSS = 'https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css';
+const TILES = 'https://tiles{s}.guildwars2.com/1/1/{z}/{x}/{y}.jpg';
+const NATIVE = 7;                 // zoom em que 1 unidade da API = 1 pixel dos blocos
+const DIMS = [81920, 114688];     // tamanho do continente de Tyria (continents/1)
+
+// camadas: cor do marcador e raio (px)
+export const LAYERS = {
+  ev: { color: '#e2463f', r: 9 },
+  wp: { color: '#4fa3ff', r: 5 },
+  poi: { color: '#f2efe8', r: 4 },
+  vista: { color: '#c77dff', r: 5 },
+  heart: { color: '#f2c94c', r: 5 },
+  hc: { color: '#39d98a', r: 5 },
+  mastery: { color: '#ff7ab6', r: 5 },
+  labels: { color: '#f08a84', r: 0 }
+};
+const DEFAULT_ON = ['ev', 'wp', 'poi', 'vista', 'heart', 'hc', 'mastery', 'labels'];
+const LAYER_KEY = 'gw2-map-layers';
+
+let leafletPromise = null;
+function loadLeaflet() {
+  if (window.L?.map) return Promise.resolve(window.L);
+  if (!leafletPromise) {
+    leafletPromise = new Promise((resolve, reject) => {
+      if (!document.querySelector(`link[href="${LEAFLET_CSS}"]`)) {
+        const css = document.createElement('link');
+        css.rel = 'stylesheet';
+        css.href = LEAFLET_CSS;
+        document.head.appendChild(css);
+      }
+      const s = document.createElement('script');
+      s.src = LEAFLET_JS;
+      s.onload = () => resolve(window.L);
+      s.onerror = () => { leafletPromise = null; reject(new Error('Leaflet')); };
+      document.head.appendChild(s);
+    });
+  }
+  return leafletPromise;
+}
+
+const readLayers = () => {
+  try { const v = JSON.parse(localStorage.getItem(LAYER_KEY)); if (Array.isArray(v)) return new Set(v); } catch (e) { /* ignora */ }
+  return new Set(DEFAULT_ON);
+};
+const saveLayers = (s) => { try { localStorage.setItem(LAYER_KEY, JSON.stringify([...s])); } catch (e) { /* ignora */ } };
+
+const fmtTime = (ms) => new Date(ms).toLocaleTimeString(locale(), { hour: '2-digit', minute: '2-digit' });
+function fmtIn(ms) {
+  const m = Math.ceil(ms / 60000);
+  if (m < 60) return t('ev.min', { n: Math.max(1, m) });
+  return t('ev.hmin', { h: Math.floor(m / 60), m: String(m % 60).padStart(2, '0') });
+}
 
 export async function initMapsPage(root, params) {
-  const regionsEl = root.querySelector('#maps-regions');
-  const input = root.querySelector('#maps-search');
-  const typeSel = root.querySelector('#maps-type');
-  const count = root.querySelector('#maps-count');
-  const list = root.querySelector('#maps-list');
-  let maps;
+  const canvas = root.querySelector('#map-canvas');
+  const search = root.querySelector('#map-search');
+  const results = root.querySelector('#map-results');
+  const layersEl = root.querySelector('#map-layers');
+  const infoEl = root.querySelector('#map-info');
+  let pts;
+  let events = { groups: [] };
+  let links = { ev: {} };
+  let L;
   try {
-    maps = await loadData('maps');
+    [pts, events, links, L] = await Promise.all([
+      loadData('map/points'), loadData('events').catch(() => events), loadData('map/links').catch(() => links), loadLeaflet()
+    ]);
   } catch (e) {
-    list.innerHTML = `<div class="items-error">${esc(t('common.errorLoading', { msg: e.message }))}</div>`;
+    canvas.innerHTML = `<div class="items-error">${esc(t('common.errorLoading', { msg: e.message }))}</div>`;
     return null;
   }
-  maps.forEach((m) => { m.hay = m.hay || normalize(`${m.name} ${m.region} ${m.wp.map((w) => w[0]).join(' ')}`); });
-  const regions = [...new Set(maps.map((m) => m.region))];
-  const state = { region: params?.get('region') || 'all', type: params?.get('type') || '', focus: params?.get('m') || '' };
-  if (state.region !== 'all' && !regions.includes(state.region)) state.region = 'all';
-  if (params?.get('q')) input.value = params.get('q');
-  if (state.focus) state.region = 'all';
+  const maps = pts.maps.map(([id, name, region, lv, rect, label]) => ({ id, name, region, lv, rect, label }));
+  const mapById = new Map(maps.map((m) => [m.id, m]));
+  const wpByCode = new Map(pts.wp.map((w) => [w[3], w]));
 
-  const types = [...new Set(maps.map((m) => m.type).filter(Boolean))];
-  typeSel.innerHTML = `<option value="">${esc(t('maps.typeAny'))}</option>${types.map((ty) => `<option value="${esc(ty)}"${ty === state.type ? ' selected' : ''}>${esc(t(`maps.type.${ty}`) === `maps.type.${ty}` ? ty : t(`maps.type.${ty}`))}</option>`).join('')}`;
+  // world bosses e metas: um marcador por evento, no waypoint dele
+  const gName = (g) => (getLang() === 'en' ? g.name_en : g.name_pt);
+  const evPoints = [];
+  const seenEv = new Set();
+  events.groups.filter((g) => g.kind !== 'cycle').forEach((g) => Object.entries(g.segs).forEach(([r, s]) => {
+    const w = wpByCode.get(s.wp);
+    if (!w || seenEv.has(s.name)) return;
+    seenEv.add(s.name);
+    evPoints.push({ x: w[0], y: w[1], name: s.name, zone: s.zone || g.zone, level: s.level, wp: s.wp, g, r: Number(r), mi: w[4] });
+  }));
 
-  function syncUrl() {
-    const q = new URLSearchParams();
-    if (state.region !== 'all') q.set('region', state.region);
-    if (state.type) q.set('type', state.type);
-    if (input.value.trim()) q.set('q', input.value.trim());
-    if (state.focus) q.set('m', state.focus);
-    history.replaceState(null, '', `#mapas${q.toString() ? `?${q}` : ''}`);
+  // ---------------------------------------------------------------- Leaflet
+  canvas.innerHTML = '';
+  const map = L.map(canvas, { crs: L.CRS.Simple, minZoom: 1, maxZoom: NATIVE + 1, zoomSnap: 1, preferCanvas: true, attributionControl: true });
+  const toLL = (x, y) => map.unproject([x, y], NATIVE);
+  const bounds = L.latLngBounds(toLL(0, DIMS[1]), toLL(DIMS[0], 0));
+  L.tileLayer(TILES, { subdomains: '1234', minZoom: 1, maxZoom: NATIVE + 1, maxNativeZoom: NATIVE, bounds, noWrap: true,
+    attribution: '© ArenaNet' }).addTo(map);
+  map.setMaxBounds(bounds.pad(0.2));
+  map.setView(toLL(46000, 30000), 3);
+
+  const on = readLayers();
+  const groups = {};
+  Object.keys(LAYERS).forEach((k) => { groups[k] = L.layerGroup(); });
+
+  const mapName = (mi) => pts.maps[mi]?.[1] || '';
+  const pop = (title, kind, mi, extra = '') => `<div class="mp">
+      <small class="mp-kind">${esc(t(`maps.layer.${kind}`))}</small>
+      <strong class="mp-title">${esc(title)}</strong>
+      ${mi != null && mapName(mi) ? `<span class="mp-map">${esc(mapName(mi))}</span>` : ''}
+      ${extra}
+    </div>`;
+  const dot = (k, x, y, html) => L.circleMarker(toLL(x, y), {
+    radius: LAYERS[k].r, color: '#0b0a09', weight: 1.5, fillColor: LAYERS[k].color, fillOpacity: 0.95
+  }).bindPopup(html, { className: 'map-info-popup', maxWidth: 320 });
+
+  pts.wp.forEach(([x, y, name, chat, mi]) => dot('wp', x, y, pop(name, 'wp', mi, chatButton(chat, t('ev.wp'), t('ev.wpTitle')))).addTo(groups.wp));
+  pts.poi.forEach(([x, y, name, chat, mi]) => dot('poi', x, y, pop(name, 'poi', mi, chat ? chatButton(chat) : '')).addTo(groups.poi));
+  pts.vista.forEach(([x, y, mi]) => dot('vista', x, y, pop(t('maps.layer.vista'), 'vista', mi)).addTo(groups.vista));
+  pts.heart.forEach(([x, y, obj, lv, chat, mi]) => dot('heart', x, y, pop(obj, 'heart', mi, `<span class="mp-meta">${esc(t('maps.level1', { n: lv }))}</span>${chat ? chatButton(chat) : ''}`)).addTo(groups.heart));
+  pts.hc.forEach(([x, y, mi]) => dot('hc', x, y, pop(t('maps.layer.hc'), 'hc', mi)).addTo(groups.hc));
+  pts.mastery.forEach(([x, y, region, mi]) => dot('mastery', x, y, pop(t('maps.layer.mastery'), 'mastery', mi, region ? `<span class="mp-meta">${esc(region)}</span>` : '')).addTo(groups.mastery));
+
+  // eventos: o texto do próximo horário é feito na hora de abrir
+  const evPopup = (e) => {
+    const now = Date.now();
+    const occ = occurrences(e.g, now, now + 2 * 86400000).filter((o) => o.r === e.r);
+    const next = occ[0];
+    const when = next ? (next.start <= now ? t('maps.evNow', { t: fmtIn(next.end - now) }) : t('maps.evNext', { time: fmtTime(next.start), t: fmtIn(next.start - now) })) : '';
+    const ach = (links.ev[e.name] || []).slice(0, 4);
+    return pop(e.name, 'ev', e.mi, `
+      <span class="mp-meta">${esc([gName(e.g), e.level ? t('ev.level', { n: e.level }) : ''].filter(Boolean).join(' · '))}</span>
+      ${when ? `<span class="mp-when">${esc(when)}</span>` : ''}
+      ${chatButton(e.wp, t('ev.wp'), t('ev.wpTitle'))}
+      ${ach.length ? `<span class="mp-sub">${esc(t('maps.evAch'))}</span><ul class="mp-ach">${ach.map(([aid, cat, n]) => `<li><a href="#conquistas?cat=${cat}&a=${aid}">${esc(n)}</a></li>`).join('')}</ul>` : ''}
+      <a class="mp-link" href="#eventos?g=${encodeURIComponent(e.g.id)}">${esc(t('maps.evTimes'))}</a>`);
+  };
+  const evMarkers = new Map();
+  evPoints.forEach((e) => {
+    const m = L.circleMarker(toLL(e.x, e.y), { radius: LAYERS.ev.r, color: '#fff', weight: 2, fillColor: LAYERS.ev.color, fillOpacity: 1 })
+      .bindPopup(() => evPopup(e), { className: 'map-info-popup', maxWidth: 320 });
+    m.addTo(groups.ev);
+    evMarkers.set(e.name, m);
+  });
+
+  // nomes dos mapas (aparecem do zoom 3 em diante) e o retângulo de cada mapa (clique abre a ficha no painel)
+  // mapas que ficam dentro de outro (versões de evento como "Lake Doric (Public)", "The Crown Pavilion") não ganham nome,
+  // para não escrever um nome em cima do outro
+  const inside = (a, b) => a.rect[0][0] >= b.rect[0][0] && a.rect[0][1] >= b.rect[0][1] && a.rect[1][0] <= b.rect[1][0] && a.rect[1][1] <= b.rect[1][1];
+  const hidden = (m) => /\(public\)$/i.test(m.name) || maps.some((o) => o !== m && o.rect && m.rect && inside(m, o)
+    && (!inside(o, m) || maps.indexOf(o) < maps.indexOf(m)));
+  maps.forEach((m) => {
+    if (!m.label || hidden(m)) return;
+    L.marker(toLL(...m.label), { interactive: false, keyboard: false,
+      icon: L.divIcon({ className: 'map-label', html: `<span>${esc(m.name)}</span>`, iconSize: null }) }).addTo(groups.labels);
+  });
+
+  const layerCount = { ev: evPoints.length, wp: pts.wp.length, poi: pts.poi.length, vista: pts.vista.length, heart: pts.heart.length,
+    hc: pts.hc.length, mastery: pts.mastery.length, labels: maps.length };
+  function applyLayers() {
+    Object.entries(groups).forEach(([k, g]) => { if (on.has(k)) g.addTo(map); else g.remove(); });
+    layersEl.innerHTML = Object.keys(LAYERS).map((k) => `<label class="map-check">
+        <input type="checkbox" data-layer="${k}"${on.has(k) ? ' checked' : ''} />
+        <span class="map-dot" style="background:${LAYERS[k].color}"></span>
+        <span>${esc(t(`maps.layer.${k}`))}</span><small>${esc(fmtNum(layerCount[k], 0))}</small>
+      </label>`).join('');
   }
+  layersEl.addEventListener('change', (e) => {
+    const k = e.target.dataset.layer;
+    if (!k) return;
+    if (e.target.checked) on.add(k); else on.delete(k);
+    saveLayers(on);
+    applyLayers();
+  });
+  applyLayers();
+  const syncLabels = () => canvas.classList.toggle('show-labels', map.getZoom() >= 3);
+  map.on('zoomend', syncLabels);
+  syncLabels();
 
-  function renderRegions() {
-    const n = (r) => maps.filter((m) => r === 'all' || m.region === r).length;
-    regionsEl.innerHTML = ['all', ...regions].map((r) => `<button type="button" class="guide-chip${state.region === r ? ' is-active' : ''}" aria-pressed="${state.region === r}" data-region="${esc(r)}">${esc(r === 'all' ? t('maps.all') : r)} <small>${n(r)}</small></button>`).join('');
-  }
-
-  const stat = (n, key) => (n ? `<span class="maps-stat"><strong>${fmtNum(n, 0)}</strong> ${esc(t(key))}</span>` : '');
-
-  function cardHtml(m) {
+  // ---------------------------------------------------------------- ficha do mapa escolhido
+  let current = null;
+  const count = (k, mi) => pts[k].reduce((n, row) => n + (row[row.length - 1] === mi ? 1 : 0), 0);
+  function showMap(m, fit = true) {
+    current = m;
+    const mi = pts.maps.findIndex((x) => x[0] === m.id);
     const lv = m.lv[0] === m.lv[1] ? t('maps.level1', { n: m.lv[0] }) : t('maps.level', { a: m.lv[0], b: m.lv[1] });
-    const wps = m.wp.length ? moreBlock(`<ul class="maps-codes">${m.wp.map(([name, code]) => `<li><span>${esc(name)}</span>${chatButton(code, t('ev.wp'), t('ev.wpTitle'))}</li>`).join('')}</ul>`) : '';
-    const hearts = m.hearts.length ? moreBlock(`<ul class="maps-codes">${m.hearts.map(([obj, lvl, code]) => `<li><span>${esc(obj)} <small>${esc(t('maps.level1', { n: lvl }))}</small></span>${chatButton(code)}</li>`).join('')}</ul>`) : '';
-    return `<article class="gp-card maps-card" id="map-${m.id}">
-      <header>
-        <div class="gp-title"><h3>${esc(m.name)}</h3><span class="gp-sub">${esc(m.region)} · ${esc(lv)}${m.type && m.type !== 'Public' ? ` · ${esc(t(`maps.type.${m.type}`) === `maps.type.${m.type}` ? m.type : t(`maps.type.${m.type}`))}` : ''}</span></div>
-      </header>
-      <div class="maps-stats">
-        ${stat(m.wp.length, 'maps.wp')}${stat(m.hearts.length, 'maps.hearts')}${stat(m.poi, 'maps.poi')}${stat(m.vista, 'maps.vista')}${stat(m.hp, 'maps.hp')}${stat(m.mastery, 'maps.mastery')}
-      </div>
-      ${m.wp.length ? `<h4 class="maps-sub">${esc(t('maps.wpList'))}</h4>${wps}` : ''}
-      ${m.hearts.length ? `<h4 class="maps-sub">${esc(t('maps.heartList'))}</h4>${hearts}` : ''}
-      <footer>${copyLinkButton(`#mapas?m=${m.id}`)}</footer>
-    </article>`;
+    const items = [['wp', 'maps.wp'], ['heart', 'maps.hearts'], ['poi', 'maps.poi'], ['vista', 'maps.vista'], ['hc', 'maps.hp'], ['mastery', 'maps.mastery']]
+      .map(([k, label]) => [count(k, mi), label]).filter(([n]) => n);
+    const bosses = evPoints.filter((e) => e.mi === mi);
+    infoEl.innerHTML = `<div class="map-info-card">
+        <strong>${esc(m.name)}</strong>
+        <span class="map-hint">${esc([m.region, lv].filter(Boolean).join(' · '))}</span>
+        <ul class="map-counts">${items.map(([n, label]) => `<li><b>${esc(n)}</b> ${esc(t(label))}</li>`).join('')}</ul>
+        ${bosses.length ? `<p class="map-hint"><b>${esc(t('maps.layer.ev'))}:</b> ${bosses.map((e) => `<a href="#mapas?ev=${encodeURIComponent(e.name)}" data-ev="${esc(e.name)}">${esc(e.name)}</a>`).join(', ')}</p>` : ''}
+        ${copyLinkButton(`#mapas?m=${m.id}`)}
+      </div>`;
+    if (fit && m.rect) map.fitBounds(L.latLngBounds(toLL(m.rect[0][0], m.rect[1][1]), toLL(m.rect[1][0], m.rect[0][1])), { padding: [10, 10] });
+    history.replaceState(null, '', `#mapas?m=${m.id}`);
+  }
+  // clicar no mapa (fora dos marcadores) escolhe o mapa daquele lugar
+  map.on('click', (e) => {
+    const p = map.project(e.latlng, NATIVE);
+    const m = maps.find((x) => x.rect && p.x >= x.rect[0][0] && p.x <= x.rect[1][0] && p.y >= x.rect[0][1] && p.y <= x.rect[1][1]);
+    if (m && m !== current) showMap(m, false);
+  });
+  infoEl.addEventListener('click', (e) => {
+    const a = e.target.closest('[data-ev]');
+    if (!a) return;
+    e.preventDefault();
+    goEvent(a.dataset.ev);
+  });
+
+  function goTo(x, y, zoom = 6) { map.setView(toLL(x, y), zoom); }
+  function goEvent(name) {
+    const e = evPoints.find((x) => x.name === name);
+    if (!e) return false;
+    if (!on.has('ev')) { on.add('ev'); saveLayers(on); applyLayers(); }
+    goTo(e.x, e.y, 5);
+    evMarkers.get(name)?.openPopup();
+    const m = mapById.get(pts.maps[e.mi]?.[0]);
+    if (m) showMap(m, false);
+    history.replaceState(null, '', `#mapas?ev=${encodeURIComponent(name)}`);
+    return true;
+  }
+  function goWp(code) {
+    const w = wpByCode.get(code);
+    if (!w) return false;
+    if (!on.has('wp')) { on.add('wp'); saveLayers(on); applyLayers(); }
+    goTo(w[0], w[1], 6);
+    L.popup({ className: 'map-info-popup', maxWidth: 320 }).setLatLng(toLL(w[0], w[1]))
+      .setContent(pop(w[2], 'wp', w[4], chatButton(w[3], t('ev.wp'), t('ev.wpTitle')))).openOn(map);
+    const m = mapById.get(pts.maps[w[4]]?.[0]);
+    if (m) showMap(m, false);
+    history.replaceState(null, '', `#mapas?wp=${encodeURIComponent(code)}`);
+    return true;
   }
 
-  function render() {
-    renderRegions();
-    const words = normalize(input.value).split(/\s+/).filter(Boolean);
-    let shown = maps.filter((m) => (state.region === 'all' || m.region === state.region)
-      && (!state.type || m.type === state.type)
-      && words.every((w) => m.hay.includes(w)));
-    if (state.focus) shown = shown.filter((m) => String(m.id) === state.focus);
-    count.textContent = tCount('maps.count', shown.length);
-    list.innerHTML = shown.length ? `<div class="gp-list">${shown.map(cardHtml).join('')}</div>` : `<div class="items-no-results">${esc(t('common.noResults'))}</div>`;
-    if (state.focus) list.querySelectorAll('details').forEach((d) => { d.open = true; });
-    syncUrl();
+  // ---------------------------------------------------------------- busca: mapas, eventos, waypoints, pontos e corações
+  const index = [
+    ...maps.map((m) => ({ k: 'map', name: m.name, sub: m.region, go: () => showMap(m) })),
+    ...evPoints.map((e) => ({ k: 'ev', name: e.name, sub: mapName(e.mi), go: () => goEvent(e.name) })),
+    ...pts.wp.map((w) => ({ k: 'wp', name: w[2], sub: mapName(w[4]), go: () => goWp(w[3]) })),
+    ...pts.poi.map((p) => ({ k: 'poi', name: p[2], sub: mapName(p[4]), go: () => { goTo(p[0], p[1], 6); } })),
+    ...pts.heart.map((h) => ({ k: 'heart', name: h[2], sub: mapName(h[5]), go: () => { goTo(h[0], h[1], 6); } }))
+  ].map((r) => ({ ...r, hay: normalize(`${r.name} ${r.sub}`) }));
+  let found = [];
+  function runSearch() {
+    const q = normalize(search.value.trim());
+    if (q.length < 2) { results.hidden = true; results.innerHTML = ''; return; }
+    found = index.filter((r) => r.hay.includes(q)).slice(0, 30);
+    results.hidden = false;
+    results.innerHTML = found.length ? found.map((r, i) => `<li><button type="button" data-hit="${i}">
+        <span class="map-dot" style="background:${LAYERS[r.k === 'map' ? 'labels' : r.k].color}"></span>
+        <span><strong>${esc(r.name)}</strong><small>${esc([t(`maps.layer.${r.k === 'map' ? 'map' : r.k}`), r.sub].filter(Boolean).join(' · '))}</small></span>
+      </button></li>`).join('') : `<li class="map-hint">${esc(t('common.noResults'))}</li>`;
   }
+  search.addEventListener('input', runSearch);
+  results.addEventListener('click', (e) => {
+    const b = e.target.closest('[data-hit]');
+    if (!b) return;
+    found[Number(b.dataset.hit)]?.go();
+    if (window.matchMedia('(max-width: 860px)').matches) canvas.scrollIntoView({ block: 'start', behavior: 'smooth' });
+  });
 
-  regionsEl.addEventListener('click', (e) => { const b = e.target.closest('[data-region]'); if (!b) return; state.region = b.dataset.region; state.focus = ''; render(); });
-  typeSel.addEventListener('change', () => { state.type = typeSel.value; state.focus = ''; render(); });
-  input.addEventListener('input', () => { state.focus = ''; render(); });
-  render();
+  // endereço: mapa, waypoint ou evento pedido
+  const want = params?.get('m') && mapById.get(Number(params.get('m')));
+  if (params?.get('ev') && goEvent(params.get('ev'))) { /* ok */ } else if (params?.get('wp') && goWp(params.get('wp'))) { /* ok */ } else if (want) showMap(want);
+  if (params?.get('q')) { search.value = params.get('q'); runSearch(); }
+  // o Leaflet precisa medir de novo quando a página termina de montar
+  setTimeout(() => map.invalidateSize(), 50);
   return null;
 }

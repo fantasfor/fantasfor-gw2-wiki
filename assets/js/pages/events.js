@@ -1,6 +1,8 @@
 // World bosses e eventos (#eventos): o que está acontecendo agora, o que vem a seguir (com contagem regressiva),
 // a tabela de world bosses do dia e uma linha do tempo das próximas horas, tudo no fuso horário de quem abre.
-// Dados: assets/data/events.json (tools/build_events.py), agenda de um dia em minutos UTC que se repete todo dia.
+// Dados: assets/data/events.json (tools/build_events.py), agenda de um dia em minutos UTC que se repete todo dia,
+// e assets/data/map/links.json (tools/build_gw2_links.py): conquistas ligadas, fotos dos bosses e quem está no mapa.
+// No topo, o destaque mostra o próximo world boss e o próximo metaevento, com o local no Mapa interativo.
 // Endereço: #eventos?cat=hot&g=hot-ab (g destaca um grupo na linha do tempo)
 import { t, getLang, locale } from '../i18n.js';
 import { loadData, esc, chatButton } from '../data.js';
@@ -15,7 +17,7 @@ const TL_AFTER = 2 * 60 * MIN;        // ...e 2 horas para frente
 const tr = (key, fallback) => { const s = t(key); return s === key ? fallback : s; };
 
 // ocorrências de um grupo entre dois instantes (ms), juntando os trechos cortados na meia-noite UTC
-function occurrences(g, from, to) {
+export function occurrences(g, from, to) {
   const now = new Date(from);
   const day0 = Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), now.getUTCDate());
   const out = [];
@@ -60,13 +62,15 @@ function tzLabel() {
 export async function initEventsPage(root, params) {
   const catsEl = root.querySelector('#ev-cats');
   const nextEl = root.querySelector('#ev-next');
+  const heroEl = root.querySelector('#ev-hero');
   const tableEl = root.querySelector('#ev-table');
   const tlEl = root.querySelector('#ev-timeline');
   const clockT = root.querySelector('#ev-clock-time');
   const clockZ = root.querySelector('#ev-clock-tz');
   let data;
+  let links = { ev: {}, photos: {}, onmap: [] };
   try {
-    data = await loadData('events');
+    [data, links] = await Promise.all([loadData('events'), loadData('map/links').catch(() => links)]);
   } catch (e) {
     nextEl.innerHTML = `<li class="items-error">${esc(t('common.errorLoading', { msg: e.message }))}</li>`;
     return null;
@@ -98,6 +102,40 @@ export async function initEventsPage(root, params) {
     return [gName(o.g), zone && zone !== s.name && zone !== gName(o.g) ? zone : '', s.level ? t('ev.level', { n: s.level }) : ''].filter(Boolean).join(' · ');
   }
 
+  // ---------------------------------------------------------------- destaque: próximo world boss e próximo meta
+  const onMap = new Set(links.onmap || []);
+  const mapLink = (name, cls = 'ev-map-link') => (onMap.has(name) ? `<a class="${cls}" href="#mapas?ev=${encodeURIComponent(name)}">${esc(t('ev.seeMap'))}</a>` : '');
+  const photoOf = (name) => {
+    const slug = name.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
+    return links.photos?.[slug] ? `assets/img/bosses/${links.photos[slug]}` : '';
+  };
+  function heroCard(o, now, kind) {
+    if (!o) return '';
+    const s = segOf(o);
+    const live = o.start <= now;
+    const photo = photoOf(s.name);
+    const ach = (links.ev[s.name] || []).slice(0, 3);
+    const rewKey = o.g.hard ? 'ev.rew.hard' : `ev.rew.${o.g.kind}`;
+    return `<article class="ev-hero-card${live ? ' is-live' : ''}">
+        <div class="ev-hero-photo${photo ? '' : ' is-empty'}">${photo ? `<img src="${esc(photo)}" alt="${esc(s.name)}" loading="lazy" />` : `<span>${esc(t('ev.noPhoto'))}</span>`}</div>
+        <div class="ev-hero-body">
+          <small class="ev-hero-kind">${esc(t(`ev.hero.${kind}${live ? 'Live' : ''}`))}</small>
+          <h2>${esc(s.name)}</h2>
+          <span class="ev-hero-meta">${esc(evMeta(o))}</span>
+          <span class="ev-status ev-hero-when${live ? ' is-live' : ''}" data-start="${o.start}" data-end="${o.end}">${live ? `${esc(t('ev.now'))} · ` : ''}${esc(statusText(o, now))}</span>
+          <span class="ev-hero-time">${esc(fmtTime(o.start))}–${esc(fmtTime(o.end))}</span>
+          <div class="ev-hero-actions">${chatButton(s.wp, t('ev.wp'), t('ev.wpTitle'))}${mapLink(s.name, 'ev-map-link is-btn')}</div>
+          <p class="ev-hero-rew"><strong>${esc(t('ev.rewTitle'))}</strong> ${esc(t(rewKey))}</p>
+          ${ach.length ? `<p class="ev-hero-ach"><strong>${esc(t('ev.achTitle'))}</strong> ${ach.map(([aid, cat, n]) => `<a href="#conquistas?cat=${cat}&a=${aid}">${esc(n)}</a>`).join(', ')}</p>` : ''}
+        </div>
+      </article>`;
+  }
+  function renderHero(now) {
+    const pick = (kind) => groups.filter((g) => g.kind === kind).flatMap((g) => occurrences(g, now, now + DAY))
+      .sort((a, b) => a.start - b.start)[0];
+    heroEl.innerHTML = heroCard(pick('boss'), now, 'boss') + heroCard(pick('meta'), now, 'meta');
+  }
+
   // ---------------------------------------------------------------- agora e a seguir
   function renderNext(now) {
     const all = shown().filter((g) => g.kind !== 'cycle').flatMap((g) => occurrences(g, now, now + NEXT_WINDOW));
@@ -118,7 +156,7 @@ export async function initEventsPage(root, params) {
         </div>
         <div class="ev-item-side">
           <span class="ev-status${live ? ' is-live' : ''}" data-start="${o.start}" data-end="${o.end}">${live ? `${esc(t('ev.now'))} · ` : ''}${esc(statusText(o, now))}</span>
-          ${chatButton(s.wp, t('ev.wp'), t('ev.wpTitle'))}
+          ${chatButton(s.wp, t('ev.wp'), t('ev.wpTitle'))}${mapLink(s.name)}
         </div>
       </li>`;
     }).join('');
@@ -147,7 +185,7 @@ export async function initEventsPage(root, params) {
     const cell = (o) => {
       if (!o) return '<td></td>';
       const s = segOf(o);
-      return `<td><span class="ev-boss-name">${esc(s.name)}</span>${s.zone ? `<small>${esc(s.zone)}</small>` : ''}</td>`;
+      return `<td><span class="ev-boss-name">${esc(s.name)}</span>${s.zone ? `<small>${esc(s.zone)}</small>` : ''}${mapLink(s.name, 'ev-map-link is-small')}</td>`;
     };
     tableEl.innerHTML = `<thead><tr><th>${esc(t('ev.col.time'))}</th><th>${esc(t('ev.col.boss'))}</th><th>${esc(t('ev.col.hard'))}</th></tr></thead>
       <tbody>${list.map((s) => `<tr class="${s.end <= now ? 'is-past' : ''}${s.start === nextStart ? ' is-next' : ''}">
@@ -191,6 +229,7 @@ export async function initEventsPage(root, params) {
   function renderAll() {
     const now = Date.now();
     renderCats();
+    renderHero(now);
     renderNext(now);
     renderTable(now);
     renderTimeline(now);

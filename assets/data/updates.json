@@ -24,7 +24,13 @@
         "Nova aba \"Trading Post (preços)\": preços de compra e venda ao vivo, direto da API oficial, com busca, filtro de raridade, lucro após a taxa, as 5 melhores ofertas de cada item e o câmbio de gemas",
         "Nova aba \"Maestrias\": todas as trilhas de maestria por expansão, com o que cada nível libera e o custo em pontos e experiência",
         "Nova aba \"Itens\" com todos os itens do jogo, no jeito da wiki do Soulmask: busca, filtros por tipo e raridade, atalhos (Arsenal Lendário, Trading Post, fabricáveis) e a ficha completa de cada item, com atributos, bônus, vínculo, como conseguir, preço ao vivo, receita e onde é usado",
-        "Nova aba \"Mystic Forge\": guia escrito por nós com os usos mais comuns da Forja (trevos, promoção de materiais, lendárias, sorteios), com o preço ao vivo dos itens citados"
+        "Nova aba \"Mystic Forge\": guia escrito por nós com os usos mais comuns da Forja (trevos, promoção de materiais, lendárias, sorteios), com o preço ao vivo dos itens citados",
+        "Nova aba \"Mapa interativo\" (no lugar de \"Mapas e zonas\"): o mapa oficial de Tyria com zoom, com waypoints, pontos de interesse, vistas, corações, desafios de herói, pontos de maestria e os world bosses e metaeventos",
+        "No Mapa interativo, clique num waypoint para copiar o código do chat; clique num boss para ver o próximo horário no seu fuso e as conquistas ligadas a ele",
+        "Busca no Mapa interativo que acha mapas, bosses, waypoints, pontos de interesse e corações e leva o mapa até eles; os marcadores ligados ficam salvos no seu navegador",
+        "World bosses e eventos: destaque no topo com o próximo world boss e o próximo metaevento, com contagem regressiva, recompensas possíveis e conquistas ligadas",
+        "Botão \"Ver no mapa\" nos world bosses e eventos, que abre o Mapa interativo no lugar do evento",
+        "Conquistas: bloco \"Onde fica\" com o mapa ou o evento da conquista (link para o Mapa interativo) e uma dica curta de como fazer"
       ],
       "changed": [
         "Atalho para a nova página na página inicial e no menu",
@@ -33,7 +39,8 @@
         "Receitas e crafting no mesmo jeito da wiki do Soulmask: cartões com os ingredientes em fichas clicáveis, a disciplina e o nível no lugar da bancada, janela do item com \"Como fabricar\" e \"Usado para fabricar\", e a nova aba \"Árvore de fabricação\", que soma todos os materiais básicos",
         "Montarias no mesmo jeito da página \"Domesticáveis e montarias\" da wiki do Soulmask: lista à esquerda e ficha à direita, com como conseguir, habilidades, as maestrias de cada montaria e as skins",
         "A aba Lendárias agora fica dentro de Itens (atalho \"Arsenal Lendário\"); os links antigos continuam funcionando",
-        "A janela do item, aberta também pelas Receitas, agora mostra a ficha completa do item"
+        "A janela do item, aberta também pelas Receitas, agora mostra a ficha completa do item",
+        "O endereço antigo \"lendarias.html\" continua funcionando e leva para Itens, já filtrado no Arsenal Lendário"
       ],
       "fixed": [
         "Ao clicar num resultado da busca, a página às vezes abria vazia"
@@ -61,7 +68,13 @@
         "New \"Trading Post (prices)\" tab: live buy and sell prices straight from the official API, with search, rarity filter, profit after tax, the 5 best offers of each item and the gem exchange",
         "New \"Masteries\" tab: every mastery track by expansion, with what each level unlocks and its cost in points and experience",
         "New \"Items\" tab with every item in the game, like the Soulmask wiki: search, type and rarity filters, shortcuts (Legendary Armory, Trading Post, craftable) and a full sheet for each item with stats, bonuses, binding, how to get it, live price, recipe and where it is used",
-        "New \"Mystic Forge\" tab: our own guide to the most common Forge uses (clovers, material promotion, legendaries, gambles), with live prices of the items mentioned"
+        "New \"Mystic Forge\" tab: our own guide to the most common Forge uses (clovers, material promotion, legendaries, gambles), with live prices of the items mentioned",
+        "New \"Interactive map\" tab (replacing \"Maps & zones\"): the official map of Tyria with zoom, waypoints, points of interest, vistas, hearts, hero challenges, mastery points and world bosses and meta events",
+        "On the Interactive map, click a waypoint to copy its chat code; click a boss to see its next time in your time zone and its related achievements",
+        "Interactive map search that finds maps, bosses, waypoints, points of interest and hearts and moves the map there; the markers you turn on are saved in your browser",
+        "World bosses & events: a highlight at the top with the next world boss and the next meta event, with a countdown, possible rewards and related achievements",
+        "\"See on map\" button on world bosses and events, which opens the Interactive map at the event",
+        "Achievements: a \"Where\" block with the achievement map or event (linking to the Interactive map) and a short tip on how to do it"
       ],
       "changed": [
         "Shortcut to the new page on the home page and in the menu",
@@ -70,7 +83,8 @@
         "Recipes & crafting now work like the Soulmask wiki: cards with clickable ingredient chips, discipline and level in place of the workbench, an item window with \"How to craft\" and \"Used to craft\", and the new \"Crafting tree\" tab that adds up all basic materials",
         "Mounts now work like the \"Tameables & mounts\" page of the Soulmask wiki: list on the left and a sheet on the right, with how to get it, skills, each mount's masteries and skins",
         "The Legendaries tab now lives inside Items (\"Legendary Armory\" shortcut); old links still work",
-        "The item window, also opened from Recipes, now shows the full item sheet"
+        "The item window, also opened from Recipes, now shows the full item sheet",
+        "The old \"lendarias.html\" address still works and goes to Items, already filtered to the Legendary Armory"
       ],
       "fixed": [
         "Clicking a search result sometimes opened an empty page"

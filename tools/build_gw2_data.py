@@ -390,7 +390,7 @@ PAGES = [('profissoes', 'Profissões e builds', 'Professions & builds', 'special
          ('cofre', "Wizard's Vault (dailies)", "Wizard's Vault (dailies)", 'daily diarias semanais weekly astral acclaim cofre'),
          ('conquistas', 'Conquistas', 'Achievements', 'achievements ap pontos colecoes'),
          ('receitas', 'Receitas e crafting', 'Recipes & crafting', 'crafting recipes disciplinas craft'),
-         ('mapas', 'Mapas e zonas', 'Maps & zones', 'maps waypoint coracoes hearts vistas exploracao'),
+         ('mapas', 'Mapa interativo', 'Interactive map', 'mapa interativo interactive map maps waypoint coracoes hearts vistas exploracao bosses'),
          ('montarias', 'Montarias', 'Mounts', 'mounts skins griffon skyscale raptor'),
          ('comandos', 'Comandos de chat', 'Chat commands', 'chat commands emotes /wiki /squadjoin'),
          ('mercado', 'Trading Post (preços)', 'Trading Post (prices)', 'tp precos prices mercado comprar vender gemas gems'),

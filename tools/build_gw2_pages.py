@@ -256,14 +256,38 @@ def build_maps() -> dict:
             'hearts': sorted([[clean(t.get('objective')), t.get('level', 0), t.get('chat_link', '')] for t in tasks],
                              key=lambda t: t[1]),
         }
+        # posições no continente (mapa interativo): só Tyria (continente 1); o WvW (continente 2) tem outro desenho
+        if info['continent_id'] == 1:
+            xy = lambda c: [round(c[0]), round(c[1])]  # noqa: E731
+            row['_pts'] = {
+                'rect': info.get('continent_rect'), 'label': xy(m['label_coord']) if m.get('label_coord') else None,
+                'wp': [[*xy(p['coord']), clean(p.get('name')) or '—', p.get('chat_link', '')] for p in pois if p.get('type') == 'waypoint' and p.get('coord')],
+                'poi': [[*xy(p['coord']), clean(p.get('name')) or '—', p.get('chat_link', '')] for p in pois if p.get('type') == 'landmark' and p.get('coord')],
+                'vista': [xy(p['coord']) for p in pois if p.get('type') == 'vista' and p.get('coord')],
+                'heart': [[*xy(t['coord']), clean(t.get('objective')), t.get('level', 0), t.get('chat_link', '')] for t in tasks if t.get('coord')],
+                'hc': [xy(s['coord']) for s in (m.get('skill_challenges') or []) if s.get('coord')],
+                'mastery': [[*xy(s['coord']), s.get('region', '')] for s in (m.get('mastery_points') or []) if s.get('coord')],
+            }
         # o mesmo mapa às vezes existe em várias cópias (eventos antigos): fica a mais completa com o mesmo nome
         key = (row['name'], row['region'])
         size = lambda r: len(r['wp']) + len(r['hearts']) + r['poi'] + r['vista']  # noqa: E731
         if key not in rows or size(row) > size(rows[key]):
             rows[key] = row
     out = sorted(rows.values(), key=lambda r: (r['region'], r['lv'][0], r['name']))
+    # mapa interativo: um arquivo com os pontos de todos os mapas de Tyria (posição = pixel no zoom 7 dos blocos oficiais)
+    pts = {'maps': [], 'wp': [], 'poi': [], 'vista': [], 'heart': [], 'hc': [], 'mastery': []}
+    for r in out:
+        p = r.pop('_pts', None)
+        if not p or not p['rect']:
+            continue
+        mi = len(pts['maps'])
+        pts['maps'].append([r['id'], r['name'], r['region'], r['lv'], p['rect'], p['label']])
+        for k in ('wp', 'poi', 'vista', 'heart', 'hc', 'mastery'):
+            pts[k].extend([*row, mi] for row in p[k])
     write(DATA / 'maps.json', out)
-    print(f'  {len(out)} mapas, {sum(len(r["wp"]) for r in out)} waypoints')
+    write(DATA / 'map' / 'points.json', pts)
+    print(f'  {len(out)} mapas, {sum(len(r["wp"]) for r in out)} waypoints; no mapa interativo: '
+          + ', '.join(f'{k} {len(v)}' for k, v in pts.items()))
     return {'maps': len(out)}
 
 # ------------------------------------------------------------------ montarias
@@ -354,8 +378,9 @@ def build_home_icons() -> dict:
 def build_all() -> dict:
     stats = {}
     from build_gw2_items import build_items   # depois das receitas (usa rec/all.json)
+    from build_gw2_links import build_links   # por último: usa mapas, conquistas e eventos
     for fn in (build_vault, build_achievements, build_recipes, build_maps, build_mounts, build_masteries, build_tp,
-               build_items, build_home_icons):
+               build_items, build_home_icons, build_links):
         stats.update(fn())
     return stats
 

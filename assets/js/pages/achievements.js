@@ -1,5 +1,6 @@
 // Conquistas (#conquistas): grupos -> categorias -> conquistas, com pontos por nível, recompensas e etapas.
-// Dados: assets/data/ach/index.json e ach/<categoria>.json (tools/build_gw2_pages.py).
+// Dados: assets/data/ach/index.json e ach/<categoria>.json (tools/build_gw2_pages.py). O campo "loc" de uma conquista
+// (tools/build_gw2_links.py) diz os mapas e eventos que o texto dela cita: vira o bloco "Onde fica" com links para o Mapa interativo.
 // Endereço: #conquistas?g=GRUPO&cat=CATEGORIA&q=busca&a=CONQUISTA
 import { t, tCount } from '../i18n.js';
 import { loadData, esc, normalize, gwIcon, moreBlock, fmtNum } from '../data.js';
@@ -15,8 +16,11 @@ export async function initAchievementsPage(root, params) {
   const count = root.querySelector('#ach-count');
   const list = root.querySelector('#ach-list');
   let index;
+  let mapNames = new Map();
   try {
-    index = await loadData('ach/index');
+    let pts;
+    [index, pts] = await Promise.all([loadData('ach/index'), loadData('map/points').catch(() => null)]);
+    if (pts) mapNames = new Map(pts.maps.map((m) => [m[0], m[1]]));
   } catch (e) {
     list.innerHTML = `<div class="items-error">${esc(t('common.errorLoading', { msg: e.message }))}</div>`;
     return null;
@@ -58,6 +62,24 @@ export async function initAchievementsPage(root, params) {
     return '';
   }
 
+  // "Onde fica" e "Como fazer": só para conquistas que citam um mapa ou um evento conhecido
+  function whereHtml(a) {
+    const loc = a.loc;
+    if (!loc) return '';
+    const ms = (loc.m || []).filter((id) => mapNames.has(id));
+    const evs = loc.ev || [];
+    if (!ms.length && !evs.length) return '';
+    const chips = [
+      ...evs.map((n) => `<a class="ach-where-chip is-ev" href="#mapas?ev=${encodeURIComponent(n)}">${esc(n)}</a>`),
+      ...ms.map((id) => `<a class="ach-where-chip" href="#mapas?m=${id}">${esc(mapNames.get(id))}</a>`)
+    ].join('');
+    const how = evs.length
+      ? t('ach.howEv', { ev: evs[0] })
+      : t('ach.howMap', { map: mapNames.get(ms[0]) });
+    return `<div class="ach-where"><strong>${esc(t('ach.where'))}</strong><div class="ach-where-chips">${chips}</div>
+      <p class="ach-how"><b>${esc(t('ach.how'))}</b> ${esc(how)}${evs.length ? ` <a href="#eventos">${esc(t('ach.howEvLink'))}</a>` : ''}</p></div>`;
+  }
+
   function cardHtml(a, items) {
     const tiers = a.tiers.length > 1 || a.tiers[0]?.[0] > 1
       ? `<ol class="ach-tiers">${a.tiers.map(([c, p]) => `<li><span>${esc(fmtNum(c, 0))}</span><small>${esc(t('ach.pts', { n: p }))}</small></li>`).join('')}</ol>` : '';
@@ -73,6 +95,7 @@ export async function initAchievementsPage(root, params) {
       ${a.desc ? `<p class="gp-desc">${esc(a.desc)}</p>` : ''}
       ${tiers}
       ${a.bits?.length ? `<p class="gp-note">${esc(tCount('ach.bits', a.bits.length))}</p>${bits}` : ''}
+      ${whereHtml(a)}
       ${a.rew?.length ? `<div class="ach-rews"><strong>${esc(t('ach.rewards'))}</strong>${a.rew.map((r) => rewardHtml(r, items)).join('')}</div>` : ''}
       <footer>${copyLinkButton(`#conquistas?cat=${catData.id}&a=${a.id}`)}</footer>
     </article>`;

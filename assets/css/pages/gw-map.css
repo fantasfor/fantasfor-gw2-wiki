@@ -1,0 +1,319 @@
+/* Mapa interativo (#mapas): mesmo formato do mapa da wiki do Soulmask (pages/map.css de lá), com o vermelho do GW2 */
+.map-page {
+  width: 100%;
+  margin: 0 auto;
+  padding: 24px 24px 40px;
+}
+
+.map-header h1 {
+  margin: 0 0 4px;
+  font-family: Cinzel, serif;
+  font-size: 2rem;
+  text-transform: uppercase;
+}
+
+.map-subtitle,
+.map-hint {
+  margin: 0;
+  color: var(--muted);
+  font-size: 0.85rem;
+  line-height: 1.45;
+}
+
+.map-layout {
+  display: grid;
+  grid-template-columns: 280px minmax(0, 1fr);
+  gap: 14px;
+  margin-top: 16px;
+}
+
+.map-side {
+  display: grid;
+  align-content: start;
+  gap: 10px;
+  max-height: calc(100vh - 150px);
+  padding-right: 4px;
+  overflow-y: auto;
+}
+
+.map-side-title {
+  margin: 8px 0 0;
+  color: #f08a84;
+  font-size: 0.78rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.map-input {
+  width: 100%;
+  padding: 8px 10px;
+  border: 1px solid #686e73;
+  background: #191a1a;
+  color: var(--text);
+  font: inherit;
+}
+
+.map-results {
+  display: grid;
+  gap: 2px;
+  max-height: 280px;
+  margin: 0;
+  padding: 0;
+  overflow-y: auto;
+  list-style: none;
+}
+
+.map-results button {
+  display: grid;
+  grid-template-columns: 12px minmax(0, 1fr);
+  align-items: center;
+  gap: 8px;
+  width: 100%;
+  padding: 5px 8px;
+  border: 1px solid #2c2e30;
+  background: #141515;
+  color: var(--text);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+.map-results button:hover {
+  border-color: #e2463f;
+}
+
+.map-results strong,
+.map-results small {
+  display: block;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.map-results strong {
+  font-size: 0.82rem;
+}
+
+.map-results small {
+  color: var(--muted);
+  font-size: 0.7rem;
+}
+
+.map-layers {
+  display: grid;
+  gap: 4px;
+}
+
+.map-check {
+  display: grid;
+  grid-template-columns: auto auto minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 6px;
+  color: var(--text);
+  font-size: 0.82rem;
+  cursor: pointer;
+}
+
+.map-check input {
+  accent-color: #e2463f;
+}
+
+.map-check small {
+  color: var(--muted);
+  font-size: 0.7rem;
+}
+
+.map-dot {
+  display: inline-block;
+  width: 10px;
+  height: 10px;
+  border: 1px solid #000;
+  border-radius: 50%;
+  vertical-align: middle;
+}
+
+.map-info-card {
+  display: grid;
+  gap: 6px;
+  padding: 10px;
+  border: 1px solid #686e73;
+  border-left: 3px solid #e2463f;
+  background: #141515;
+}
+
+.map-info-card strong {
+  font-family: Cinzel, serif;
+  font-size: 1rem;
+}
+
+.map-info-card a {
+  color: #f08a84;
+}
+
+.map-counts {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 2px 10px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  font-size: 0.8rem;
+}
+
+.map-counts b {
+  color: #f08a84;
+}
+
+.map-how {
+  display: grid;
+  gap: 6px;
+  margin: 0;
+  padding-left: 18px;
+  color: #d6d8da;
+  font-size: 0.8rem;
+  line-height: 1.45;
+}
+
+.map-canvas {
+  height: calc(100vh - 170px);
+  min-height: 420px;
+  border: 1px solid #686e73;
+  background: #0f1a22;
+}
+
+.map-page .map-canvas.leaflet-container {
+  background: #0f1a22;
+  font: inherit;
+}
+
+/* o reset do site limita imagens e canvas a 100% da largura; dentro do Leaflet isso some com blocos e marcadores */
+.map-page .leaflet-container canvas,
+.map-page .leaflet-container img {
+  max-width: none !important;
+  max-height: none !important;
+}
+
+.map-page .leaflet-control-attribution {
+  background: rgba(13, 13, 13, 0.75);
+  color: var(--muted);
+}
+
+.map-page .leaflet-control-attribution a {
+  color: var(--muted);
+}
+
+/* nomes dos mapas: só a partir do zoom 3 */
+.map-label {
+  pointer-events: none;
+}
+
+.map-label span {
+  display: none;
+  transform: translate(-50%, -50%);
+  color: #fff;
+  font-family: Cinzel, serif;
+  font-size: 0.8rem;
+  font-weight: 700;
+  white-space: nowrap;
+  text-shadow: 0 0 3px #000, 0 0 6px #000;
+}
+
+.map-canvas.show-labels .map-label span {
+  display: inline-block;
+}
+
+/* janela do marcador (visual Fantasfor) */
+.map-info-popup .leaflet-popup-content-wrapper {
+  padding: 0;
+  border: 2px solid #686e73;
+  border-radius: 0;
+  background: linear-gradient(180deg, #161616, #0d0d0d);
+  color: var(--text);
+  box-shadow: 0 0 0 3px #0b0a09, 0 18px 40px rgba(0, 0, 0, 0.7);
+}
+
+.map-info-popup .leaflet-popup-tip {
+  border: 2px solid #686e73;
+  background: #0d0d0d;
+}
+
+.map-info-popup .leaflet-popup-content {
+  margin: 12px 14px;
+}
+
+.map-info-popup a.leaflet-popup-close-button {
+  top: 6px;
+  right: 6px;
+  color: var(--muted);
+}
+
+.mp {
+  display: grid;
+  gap: 4px;
+  font-size: 0.84rem;
+}
+
+.mp-kind {
+  color: #f08a84;
+  font-size: 0.68rem;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+}
+
+.mp-title {
+  padding-right: 14px;
+  font-size: 0.95rem;
+}
+
+.mp-map,
+.mp-meta {
+  color: var(--muted);
+  font-size: 0.78rem;
+}
+
+.mp-when {
+  color: #f2c94c;
+  font-weight: 700;
+}
+
+.mp-sub {
+  margin-top: 4px;
+  color: #ecd760;
+  font-size: 0.7rem;
+  text-transform: uppercase;
+}
+
+.mp-ach {
+  margin: 0;
+  padding-left: 16px;
+}
+
+.mp a,
+.mp-link {
+  color: #f08a84;
+}
+
+.mp .chat-copy {
+  justify-self: start;
+  font-size: 0.74rem;
+}
+
+@media (max-width: 860px) {
+  .map-page {
+    padding: 16px 12px 32px;
+  }
+
+  .map-layout {
+    grid-template-columns: 1fr;
+  }
+
+  .map-side {
+    max-height: none;
+    overflow: visible;
+  }
+
+  .map-canvas {
+    order: -1;
+    height: 65vh;
+  }
+}

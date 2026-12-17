@@ -284,3 +284,144 @@
     grid-template-columns: 110px minmax(520px, 1fr);
   }
 }
+
+/* ---------------------------------------------------------------- destaque: próximo world boss e próximo meta */
+.ev-hero {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+  gap: 12px;
+  margin: 14px 0;
+}
+
+.ev-hero:empty {
+  display: none;
+}
+
+.ev-hero-card {
+  display: grid;
+  grid-template-columns: 150px minmax(0, 1fr);
+  gap: 14px;
+  padding: 12px;
+  border: 1px solid #686e73;
+  border-left: 4px solid #e2463f;
+  background: linear-gradient(135deg, rgba(226, 70, 63, 0.14), #131414 60%);
+}
+
+.ev-hero-card.is-live {
+  border-color: #39d98a;
+  border-left-color: #39d98a;
+  background: linear-gradient(135deg, rgba(57, 217, 138, 0.14), #131414 60%);
+}
+
+.ev-hero-photo {
+  display: grid;
+  place-items: center;
+  aspect-ratio: 4 / 3;
+  overflow: hidden;
+  border: 1px solid #2e3133;
+  background: #0d0d0d;
+}
+
+.ev-hero-photo img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.ev-hero-photo.is-empty span {
+  padding: 8px;
+  color: var(--muted);
+  font-size: 0.72rem;
+  text-align: center;
+}
+
+.ev-hero-body {
+  display: grid;
+  align-content: start;
+  gap: 4px;
+  min-width: 0;
+}
+
+.ev-hero-kind {
+  color: #f08a84;
+  font-size: 0.7rem;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+.ev-hero-card.is-live .ev-hero-kind {
+  color: #39d98a;
+}
+
+.ev-hero-body h2 {
+  margin: 0;
+  font-family: Cinzel, serif;
+  font-size: 1.25rem;
+}
+
+.ev-hero-meta,
+.ev-hero-time {
+  color: var(--muted);
+  font-size: 0.8rem;
+}
+
+.ev-hero-when {
+  font-size: 1.05rem;
+  font-weight: 700;
+}
+
+.ev-hero-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-top: 4px;
+}
+
+.ev-hero-rew,
+.ev-hero-ach {
+  margin: 2px 0 0;
+  color: #d6d8da;
+  font-size: 0.8rem;
+  line-height: 1.45;
+}
+
+.ev-hero-rew strong,
+.ev-hero-ach strong {
+  color: #ecd760;
+}
+
+.ev-hero-ach a,
+.ev-map-link {
+  color: #f08a84;
+}
+
+.ev-map-link {
+  font-size: 0.76rem;
+  white-space: nowrap;
+}
+
+.ev-map-link.is-btn {
+  display: inline-flex;
+  align-items: center;
+  min-height: 30px;
+  padding: 0 10px;
+  border: 1px solid #e2463f;
+  background: rgba(226, 70, 63, 0.12);
+  text-decoration: none;
+}
+
+.ev-map-link.is-small {
+  display: block;
+  font-size: 0.7rem;
+}
+
+@media (max-width: 560px) {
+  .ev-hero {
+    grid-template-columns: 1fr;
+  }
+
+  .ev-hero-card {
+    grid-template-columns: 92px minmax(0, 1fr);
+    gap: 10px;
+  }
+}

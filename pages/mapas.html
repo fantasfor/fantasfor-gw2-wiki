@@ -1,23 +1,30 @@
-<section class="items-page gp-page maps-page">
-  <div class="items-header">
-    <h1 data-i18n="maps.title">Mapas e zonas</h1>
-    <p class="items-subtitle" data-i18n="maps.subtitle"></p>
-  </div>
+<section class="map-page gw-map-page">
+  <header class="map-header">
+    <h1 data-i18n="maps.title">Mapa interativo</h1>
+    <p class="map-subtitle" data-i18n="maps.subtitle"></p>
+  </header>
 
-  <section class="gw-how">
-    <h2 data-i18n="maps.howTitle">Completar mapas</h2>
-    <ul>
-      <li data-i18n-html="maps.how1"></li>
-      <li data-i18n-html="maps.how2"></li>
-      <li data-i18n-html="maps.how3"></li>
-    </ul>
-  </section>
+  <!-- mesmo formato do Mapa interativo da wiki do Soulmask: painel à esquerda e o mapa oficial (blocos de
+       tiles.guildwars2.com) à direita, com waypoints, pontos de interesse, vistas, corações, desafios de herói,
+       pontos de maestria e world bosses e eventos -->
+  <div class="map-layout">
+    <aside class="map-side">
+      <input type="search" id="map-search" class="map-input" placeholder="Buscar mapa, waypoint, coração..." data-i18n-placeholder="maps.search" aria-label="Buscar no mapa" data-i18n-aria="maps.search" autocomplete="off" />
+      <ul class="map-results" id="map-results" hidden></ul>
 
-  <div class="guide-chips" id="maps-regions" role="group"></div>
-  <div class="items-filters">
-    <input type="search" id="maps-search" class="items-search-input" placeholder="Buscar mapa ou waypoint..." data-i18n-placeholder="maps.search" aria-label="Buscar" data-i18n-aria="maps.search" autocomplete="off" />
-    <select id="maps-type" class="items-filter-select" aria-label="Tipo" data-i18n-aria="maps.typeAny"></select>
-    <div class="items-stats"><span id="maps-count" data-i18n="site.loading">Carregando...</span></div>
+      <h2 class="map-side-title" data-i18n="maps.layers">Marcadores</h2>
+      <div class="map-layers" id="map-layers"></div>
+
+      <h2 class="map-side-title" data-i18n="maps.current">Mapa escolhido</h2>
+      <div class="map-info" id="map-info"><p class="map-hint" data-i18n="maps.pickHint">Clique num mapa ou busque pelo nome.</p></div>
+
+      <h2 class="map-side-title" data-i18n="maps.howTitle">Completar mapas</h2>
+      <ul class="map-how">
+        <li data-i18n-html="maps.how1"></li>
+        <li data-i18n-html="maps.how2"></li>
+        <li data-i18n-html="maps.how3"></li>
+      </ul>
+    </aside>
+    <div class="map-canvas" id="map-canvas" aria-label="Mapa de Tyria" data-i18n-aria="maps.title"></div>
   </div>
-  <div id="maps-list"></div>
 </section>
