@@ -1,19 +1,24 @@
-// Receitas e crafting (#receitas): as 9 disciplinas, com filtros por tipo, raridade e nível de crafting.
-// Um ingrediente que também é criado leva para a receita dele (mesmo em outra disciplina).
-// Dados: assets/data/rec/index.json e rec/<disciplina>.json (tools/build_gw2_pages.py).
-// Endereço: #receitas?d=weaponsmith&type=Sword&rar=Exotic&q=busca&r=RECEITA
+// Receitas e crafting (#receitas): as 9 disciplinas, com filtros por tipo e raridade, no mesmo jeito da wiki do
+// Soulmask: cartões com os ingredientes em fichas (ícone, nome, ×quantidade), a disciplina no lugar da bancada,
+// e a janela do item (crafting.js) ao clicar no item ou num ingrediente. A aba "Árvore de fabricação" (craft-tree.js)
+// mostra tudo o que um item pede, até os materiais básicos.
+// Dados: assets/data/rec/index.json, rec/<disciplina>.json e rec/all.json (tools/build_gw2_pages.py).
+// Endereços: #receitas?d=weaponsmith&type=Sword&rar=Exotic&q=busca&r=RECEITA
+//            #receitas?item=ITEM (abre a janela do item) · #receitas?tab=tree&item=ITEM&qty=N (árvore)
 import { t, tCount } from '../i18n.js';
 import { loadData, esc, normalize, gwIcon, chatButton, fmtNum } from '../data.js';
 import { copyLinkButton } from '../share.js';
+import { typeLabel, rarLabel, recipeBlock, treeHash, openItemModal } from '../crafting.js';
+import { initCraftTree } from './craft-tree.js';
 
 export const DISCIPLINES = ['Armorsmith', 'Artificer', 'Chef', 'Huntsman', 'Jeweler', 'Leatherworker', 'Scribe', 'Tailor', 'Weaponsmith'];
 const RARITIES = ['Basic', 'Fine', 'Masterwork', 'Rare', 'Exotic', 'Ascended', 'Legendary'];
 const PAGE = 120;
-const tr = (key, fallback) => { const s = t(key); return s === key ? fallback : s; };
-// tipo da receita: tradução própria, senão o nome da arma/armadura (type.*), senão o original do jogo
-const typeLabel = (ty) => tr(`rec.type.${ty}`, tr(`type.${ty}`, ty));
 
 export async function initRecipesPage(root, params) {
+  const tabsEl = root.querySelector('#rec-tabs');
+  const panelList = root.querySelector('#rec-panel-list');
+  const panelTree = root.querySelector('#rec-panel-tree');
   const discEl = root.querySelector('#rec-discs');
   const input = root.querySelector('#rec-search');
   const typeSel = root.querySelector('#rec-type');
@@ -29,13 +34,16 @@ export async function initRecipesPage(root, params) {
   }
   const want = (params?.get('d') || '').toLowerCase();
   const state = {
+    tab: params?.get('tab') === 'tree' ? 'tree' : 'list',
     d: DISCIPLINES.find((d) => d.toLowerCase() === want) || 'Weaponsmith',
     type: params?.get('type') || '', rar: params?.get('rar') || '', focus: params?.get('r') || '', limit: PAGE
   };
   if (params?.get('q')) input.value = params.get('q');
   let data = null;
+  let treeReady = null;
 
   function syncUrl() {
+    if (state.tab === 'tree') return; // a árvore cuida do próprio endereço
     const q = new URLSearchParams({ d: state.d.toLowerCase() });
     if (state.type) q.set('type', state.type);
     if (state.rar) q.set('rar', state.rar);
@@ -54,38 +62,31 @@ export async function initRecipesPage(root, params) {
     typeSel.innerHTML = `<option value="">${esc(t('rec.typeAny'))}</option>${types.map((ty) => `<option value="${esc(ty)}"${ty === state.type ? ' selected' : ''}>${esc(typeLabel(ty))}</option>`).join('')}`;
     const rars = RARITIES.filter((r) => data.r.some((x) => data.items[x.out]?.[2] === r));
     if (!rars.includes(state.rar)) state.rar = '';
-    rarSel.innerHTML = `<option value="">${esc(t('rec.rarAny'))}</option>${rars.map((r) => `<option value="${r}"${r === state.rar ? ' selected' : ''}>${esc(t(`rar.${r}`))}</option>`).join('')}`;
+    rarSel.innerHTML = `<option value="">${esc(t('rec.rarAny'))}</option>${rars.map((r) => `<option value="${r}"${r === state.rar ? ' selected' : ''}>${esc(rarLabel(r))}</option>`).join('')}`;
   }
 
-  function ingHtml([id, n]) {
-    if (typeof id === 'string') { // moeda (ex.: carma, Research Note)
-      const c = index.cur[id.slice(1)] || ['?', ''];
-      return `<li>${gwIcon(c[1], 'rec-ing-icon', '', 28)}<span class="rec-n">${esc(fmtNum(n, 0))}</span><span>${esc(c[0])}</span></li>`;
-    }
-    const it = data.items[id] || ['?', '', ''];
-    const made = index.made[id];
-    const name = made
-      ? `<a href="#receitas?d=${made[0].toLowerCase()}&r=${made[1]}" title="${esc(t('rec.seeRecipe', { d: t(`rec.disc.${made[0]}`) }))}">${esc(it[0])}</a>`
-      : esc(it[0]);
-    return `<li class="rar-${esc(it[2])}">${gwIcon(it[1], 'rec-ing-icon', '', 28)}<span class="rec-n">${esc(fmtNum(n, 0))}</span><span class="rec-ing-name">${name}</span></li>`;
-  }
+  // os cartões usam o mesmo formato da janela do item (crafting.js): itens e moedas da disciplina aberta
+  const pageGraph = () => ({ items: data.items, cur: index.cur || {} });
 
   function cardHtml(r) {
     const out = data.items[r.out] || ['?', '', ''];
-    const others = r.disc.filter((d) => d !== state.d).map((d) => t(`rec.disc.${d}`));
-    return `<article class="gp-card rec-card rar-${esc(out[2])}" id="rec-${r.id}">
-      <header>
-        ${gwIcon(out[1], 'gp-icon', '', 48)}
-        <div class="gp-title"><h3>${esc(out[0])}${r.n > 1 ? ` <small>×${r.n}</small>` : ''}</h3>
-          <span class="gp-sub">${esc(typeLabel(r.type))} · ${esc(t(`rar.${out[2]}`) === `rar.${out[2]}` ? out[2] : t(`rar.${out[2]}`))}</span></div>
-        <span class="rec-lv" title="${esc(t('rec.lvTitle'))}">${esc(fmtNum(r.lv, 0))}</span>
-      </header>
-      <ul class="rec-ings">${r.ing.map(ingHtml).join('')}</ul>
-      ${r.learn ? `<p class="gp-note">${esc(t('rec.learn'))}</p>` : ''}
-      ${r.guild ? `<p class="gp-note">${esc(t('rec.guild'))}</p>` : ''}
-      ${others.length ? `<p class="gp-note">${esc(t('rec.alsoIn', { d: others.join(', ') }))}</p>` : ''}
-      <footer>${chatButton(r.chat)}${copyLinkButton(`#receitas?d=${state.d.toLowerCase()}&r=${r.id}`)}</footer>
-    </article>`;
+    const cat = [typeLabel(r.type), rarLabel(out[2])].filter(Boolean).join(' · ');
+    return `<article class="item-card recipe-card rar-${esc(out[2])}" id="rec-${r.id}">
+        <button type="button" class="item-card-header recipe-card-head" data-item-id="${esc(r.out)}">
+          ${gwIcon(out[1], 'item-card-icon', '', 64)}
+          <div class="item-card-title-section">
+            <h3 class="item-card-title">${esc(out[0])}${r.n > 1 ? ` <small>×${esc(r.n)}</small>` : ''}</h3>
+            <span class="item-card-category">${esc(cat)}</span>
+          </div>
+        </button>
+        ${recipeBlock(pageGraph(), r, { chat: false })}
+        ${r.guild ? `<p class="gp-note">${esc(t('rec.guild'))}</p>` : ''}
+        <div class="item-card-meta item-card-meta-pad">
+          ${chatButton(r.chat)}
+          ${copyLinkButton(`#receitas?d=${state.d.toLowerCase()}&r=${r.id}`)}
+          <a class="item-card-tree" href="${esc(treeHash(r.out))}">${esc(t('craft.seeTree'))}</a>
+        </div>
+      </article>`;
   }
 
   function renderList() {
@@ -98,7 +99,7 @@ export async function initRecipesPage(root, params) {
     const more = shown.length > state.limit
       ? `<button type="button" class="map-btn rec-more" data-more>${esc(t('rec.more', { n: fmtNum(shown.length - state.limit, 0) }))}</button>` : '';
     list.innerHTML = shown.length
-      ? `<div class="gp-list">${shown.slice(0, state.limit).map(cardHtml).join('')}</div>${more}`
+      ? `<div class="items-grid recipes-grid">${shown.slice(0, state.limit).map(cardHtml).join('')}</div>${more}`
       : `<div class="items-no-results">${esc(t('common.noResults'))}</div>`;
   }
 
@@ -122,6 +123,20 @@ export async function initRecipesPage(root, params) {
     syncUrl();
   }
 
+  async function showTab(tab) {
+    state.tab = tab;
+    tabsEl.querySelectorAll('[data-tab]').forEach((b) => { const on = b.dataset.tab === tab; b.classList.toggle('is-active', on); b.setAttribute('aria-selected', on); });
+    panelList.hidden = tab !== 'list';
+    panelTree.hidden = tab !== 'tree';
+    if (tab === 'tree') {
+      treeReady = treeReady || initCraftTree(root, params);
+      await treeReady;
+    } else {
+      if (!data) await openDisc(state.d);
+      syncUrl();
+    }
+  }
+
   discEl.addEventListener('click', (e) => {
     const b = e.target.closest('[data-d]');
     if (!b) return;
@@ -132,10 +147,18 @@ export async function initRecipesPage(root, params) {
   typeSel.addEventListener('change', () => { Object.assign(state, { type: typeSel.value, focus: '', limit: PAGE }); renderList(); syncUrl(); });
   rarSel.addEventListener('change', () => { Object.assign(state, { rar: rarSel.value, focus: '', limit: PAGE }); renderList(); syncUrl(); });
   input.addEventListener('input', () => { Object.assign(state, { focus: '', limit: PAGE }); renderList(); syncUrl(); });
-  list.addEventListener('click', (e) => { if (e.target.closest('[data-more]')) { state.limit += PAGE * 2; renderList(); } });
+  tabsEl.addEventListener('click', (e) => { const b = e.target.closest('[data-tab]'); if (b && b.dataset.tab !== state.tab) showTab(b.dataset.tab); });
+  list.addEventListener('click', (e) => {
+    if (e.target.closest('[data-more]')) { state.limit += PAGE * 2; renderList(); return; }
+    // item do cartão ou ingrediente: abre a janela do item (como no Soulmask)
+    const c = e.target.closest('[data-item-link], [data-item-id]');
+    if (c) { e.preventDefault(); openItemModal(c.dataset.itemLink || c.dataset.itemId); }
+  });
 
-  await openDisc(state.d);
-  if (state.focus) {
+  await showTab(state.tab);
+  // #receitas?item=ID (link copiado da janela do item): abre a janela por cima da lista
+  if (state.tab === 'list' && params?.get('item')) openItemModal(params.get('item'));
+  if (state.tab === 'list' && state.focus) {
     const el = list.querySelector(`#rec-${CSS.escape(state.focus)}`);
     if (el) { el.classList.add('is-target'); el.scrollIntoView({ block: 'center' }); return { keepScroll: true }; }
   }

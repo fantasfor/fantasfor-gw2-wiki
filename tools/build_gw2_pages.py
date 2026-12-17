@@ -183,6 +183,21 @@ def build_recipes() -> dict:
         counts[d] = len(rows)
     currencies = {c['id']: [c['name'], icon(c.get('icon'))] for c in get('currencies?ids=all')}
     write(DATA / 'rec' / 'index.json', {'counts': counts, 'made': made_in, 'cur': currencies})
+    # todas as receitas juntas, só o necessário para a janela do item ("como fabricar" e "usado para fabricar")
+    # e para a árvore de fabricação: [id, item, quantidade, nível, disciplinas (índices), ingredientes, tipo, código, aprendida]
+    rows_all, used_all = [], {}
+    seen = set()
+    for rows in per_disc.values():
+        for row in rows:
+            if row['id'] in seen:
+                continue
+            seen.add(row['id'])
+            rows_all.append([row['id'], row['out'], row['n'], row['lv'], [DISCIPLINES.index(d) for d in row['disc']],
+                             row['ing'], row['type'], row['chat'], row.get('learn', 0)])
+            for iid in [row['out']] + [i[0] for i in row['ing'] if isinstance(i[0], int)]:
+                used_all[iid] = item_mini(items[iid])
+    rows_all.sort(key=lambda x: x[0])
+    write(DATA / 'rec' / 'all.json', {'disc': DISCIPLINES, 'items': used_all, 'r': rows_all})
     # receitas de itens lendários e ascended entram na busca da barra lateral
     top = []
     for item_id, (disc, rid) in made_in.items():

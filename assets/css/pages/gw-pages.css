@@ -317,53 +317,7 @@
   height: 24px;
 }
 
-/* ------------------------------------------------ receitas */
-.rec-lv {
-  padding: 2px 8px;
-  background: #1b1c1d;
-  color: var(--gold);
-  font-weight: 700;
-  font-variant-numeric: tabular-nums;
-}
-
-.rec-ings {
-  display: grid;
-  gap: 4px;
-  margin: 0;
-  padding: 0;
-  list-style: none;
-  font-size: 14px;
-}
-
-.rec-ings li {
-  display: grid;
-  grid-template-columns: 28px 44px minmax(0, 1fr);
-  gap: 8px;
-  align-items: center;
-}
-
-.rec-ing-icon {
-  width: 28px;
-  height: 28px;
-  border: 1px solid var(--rar, #3a3d40);
-}
-
-.rec-n {
-  color: #a9adb1;
-  text-align: right;
-  font-variant-numeric: tabular-nums;
-}
-
-.rec-ing-name,
-.rec-ing-name a {
-  color: var(--rar, #e6e6e6);
-  overflow-wrap: anywhere;
-}
-
-.rec-ing-name a {
-  text-decoration: underline dotted;
-}
-
+/* ------------------------------------------------ receitas (o resto fica em crafting.css) */
 .rec-more {
   display: block;
   margin: 14px auto 0;

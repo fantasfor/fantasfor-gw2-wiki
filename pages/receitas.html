@@ -13,12 +13,48 @@
     </ul>
   </section>
 
-  <div class="guide-chips" id="rec-discs" role="group"></div>
-  <div class="items-filters">
-    <input type="search" id="rec-search" class="items-search-input" placeholder="Buscar item ou ingrediente..." data-i18n-placeholder="rec.search" aria-label="Buscar" data-i18n-aria="rec.search" autocomplete="off" />
-    <select id="rec-type" class="items-filter-select" aria-label="Tipo" data-i18n-aria="rec.typeAny"></select>
-    <select id="rec-rar" class="items-filter-select" aria-label="Raridade" data-i18n-aria="rec.rarAny"></select>
-    <div class="items-stats"><span id="rec-count" data-i18n="site.loading">Carregando...</span></div>
+  <div class="gp-tabs" id="rec-tabs" role="tablist">
+    <button type="button" class="gp-tab" role="tab" data-tab="list" data-i18n="rec.tabList">Receitas</button>
+    <button type="button" class="gp-tab" role="tab" data-tab="tree" data-i18n="rec.tabTree">Árvore de fabricação</button>
   </div>
-  <div id="rec-list"></div>
+
+  <div id="rec-panel-list">
+    <div class="guide-chips" id="rec-discs" role="group"></div>
+    <div class="items-filters">
+      <input type="search" id="rec-search" class="items-search-input" placeholder="Buscar item ou ingrediente..." data-i18n-placeholder="rec.search" aria-label="Buscar" data-i18n-aria="rec.search" autocomplete="off" />
+      <select id="rec-type" class="items-filter-select" aria-label="Tipo" data-i18n-aria="rec.typeAny"></select>
+      <select id="rec-rar" class="items-filter-select" aria-label="Raridade" data-i18n-aria="rec.rarAny"></select>
+      <div class="items-stats"><span id="rec-count" data-i18n="site.loading">Carregando...</span></div>
+    </div>
+    <div id="rec-list"></div>
+  </div>
+
+  <!-- árvore de fabricação (como a Bancada de trabalho do Soulmask): à esquerda busca, quantidade e materiais
+       totais; à direita a árvore. No PC cabe na tela; no celular empilha -->
+  <div id="rec-panel-tree" hidden>
+    <div id="wb-main" class="wb-layout">
+      <aside class="guide-tool wb-side" aria-labelledby="wb-pick-title">
+        <div>
+          <h2 id="wb-pick-title" data-i18n="wb.pickTitle">Qual item você quer fabricar?</h2>
+          <p class="wb-side-hint" data-i18n="wb.pickHint"></p>
+        </div>
+        <div class="wb-pick">
+          <input type="search" id="wb-search" class="items-search-input" autocomplete="off" placeholder="Ex.: Deldrimor Steel Ingot" data-i18n-placeholder="wb.searchPh" aria-label="Item" />
+          <ul id="wb-suggest" class="wb-suggest" role="listbox" hidden></ul>
+        </div>
+        <label class="items-check wb-qty-label"><span data-i18n="wb.qty">Quantidade</span> <input type="number" id="wb-qty" class="items-search-input wb-qty" min="1" max="999" value="1" /></label>
+        <div id="wb-result" class="wb-result"></div>
+      </aside>
+
+      <section class="guide-tool wb-tree-box" aria-labelledby="wb-tree-title">
+        <div class="wb-tree-head">
+          <h2 id="wb-tree-title"></h2>
+          <p id="wb-hint" class="wb-side-hint"></p>
+        </div>
+        <div id="wb-tree-area" aria-live="polite">
+          <p class="wb-empty" data-i18n="site.loading">Carregando...</p>
+        </div>
+      </section>
+    </div>
+  </div>
 </section>

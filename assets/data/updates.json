@@ -25,7 +25,8 @@
       "changed": [
         "Atalho para a nova página na página inicial e no menu",
         "Rodapé com o aviso de marca exato pedido pela ArenaNet nas regras para sites de fãs",
-        "O título da aba agora diz que o site é um fansite, como pedem as regras da ArenaNet"
+        "O título da aba agora diz que o site é um fansite, como pedem as regras da ArenaNet",
+        "Receitas e crafting no mesmo jeito da wiki do Soulmask: cartões com os ingredientes em fichas clicáveis, a disciplina e o nível no lugar da bancada, janela do item com \"Como fabricar\" e \"Usado para fabricar\", e a nova aba \"Árvore de fabricação\", que soma todos os materiais básicos"
       ],
       "fixed": [
         "Ao clicar num resultado da busca, a página às vezes abria vazia"
@@ -54,7 +55,8 @@
       "changed": [
         "Shortcut to the new page on the home page and in the menu",
         "Footer with the exact trademark notice ArenaNet asks for in its fan site rules",
-        "The tab title now says the site is a fansite, as ArenaNet's rules ask"
+        "The tab title now says the site is a fansite, as ArenaNet's rules ask",
+        "Recipes & crafting now work like the Soulmask wiki: cards with clickable ingredient chips, discipline and level in place of the workbench, an item window with \"How to craft\" and \"Used to craft\", and the new \"Crafting tree\" tab that adds up all basic materials"
       ],
       "fixed": [
         "Clicking a search result sometimes opened an empty page"
