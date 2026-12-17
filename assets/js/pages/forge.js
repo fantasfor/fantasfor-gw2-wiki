@@ -2,10 +2,10 @@
 // Não há lista completa de receitas: a API oficial não traz as receitas da Forja, e a base aberta da comunidade
 // (gw2efficiency recipe-nesting) foi retirada do ar em 2026. Os itens citados em cada uso vêm do índice local
 // (assets/data/items/index.json, achados pelo nome) e o preço vem ao vivo do Trading Post (api.guildwars2.com).
-import { t } from '../i18n.js';
-import { esc, fmtNum } from '../data.js';
-import { loadItemIndex, BIT, fillIcons } from './items.js';
-import { rarLabel } from '../crafting.js';
+import { t } from '../i18n.js?v=gw-c92f238e';
+import { esc, fmtNum } from '../data.js?v=gw-c92f238e';
+import { loadItemIndex, BIT, fillIcons } from './items.js?v=gw-c92f238e';
+import { rarLabel } from '../crafting.js?v=gw-c92f238e';
 
 const API = 'https://api.guildwars2.com/v2/';
 

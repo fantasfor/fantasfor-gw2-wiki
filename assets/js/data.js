@@ -1,13 +1,14 @@
 // Acesso aos dados do jogo (assets/data/*.json gerados por tools/build_gw2_data.py a partir da API oficial do GW2)
 // e peças compartilhadas pelas páginas (ícones, cartão de habilidade/trait, "Mostrar mais", copiar código do chat).
-import { t, locale } from './i18n.js';
+import { t, locale } from './i18n.js?v=gw-c92f238e';
+import { withVersion } from './site-version.js?v=gw-c92f238e';
 
 const cache = {};
 
-// 'no-cache' revalida com o servidor (ETag): dados atualizados aparecem sem precisar mudar a URL
+// a versão do site vai no endereço (dados novos a cada publicação) e 'no-cache' ainda revalida com o servidor (ETag)
 export function loadData(name) {
   if (!cache[name]) {
-    cache[name] = fetch(`assets/data/${name}.json`, { cache: 'no-cache' }).then((r) => {
+    cache[name] = fetch(withVersion(`assets/data/${name}.json`), { cache: 'no-cache' }).then((r) => {
       if (!r.ok) throw new Error(`${name}.json: HTTP ${r.status}`);
       return r.json();
     }).catch((e) => {

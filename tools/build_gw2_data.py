@@ -394,7 +394,8 @@ PAGES = [('profissoes', 'Profissões e builds', 'Professions & builds', 'special
          ('montarias', 'Montarias', 'Mounts', 'mounts skins griffon skyscale raptor'),
          ('comandos', 'Comandos de chat', 'Chat commands', 'chat commands emotes /wiki /squadjoin'),
          ('mercado', 'Trading Post (preços)', 'Trading Post (prices)', 'tp precos prices mercado comprar vender gemas gems'),
-         ('maestrias', 'Maestrias', 'Masteries', 'masteries pontos de maestria mastery points xp')]
+         ('maestrias', 'Maestrias', 'Masteries', 'masteries pontos de maestria mastery points xp'),
+         ('personagem', 'Personagem (chave de API)', 'Character (API key)', 'personagem character conta account chave api key carteira wallet equipamento build')]
 
 
 def build_search() -> None:

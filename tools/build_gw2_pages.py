@@ -372,6 +372,9 @@ def build_home_icons() -> dict:
     clover = get('items?ids=19675')   # Mystic Clover
     if clover and clover[0].get('icon'):
         home_icon('receitas', clover[0]['icon'])
+    kit = get('items?ids=35991')   # Total Makeover Kit (atalho da aba Personagem)
+    if kit and kit[0].get('icon'):
+        home_icon('personagem', kit[0]['icon'])
     return {}
 
 

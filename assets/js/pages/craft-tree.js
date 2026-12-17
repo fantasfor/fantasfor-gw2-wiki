@@ -2,9 +2,9 @@
 // o item escolhido no topo, os ingredientes embaixo ligados por linhas, até os materiais básicos;
 // à esquerda, os materiais básicos já somados para a quantidade escolhida.
 // No GW2 a "bancada" é a disciplina de crafting (e o nível que a receita pede).
-import { t } from '../i18n.js';
-import { esc, normalize, gwIcon, fmtNum } from '../data.js';
-import { loadCraft, itemOf, rarLabel, treeHash } from '../crafting.js';
+import { t } from '../i18n.js?v=gw-c92f238e';
+import { esc, normalize, gwIcon, fmtNum } from '../data.js?v=gw-c92f238e';
+import { loadCraft, itemOf, rarLabel, treeHash } from '../crafting.js?v=gw-c92f238e';
 
 const MAX_DEPTH = 9;
 const DEFAULT_ITEM = 46738;   // Deldrimor Steel Ingot: aberto quando o endereço não traz item

@@ -30,7 +30,10 @@
         "Busca no Mapa interativo que acha mapas, bosses, waypoints, pontos de interesse e corações e leva o mapa até eles; os marcadores ligados ficam salvos no seu navegador",
         "World bosses e eventos: destaque no topo com o próximo world boss e o próximo metaevento, com contagem regressiva, recompensas possíveis e conquistas ligadas",
         "Botão \"Ver no mapa\" nos world bosses e eventos, que abre o Mapa interativo no lugar do evento",
-        "Conquistas: bloco \"Onde fica\" com o mapa ou o evento da conquista (link para o Mapa interativo) e uma dica curta de como fazer"
+        "Conquistas: bloco \"Onde fica\" com o mapa ou o evento da conquista (link para o Mapa interativo) e uma dica curta de como fazer",
+        "Nova aba \"Personagem (chave de API)\": cole a sua chave de API do GW2 e veja a conta (mundo, tempo de jogo, expansões, fractais, WvW e pontos de maestria), a carteira e os personagens",
+        "Ficha de cada personagem com a build ativa (especializações, traits e habilidades), o equipamento com os ícones, status e upgrades (clique para abrir o item) e as profissões de crafting",
+        "A chave de API fica só no seu navegador, vai direto para a API oficial da ArenaNet e pode ser apagada com o botão \"Apagar chave\"; a página explica quais permissões a chave precisa"
       ],
       "changed": [
         "Atalho para a nova página na página inicial e no menu",
@@ -43,7 +46,8 @@
         "O endereço antigo \"lendarias.html\" continua funcionando e leva para Itens, já filtrado no Arsenal Lendário"
       ],
       "fixed": [
-        "Ao clicar num resultado da busca, a página às vezes abria vazia"
+        "Ao clicar num resultado da busca, a página às vezes abria vazia",
+        "Depois de uma atualização do site, quem já estava com a wiki aberta não fica mais com páginas quebradas ou com o menu antigo: todos os arquivos agora chegam juntos, da mesma versão"
       ]
     },
     "en": {
@@ -74,7 +78,10 @@
         "Interactive map search that finds maps, bosses, waypoints, points of interest and hearts and moves the map there; the markers you turn on are saved in your browser",
         "World bosses & events: a highlight at the top with the next world boss and the next meta event, with a countdown, possible rewards and related achievements",
         "\"See on map\" button on world bosses and events, which opens the Interactive map at the event",
-        "Achievements: a \"Where\" block with the achievement map or event (linking to the Interactive map) and a short tip on how to do it"
+        "Achievements: a \"Where\" block with the achievement map or event (linking to the Interactive map) and a short tip on how to do it",
+        "New \"Character (API key)\" tab: paste your GW2 API key to see your account (world, play time, expansions, fractals, WvW and mastery points), wallet and characters",
+        "A sheet for each character with the active build (specializations, traits and skills), equipment with icons, stats and upgrades (click to open the item) and crafting disciplines",
+        "The API key stays only in your browser, goes straight to the official ArenaNet API and can be removed with the \"Delete key\" button; the page explains which permissions the key needs"
       ],
       "changed": [
         "Shortcut to the new page on the home page and in the menu",
@@ -87,7 +94,8 @@
         "The old \"lendarias.html\" address still works and goes to Items, already filtered to the Legendary Armory"
       ],
       "fixed": [
-        "Clicking a search result sometimes opened an empty page"
+        "Clicking a search result sometimes opened an empty page",
+        "After a site update, people who already had the wiki open no longer get broken pages or the old menu: all files now arrive together, from the same version"
       ]
     }
   }

@@ -4,8 +4,8 @@
 // e assets/data/map/links.json (tools/build_gw2_links.py): conquistas ligadas, fotos dos bosses e quem está no mapa.
 // No topo, o destaque mostra o próximo world boss e o próximo metaevento, com o local no Mapa interativo.
 // Endereço: #eventos?cat=hot&g=hot-ab (g destaca um grupo na linha do tempo)
-import { t, getLang, locale } from '../i18n.js';
-import { loadData, esc, chatButton } from '../data.js';
+import { t, getLang, locale } from '../i18n.js?v=gw-c92f238e';
+import { loadData, esc, chatButton } from '../data.js?v=gw-c92f238e';
 
 const MIN = 60000;
 const DAY = 1440 * MIN;

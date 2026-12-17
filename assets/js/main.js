@@ -1,9 +1,10 @@
-import { initUI } from './ui.js';
-import { t, getLang, setLang, applyI18n, locale } from './i18n.js';
-import { loadData, esc, moreBlock } from './data.js';
-import { trackPageView } from './analytics.js';
-import { initFavorites, initHomeFavGrid } from './favorites.js';
-import { setupSidebarSearch } from './search.js';
+import { initUI } from './ui.js?v=gw-c92f238e';
+import { t, getLang, setLang, applyI18n, locale } from './i18n.js?v=gw-c92f238e';
+import { loadData, esc, moreBlock } from './data.js?v=gw-c92f238e';
+import { trackPageView } from './analytics.js?v=gw-c92f238e';
+import { initFavorites, initHomeFavGrid } from './favorites.js?v=gw-c92f238e';
+import { setupSidebarSearch } from './search.js?v=gw-c92f238e';
+import { withVersion } from './site-version.js?v=gw-c92f238e';
 
 // a ArenaNet exige que um site de fã se identifique como "fansite" no título da aba (Content Terms of Use II.4)
 const SITE_NAME = 'Guild Wars 2 Fantasfor Wiki (fansite)';
@@ -11,18 +12,19 @@ const SITE_NAME = 'Guild Wars 2 Fantasfor Wiki (fansite)';
 // página -> função de inicialização (recebe o elemento raiz e os parâmetros da URL)
 // módulos das páginas: cada um só é baixado quando a página abre
 const pageModule = (path, name) => (...args) => import(path).then((m) => m[name](...args));
-const page_initProfessionsPage = pageModule('./pages/professions.js', 'initProfessionsPage');
-const page_initItemsPage = pageModule('./pages/items.js', 'initItemsPage');
-const page_initForgePage = pageModule('./pages/forge.js', 'initForgePage');
-const page_initEventsPage = pageModule('./pages/events.js', 'initEventsPage');
-const page_initVaultPage = pageModule('./pages/vault.js', 'initVaultPage');
-const page_initAchievementsPage = pageModule('./pages/achievements.js', 'initAchievementsPage');
-const page_initRecipesPage = pageModule('./pages/recipes.js', 'initRecipesPage');
-const page_initMapsPage = pageModule('./pages/maps.js', 'initMapsPage');
-const page_initMountsPage = pageModule('./pages/mounts.js', 'initMountsPage');
-const page_initCommandsPage = pageModule('./pages/commands.js', 'initCommandsPage');
-const page_initTpPage = pageModule('./pages/tp.js', 'initTpPage');
-const page_initMasteriesPage = pageModule('./pages/masteries.js', 'initMasteriesPage');
+const page_initProfessionsPage = pageModule('./pages/professions.js?v=gw-c92f238e', 'initProfessionsPage');
+const page_initItemsPage = pageModule('./pages/items.js?v=gw-c92f238e', 'initItemsPage');
+const page_initForgePage = pageModule('./pages/forge.js?v=gw-c92f238e', 'initForgePage');
+const page_initEventsPage = pageModule('./pages/events.js?v=gw-c92f238e', 'initEventsPage');
+const page_initVaultPage = pageModule('./pages/vault.js?v=gw-c92f238e', 'initVaultPage');
+const page_initAchievementsPage = pageModule('./pages/achievements.js?v=gw-c92f238e', 'initAchievementsPage');
+const page_initRecipesPage = pageModule('./pages/recipes.js?v=gw-c92f238e', 'initRecipesPage');
+const page_initMapsPage = pageModule('./pages/maps.js?v=gw-c92f238e', 'initMapsPage');
+const page_initMountsPage = pageModule('./pages/mounts.js?v=gw-c92f238e', 'initMountsPage');
+const page_initCommandsPage = pageModule('./pages/commands.js?v=gw-c92f238e', 'initCommandsPage');
+const page_initTpPage = pageModule('./pages/tp.js?v=gw-c92f238e', 'initTpPage');
+const page_initMasteriesPage = pageModule('./pages/masteries.js?v=gw-c92f238e', 'initMasteriesPage');
+const page_initCharacterPage = pageModule('./pages/character.js?v=gw-c92f238e', 'initCharacterPage');
 
 const PAGE_INIT = {
   profissoes: page_initProfessionsPage,
@@ -37,11 +39,12 @@ const PAGE_INIT = {
   comandos: page_initCommandsPage,
   mercado: page_initTpPage,
   maestrias: page_initMasteriesPage,
+  personagem: page_initCharacterPage,
   home: (root) => { initHomeFavGrid(); return initHome(root); } // favoritas primeiro na grade
 };
 
 async function fetchHTML(path) {
-  const r = await fetch(path, { cache: 'no-store' });
+  const r = await fetch(withVersion(path), { cache: 'no-store' });   // páginas e menu da mesma versão do main.js
   if (!r.ok) throw new Error('fetch failed');
   return await r.text();
 }

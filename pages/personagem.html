@@ -1,0 +1,35 @@
+<section class="items-page gp-page char-page">
+  <div class="items-header">
+    <h1 data-i18n="char.title">Personagem</h1>
+    <p class="items-subtitle" data-i18n="char.subtitle"></p>
+  </div>
+
+  <!-- REGRA DE SEGURANÇA: a chave fica só neste navegador (localStorage) e vai direto para api.guildwars2.com.
+       Ela nunca entra no endereço da página, nunca vai para um servidor nosso e nunca vai para o Analytics.
+       O campo não fica dentro de um <form>, para o navegador não tentar enviar nem guardar como senha. -->
+  <section class="gw-how char-how">
+    <h2 data-i18n="char.howTitle">Como funciona e é seguro?</h2>
+    <ul>
+      <li data-i18n-html="char.how1"></li>
+      <li data-i18n-html="char.how2"></li>
+      <li data-i18n-html="char.how3"></li>
+      <li data-i18n-html="char.how4"></li>
+    </ul>
+    <h3 data-i18n="char.permTitle">Permissões que a chave precisa</h3>
+    <ul class="char-perms" id="char-perms-help"></ul>
+  </section>
+
+  <div class="char-key" id="char-key">
+    <label for="char-key-input" data-i18n="char.keyLabel">Sua chave de API</label>
+    <div class="char-key-row">
+      <input type="password" id="char-key-input" class="items-search-input" autocomplete="off" autocapitalize="off" spellcheck="false"
+        placeholder="XXXXXXXX-XXXX-XXXX-XXXX-XXXXXXXXXXXXXXXXXXXX-XXXX-XXXX-XXXX-XXXXXXXXXXXX" data-i18n-aria="char.keyLabel" aria-label="Sua chave de API" />
+      <button type="button" class="guide-chip" id="char-key-show" data-i18n="char.show">Mostrar</button>
+      <button type="button" class="guide-chip is-active" id="char-key-use" data-i18n="char.use">Usar chave</button>
+      <button type="button" class="guide-chip char-key-del" id="char-key-del" data-i18n="char.delete">Apagar chave</button>
+    </div>
+    <p class="char-key-msg" id="char-key-msg" role="status" aria-live="polite"></p>
+  </div>
+
+  <div id="char-out"></div>
+</section>

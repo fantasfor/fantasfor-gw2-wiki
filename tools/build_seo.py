@@ -6,12 +6,13 @@ seção existir na busca ela precisa de um endereço próprio. Este script cria,
 por seção (profissoes.html, lendarias.html, ...) que é uma cópia do index.html com título, descrição e
 endereço canônico próprios. Ao abrir, o main.js mostra a seção certa e troca o endereço para ./#mapa.
 
-Rode depois de adicionar/renomear páginas ou mudar textos abaixo:
+Rode depois de adicionar/renomear páginas ou mudar textos abaixo, e SEMPRE antes de publicar (ele troca a versão ?v=):
     python tools/build_seo.py
 """
 from __future__ import annotations
 
 import datetime as _dt
+import hashlib
 import html
 import json
 import re
@@ -69,6 +70,9 @@ PAGES: dict[str, tuple[str, str, str]] = {
     'maestrias': ('Maestrias', 'GW2 maestrias: níveis, pontos e XP',
                   'Todas as trilhas de maestria de Guild Wars 2 por expansão: o que cada nível libera e o custo '
                   'em pontos de maestria e experiência.'),
+    'personagem': ('Personagem (chave de API)', 'GW2 personagem e conta pela chave de API',
+                   'Veja sua conta, carteira e personagens de Guild Wars 2 com a sua chave de API: equipamento, build '
+                   'e crafting. A chave fica só no seu navegador.'),
     'comandos': ('Comandos de chat', 'GW2 comandos de chat e emotes',
                  'Os comandos de chat de Guild Wars 2 explicados em português: canais, grupo, esquadrão, contatos, '
                  'informações e emotes.'),
@@ -108,13 +112,16 @@ OG_EN: dict[str, tuple[str, str]] = {
     'maestrias': ('Guild Wars 2 Masteries — Levels, Points & XP',
                   'Every GW2 mastery track by expansion: what each level unlocks and its cost in mastery points '
                   'and experience.'),
+    'personagem': ('Guild Wars 2 Character & Account Viewer (API key)',
+                   'See your GW2 account, wallet and characters with your API key: equipment, build and crafting. '
+                   'The key stays in your browser.'),
     'comandos': ('Guild Wars 2 Chat Commands & Emotes',
                  'GW2 chat commands explained: channels, party, squad, contacts, information and emotes.'),
 }
 
 PRIORITY = {'home': '1.0', 'profissoes': '0.9', 'itens': '0.9', 'forja': '0.7', 'eventos': '0.9', 'cofre': '0.8', 'conquistas': '0.8', 'receitas': '0.8',
             'mapas': '0.8', 'montarias': '0.8', 'comandos': '0.7', 'mercado': '0.8',
-            'maestrias': '0.8'}
+            'maestrias': '0.8', 'personagem': '0.6'}
 
 def page_url(page: str) -> str:
     return SITE_URL if page == 'home' else f'{SITE_URL}{page}.html'
@@ -227,6 +234,57 @@ def redirect_html(old: str, new: str, query: str) -> str:
             f'</head>\n<body><p><a href="{html.escape(target)}">{html.escape(PAGES[new][0])}</a></p></body>\n</html>\n')
 
 
+# ------------------------------------------------------------------ versão do site (?v=)
+# Quem já tinha o site aberto pode ficar com arquivos antigos no cache. Para nunca misturar um arquivo antigo com um
+# novo, TODOS levam a mesma versão no endereço: o main.js e o style.css no index.html e nas páginas de entrada, os
+# imports entre os módulos .js, os @import do CSS e (pelo assets/js/site-version.js) as páginas, o menu e os dados.
+# A versão é uma impressão digital do conteúdo (gw-xxxxxxxx): muda sozinha quando qualquer arquivo muda.
+VERSION_DIRS = ('assets/js', 'assets/css', 'pages', 'components', 'assets/data')
+JS_SPEC = re.compile(r"""(['"])(\.{1,2}/[^'"?\s]+\.js)(?:\?v=[^'"]*)?\1""")      # './x.js', '../pages/y.js'
+CSS_IMPORT = re.compile(r"""(@import\s+url\(\s*["']?)([^"')?]+\.css)(?:\?v=[^"')]*)?""")
+HTML_ASSET = re.compile(r"""((?:src|href)=["']assets/(?:js/main\.js|css/style\.css))(?:\?v=[^"']*)?""")
+
+
+def stamp(text: str, suffix: str, ver: str) -> str:
+    if suffix == '.js':
+        return JS_SPEC.sub(lambda m: f'{m[1]}{m[2]}?v={ver}{m[1]}', text)
+    if suffix == '.css':
+        return CSS_IMPORT.sub(lambda m: f'{m[1]}{m[2]}?v={ver}', text)
+    return text
+
+
+def read_raw(p: Path) -> str:
+    with open(p, encoding='utf-8', newline='') as f:   # newline='' mantém as quebras de linha do arquivo
+        return f.read()
+
+
+def site_version() -> str:
+    h = hashlib.sha1()
+    for d in VERSION_DIRS:
+        for p in sorted((ROOT / d).rglob('*')):
+            if not p.is_file():
+                continue
+            h.update(p.relative_to(ROOT).as_posix().encode())
+            if p.suffix in ('.js', '.css'):
+                h.update(stamp(read_raw(p), p.suffix, 'X').encode())   # sem a versão antiga, para não mudar à toa
+            else:
+                h.update(p.read_bytes())
+    return 'gw-' + h.hexdigest()[:8]
+
+
+def apply_version(ver: str) -> int:
+    changed = 0
+    for d, suffix in (('assets/js', '.js'), ('assets/css', '.css')):
+        for p in sorted((ROOT / d).rglob(f'*{suffix}')):
+            old = read_raw(p)
+            new = stamp(old, suffix, ver)
+            if new != old:
+                with open(p, 'w', encoding='utf-8', newline='') as f:
+                    f.write(new)
+                changed += 1
+    return changed
+
+
 def render(template: str, page: str) -> str:
     out = replace_between(template, 'SEO:START', 'SEO:END', head_block(page))
     return replace_between(out, 'PRERENDER:START', 'PRERENDER:END', prerender_block(page))
@@ -247,6 +305,13 @@ def main() -> None:
     extra = sorted(p.stem for p in (ROOT / 'pages').glob('*.html') if p.stem not in PAGES)
     if extra:
         print('Aviso: páginas sem título/descrição em PAGES (não entram no Google):', extra)
+
+    ver = site_version()
+    n = apply_version(ver)
+    template = HTML_ASSET.sub(lambda m: f'{m[1]}?v={ver}', template)
+    if template.count(f'?v={ver}') < 2:
+        raise SystemExit('index.html sem o main.js ou o style.css com ?v=')
+    print(f'Versão do site: {ver} ({n} arquivos .js/.css com a versão nova nos imports)')
 
     index.write_text(render(template, 'home'), encoding='utf-8', newline='\n')
     for page in PAGES:

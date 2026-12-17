@@ -2,9 +2,9 @@
 // Dados: assets/data/ach/index.json e ach/<categoria>.json (tools/build_gw2_pages.py). O campo "loc" de uma conquista
 // (tools/build_gw2_links.py) diz os mapas e eventos que o texto dela cita: vira o bloco "Onde fica" com links para o Mapa interativo.
 // Endereço: #conquistas?g=GRUPO&cat=CATEGORIA&q=busca&a=CONQUISTA
-import { t, tCount } from '../i18n.js';
-import { loadData, esc, normalize, gwIcon, moreBlock, fmtNum } from '../data.js';
-import { copyLinkButton } from '../share.js';
+import { t, tCount } from '../i18n.js?v=gw-c92f238e';
+import { loadData, esc, normalize, gwIcon, moreBlock, fmtNum } from '../data.js?v=gw-c92f238e';
+import { copyLinkButton } from '../share.js?v=gw-c92f238e';
 
 const FLAG_KEYS = ['Repeatable', 'Hidden', 'Daily', 'Weekly', 'Monthly'];
 
