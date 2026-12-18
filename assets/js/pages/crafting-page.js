@@ -4,11 +4,23 @@
 // preço, link para a página na wiki), preço ao vivo no Trading Post ou "obtido jogando", e o custo total por moeda.
 // No mesmo formato da Bancada de trabalho da wiki do Soulmask (produto no topo, materiais embaixo ligados por linhas).
 // Endereço: #crafting?item=30699&qty=1 (os antigos #receitas?tab=tree&item=... também chegam aqui, pelo main.js)
-import { t } from '../i18n.js?v=gw-9a98b8b3';
-import { helpTip } from '../help-tip.js?v=gw-9a98b8b3';
-import { esc, normalize, gwIcon, fmtNum } from '../data.js?v=gw-9a98b8b3';
-import { loadItemIndex } from './items.js?v=gw-9a98b8b3';
-import { loadCraft, loadVendors, itemOf, rarLabel, treeHash, costHtml, wikiUrl, wikiSearchUrl, vendorName } from '../crafting.js?v=gw-9a98b8b3';
+import { t } from '../i18n.js?v=gw-68b53015';
+import { helpTip } from '../help-tip.js?v=gw-68b53015';
+import { esc, normalize, gwIcon, fmtNum } from '../data.js?v=gw-68b53015';
+import { loadItemIndex } from './items.js?v=gw-68b53015';
+import { loadCraft, loadVendors, itemOf, rarLabel, treeHash, costHtml, wikiUrl, wikiSearchUrl, vendorName } from '../crafting.js?v=gw-68b53015';
+// "Usar o que tenho na conta": a mesma chave salva na aba Personagem e a mesma chamada segura (só api.guildwars2.com,
+// ?access_token= da própria chamada, sem cookies nem referrer). A chave nunca vai para o endereço da página.
+import { readApiKey, apiCall, errorText } from './character.js?v=gw-68b53015';
+
+// "Comprar de:" (item -> 'tp' | 'n:<grupo>:<mercador>') e "Tenho" digitado (item -> quantidade), no navegador
+const BUY_STORE = 'gw2-craft-buy';
+const HAVE_STORE = 'gw2-craft-have';
+const readJson = (k) => { try { return JSON.parse(localStorage.getItem(k)) || {}; } catch (e) { return {}; } };
+const writeJson = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) { /* modo privado */ } };
+// conta lida da API (fica na memória enquanto o site está aberto; não é guardada)
+let ACCT = null;      // { items: Map(id -> quantidade), wallet: Map('c<id>' -> valor) | null, missing: [], chars }
+let USE_ACCT = false;
 
 const MAX_DEPTH = 10;
 const DEFAULT_ITEM = 30699;                         // Bolt (lendária): o exemplo pedido
@@ -54,6 +66,40 @@ export async function initCraftingPage(root, params) {
   const choice = {};      // item -> índice da receita escolhida, ou BUY
   let current = null;
   const prices = new Map();   // preço de venda no TP (cobre) dos materiais na tela
+  const buyPick = readJson(BUY_STORE);
+  const manual = readJson(HAVE_STORE);
+  const haveOf = (id) => (manual[id] != null ? manual[id] : (USE_ACCT && ACCT?.items.get(id)) || 0);
+  let pool = null;            // o que ainda sobra do "Tenho" enquanto a árvore é montada (de cima para baixo)
+  const used = new Map();     // item -> quantos o "Tenho" cobriu
+
+  // ---------------------------------------------------------------- de quem comprar
+  const vendorOpts = (id) => (vd.v[id] || []).flatMap((grp, gi) => grp[2].map((v) => ({ key: `n:${gi}:${vendorName(v)}`, grp, who: v })));
+  const hasTp = (id) => prices.has(id) || onTp.has(id);
+  const vendorHref = (v, id) => `#comerciantes?v=${encodeURIComponent(vendorName(v))}&item=${encodeURIComponent(id)}`;
+  const coinText = (v) => {
+    const n = Math.round(v);
+    return [Math.floor(n / 10000) && `${fmtNum(Math.floor(n / 10000), 0)}g`, Math.floor((n % 10000) / 100) && `${Math.floor((n % 10000) / 100)}s`, n % 100 && `${n % 100}c`]
+      .filter(Boolean).join(' ') || '0c';
+  };
+  const curName = (c) => (typeof c === 'number' ? name(c) : vd.cur[c]?.[0] || g.cur?.[String(c).slice(1)]?.[0] || c);
+  const costText = (cost, times = 1) => cost.map(([v, c]) => {
+    const val = typeof v === 'number' ? v * times : v;
+    return c === 'c1' ? coinText(val) : `${fmtNum(val, 0)} ${curName(c)}`;
+  }).join(' + ');
+  const tpLabel = (id, n) => `Trading Post — ${prices.has(id) ? coinText(prices.get(id) * n) : t('cr.tpLive')}`;
+  // seletor "Comprar de:" quando o item tem mais de uma fonte (mercadores diferentes e/ou Trading Post)
+  function buySelect(id, n, inTree) {
+    if (typeof id !== 'number' || !n) return '';
+    const opts = vendorOpts(id);
+    if (opts.length + (hasTp(id) ? 1 : 0) < 2) return '';
+    const pick = buyPick[id] || '';
+    const html = opts.map((o) => `<option value="${esc(o.key)}"${o.key === pick ? ' selected' : ''}>${esc(`${vendorName(o.who)} — ${costText(o.grp[1], Math.ceil(n / (o.grp[0] || 1)))}`)}</option>`);
+    if (hasTp(id)) html.push(`<option value="tp"${pick === 'tp' ? ' selected' : ''}>${esc(tpLabel(id, n))}</option>`);
+    return `<label class="cr-buy"><span>${esc(t('cr.buyFrom'))}</span>
+      <select data-buy="${id}" data-n="${n}"${inTree ? ` data-group="buy${id}" data-idx="0"` : ''} aria-label="${esc(`${t('cr.buyFrom')} ${name(id)}`)}">
+        <option value="">${esc(t('cr.buyAuto'))}</option>${html.join('')}
+      </select></label>`;
+  }
 
   // escolha padrão: receita de bancada; se só houver Forja, fabrica — a não ser que um NPC venda o item
   function defaultChoice(id) {
@@ -89,6 +135,14 @@ export async function initCraftingPage(root, params) {
   function itemNode(id, qty, depth, path) {
     const isItem = typeof id === 'number';
     const { rs, ci, r } = isItem ? recipeOf(id) : { rs: [], ci: BUY };
+    // "Tenho": o que já existe na conta (ou foi digitado) cobre o nó; um intermediário que já existe não é fabricado
+    let got = 0;
+    if (pool && isItem && depth > 0 && pool.get(id) > 0) {
+      got = Math.min(pool.get(id), qty);
+      pool.set(id, pool.get(id) - got);
+      used.set(id, (used.get(id) || 0) + got);
+    }
+    const need = qty - got;
     const icon = gwIcon(it(id)[1], 'wb-icon', '', 44);
     const frame = isItem
       ? `<button type="button" class="wb-frame${r ? '' : ' wb-frame-leaf'}${rarCls(id)}" data-item-link="${esc(id)}" title="${esc(name(id))}">${icon}</button>`
@@ -104,30 +158,46 @@ export async function initCraftingPage(root, params) {
         <span class="wb-frames">${frame}</span>
         <span class="wb-name${rarCls(id)}">${esc(name(id))}</span>
         <span class="wb-n">×${esc(fmtNum(qty, 0))}</span>
-        ${r ? `<span class="wb-bench${r.src ? ' is-forge' : ''}"><span>${esc(benchName(r))}</span></span>` : ''}
+        ${got ? `<span class="cr-have">${esc(t('cr.haveN', { n: fmtNum(got, 0) }))}${need ? ` · ${esc(t('cr.missingN', { n: fmtNum(need, 0) }))}` : ''}</span>` : ''}
+        ${r && need ? `<span class="wb-bench${r.src ? ' is-forge' : ''}"><span>${esc(benchName(r))}</span></span>` : ''}
         ${tags.length ? `<span class="cr-tags">${tags.join('')}</span>` : ''}
-        ${sel}
-      </div>${expand(id, qty, depth, path)}`;
+        ${need ? sel : ''}
+        ${!r && need ? buySelect(id, need, true) : ''}
+      </div>${need ? expand(id, need, depth, path) : ''}`;
   }
 
   // ---------------------------------------------------------------- lista de compras e custo total
   function sourceOf(id, n) {
     if (typeof id !== 'number') return { kind: 'cur', cost: [[n, id]] };       // moeda pedida na receita (ex.: carma)
-    // ordem: NPC que cobra só em ouro, Trading Post, qualquer outro NPC (moedas de mapa, festivais...)
     const groups = vd.v[id] || [];
-    const npc = (grp) => {
+    const npc = (grp, who) => {
       const times = Math.ceil(n / (grp[0] || 1));
-      return { kind: 'npc', grp, times, cost: grp[1].map(([v, c]) => [typeof v === 'number' ? v * times : v, c]) };
+      return { kind: 'npc', grp, who, times, cost: grp[1].map(([v, c]) => [typeof v === 'number' ? v * times : v, c]) };
     };
+    const tp = (alt) => ({ kind: 'tp', each: prices.get(id), cost: [[prices.get(id) * n, 'c1']], alt });
+    // escolha da pessoa no "Comprar de:"
+    const pick = buyPick[id];
+    if (pick === 'tp' && prices.has(id)) return tp(null);
+    if (pick && pick.startsWith('n:')) {
+      const o = vendorOpts(id).find((x) => x.key === pick);
+      if (o) return npc(o.grp, o.who);
+    }
+    // automático: NPC que cobra só em ouro, Trading Post, qualquer outro NPC (moedas de mapa, festivais...)
     const coinGrp = groups.find((x) => x[1].every(([, c]) => c === 'c1'));
     if (coinGrp) return npc(coinGrp);
-    if (prices.has(id)) return { kind: 'tp', each: prices.get(id), cost: [[prices.get(id) * n, 'c1']], alt: groups[0] };
+    if (prices.has(id)) return tp(groups[0]);
     if (groups[0]) return npc(groups[0]);
     return { kind: 'game' };
   }
 
+  // nomes dos mercadores: abrem a ficha na aba Comerciantes (lá tem "Ver no mapa" e o link da wiki)
+  const vendorLinks = (names, total, id, max = 2) => `${names.slice(0, max).map((v) => `<a href="${esc(vendorHref(v, id))}" title="${esc(t('cr.vendSheet'))}">${esc(vendorName(v))}</a>`).join(', ')}${total > max ? ` ${esc(t('cr.vendMore', { n: total - max }))}` : ''}`;
+  const haveInput = (id) => (typeof id === 'number'
+    ? `<label class="cr-have-in"><span>${esc(t('cr.have'))}</span><input type="number" min="0" max="999999" inputmode="numeric" data-have="${id}" value="${haveOf(id) || ''}" placeholder="0" aria-label="${esc(`${t('cr.have')}: ${name(id)}`)}" /></label>`
+    : '');
+
   function renderList() {
-    const base = [...totals.entries()].sort((a, b) => (typeof a[0] === 'number' ? 0 : 1) - (typeof b[0] === 'number' ? 0 : 1)
+    const base = [...totals.entries()].filter(([, n]) => n > 0).sort((a, b) => (typeof a[0] === 'number' ? 0 : 1) - (typeof b[0] === 'number' ? 0 : 1)
       || name(a[0]).localeCompare(name(b[0])));
     const sum = new Map();   // moeda -> total
     const rows = base.map(([id, n]) => {
@@ -135,18 +205,19 @@ export async function initCraftingPage(root, params) {
       (s.cost || []).forEach(([v, c]) => { if (typeof v === 'number') sum.set(c, (sum.get(c) || 0) + v); });
       const icon = gwIcon(it(id)[1], 'wb-icon', '', 34);
       const head = `${icon}<span class="wb-name${rarCls(id)}">${esc(name(id))}</span><span class="wb-n">×${esc(fmtNum(n, 0))}</span>`;
+      const pickSel = buySelect(id, n, false);
       let src = '';
       if (s.kind === 'npc') {
         const [, , names, , total] = s.grp;
         src = `<span class="cr-src cr-src-npc"><strong>${esc(t('cr.srcNpc'))}</strong> ${costHtml(vd, gg, s.grp[1], s.times)}
-          <small>${names.slice(0, 2).map((v) => `<a href="${esc(wikiUrl(v))}" target="_blank" rel="noopener">${esc(vendorName(v))}</a>`).join(', ')}${total > 2 ? ` ${esc(t('cr.vendMore', { n: total - 2 }))}` : ''}</small></span>`;
-        if (prices.has(id)) src += `<span class="cr-src cr-src-tp"><strong>${esc(t('cr.srcTpAlso'))}</strong> ${costHtml(vd, gg, [[prices.get(id) * n, 'c1']])}</span>`;
+          <small>${s.who ? vendorLinks([s.who], 1, id) : vendorLinks(names, total, id)}</small></span>`;
+        if (!pickSel && prices.has(id)) src += `<span class="cr-src cr-src-tp"><strong>${esc(t('cr.srcTpAlso'))}</strong> ${costHtml(vd, gg, [[prices.get(id) * n, 'c1']])}</span>`;
       } else if (s.kind === 'tp') {
         src = `<span class="cr-src cr-src-tp"><strong>${esc(t('cr.srcTp'))}</strong> ${costHtml(vd, gg, s.cost)} <small>(${esc(t('cr.each'))} ${costHtml(vd, gg, [[s.each, 'c1']])})</small></span>`;
-        if (s.alt) {
+        if (!pickSel && s.alt) {
           const times = Math.ceil(n / (s.alt[0] || 1));
           src += `<span class="cr-src cr-src-npc"><strong>${esc(t('cr.srcNpcAlso'))}</strong> ${costHtml(vd, gg, s.alt[1], times)}
-            <small><a href="${esc(wikiUrl(s.alt[2][0]))}" target="_blank" rel="noopener">${esc(vendorName(s.alt[2][0]))}</a>${s.alt[4] > 1 ? ` ${esc(t('cr.vendMore', { n: s.alt[4] - 1 }))}` : ''}</small></span>`;
+            <small>${vendorLinks(s.alt[2], s.alt[4], id, 1)}</small></span>`;
         }
       } else if (s.kind === 'cur') {
         src = `<span class="cr-src">${esc(t('cr.srcCur'))}</span>`;
@@ -155,15 +226,29 @@ export async function initCraftingPage(root, params) {
       }
       return `<div class="wb-base-row">${typeof id === 'number'
         ? `<button type="button" class="wb-item" data-item-link="${esc(id)}">${head}</button>`
-        : `<span class="wb-item">${head}</span>`}${src}</div>`;
+        : `<span class="wb-item">${head}</span>`}${src}${pickSel}${haveInput(id)}</div>`;
     }).join('');
+    // ao lado de cada moeda do custo: quanto a conta tem (carteira; moedas pagas com itens: o que há no inventário)
+    const walletOf = (c) => {
+      if (typeof c === 'number') return manual[c] != null || (USE_ACCT && ACCT) ? haveOf(c) : null;
+      return USE_ACCT && ACCT?.wallet ? ACCT.wallet.get(c) || 0 : null;
+    };
     const totalsHtml = [...sum.entries()].sort((a, b) => (a[0] === 'c1' ? -1 : b[0] === 'c1' ? 1 : 0))
-      .map(([c, v]) => `<li>${costHtml(vd, gg, [[v, c]])}</li>`).join('');
+      .map(([c, v]) => {
+        const w = walletOf(c);
+        return `<li>${costHtml(vd, gg, [[v, c]])}${w != null ? ` <small class="cr-wallet${w < v ? ' is-short' : ''}">${esc(t('cr.walletHave'))} ${costHtml(vd, gg, [[w, c]])}</small>` : ''}</li>`;
+      }).join('');
     const pending = base.some(([id]) => typeof id === 'number' && !vd.v[id] && !prices.has(id) && !priced.has(id));
+    // o que o "Tenho" já cobriu (sai da lista de compras e do custo)
+    const done = [...used.entries()].filter(([, n]) => n > 0).sort((a, b) => name(a[0]).localeCompare(name(b[0])));
+    const doneHtml = done.length ? `<details class="cr-done"${done.length <= 6 ? ' open' : ''}><summary>${esc(t('cr.haveTitle', { n: done.length }))}</summary>
+        <div class="wb-base">${done.map(([id, n]) => `<div class="wb-base-row cr-done-row"><button type="button" class="wb-item" data-item-link="${esc(id)}">${gwIcon(it(id)[1], 'wb-icon', '', 34)}<span class="wb-name${rarCls(id)}">${esc(name(id))}</span><span class="wb-n">${esc(t('cr.usedN', { n: fmtNum(n, 0) }))}</span></button>${haveInput(id)}</div>`).join('')}</div>
+      </details>` : '';
     out.innerHTML = `
-      <h3 class="wb-base-title">${esc(t('cr.shopTitle'))}${helpTip('cr.shopHint')}</h3>
+      <h3 class="wb-base-title">${esc(t('cr.shopTitle'))}${helpTip('cr.shopHint cr.buyHint cr.haveHint')}</h3>
       ${totalsHtml ? `<div class="cr-total"><strong>${esc(t('cr.totalTitle'))}</strong><ul>${totalsHtml}</ul>${pending ? `<small>${esc(t('cr.pricesLoading'))}</small>` : ''}</div>` : ''}
-      <div class="wb-base">${rows}</div>`;
+      ${rows ? `<div class="wb-base">${rows}</div>` : `<p class="cr-all-have">${esc(t('cr.allHave'))}</p>`}
+      ${doneHtml}`;
   }
 
   // preços ao vivo do TP para os materiais da lista (um pedido; itens que não vendem no TP simplesmente não voltam)
@@ -178,7 +263,12 @@ export async function initCraftingPage(root, params) {
         if (r.ok || r.status === 206) (await r.json()).forEach((p) => { const v = p.sells?.unit_price || p.buys?.unit_price; if (v) prices.set(p.id, v); });
       } catch (e) { /* sem internet ou API fora: a lista fica sem preço do TP */ }
     }
-    if (main.isConnected) renderList();
+    if (!main.isConnected) return;
+    renderList();
+    // o seletor "Comprar de:" da árvore ganha o preço do TP sem redesenhar a árvore (não pula)
+    treeArea.querySelectorAll('select[data-buy] option[value="tp"]').forEach((o) => {
+      o.textContent = tpLabel(Number(o.parentElement.dataset.buy), Number(o.parentElement.dataset.n));
+    });
   }
 
   // a árvore segue o item que a pessoa mexeu: depois de redesenhar, esse controle volta ao mesmo lugar da tela
@@ -208,6 +298,10 @@ export async function initCraftingPage(root, params) {
   function render() {
     if (!current) return;
     totals.clear();
+    used.clear();
+    // "Tenho": conta (se a pessoa pediu) + o que foi digitado à mão (o digitado vale mais)
+    const haveIds = new Set([...Object.keys(manual).map(Number), ...(USE_ACCT && ACCT ? ACCT.items.keys() : [])]);
+    pool = haveIds.size ? new Map([...haveIds].map((id) => [id, haveOf(id)])) : null;
     const qty = Math.max(1, Math.min(999, Number(qtyEl.value) || 1));
     const tree = `<ul class="wb-branch wb-root"><li class="wb-node">${itemNode(current, qty, 0, new Set())}</li></ul>`;
     titleEl.textContent = name(current);
@@ -291,8 +385,101 @@ export async function initCraftingPage(root, params) {
   qtyEl.addEventListener('input', () => { render(); syncUrl(); });
   main.addEventListener('change', (e) => {
     const s = e.target.closest('[data-alt]');
-    if (s) { setAnchor(s); choice[s.dataset.alt] = Number(s.value); render(); }
+    if (s) { setAnchor(s); choice[s.dataset.alt] = Number(s.value); render(); return; }
+    const b = e.target.closest('[data-buy]');
+    if (b) {
+      setAnchor(b);   // só vale na árvore (na lista de compras não há o que seguir)
+      if (b.value) buyPick[b.dataset.buy] = b.value; else delete buyPick[b.dataset.buy];
+      writeJson(BUY_STORE, buyPick);
+      render();
+      return;
+    }
+    const h = e.target.closest('[data-have]');
+    if (h) {
+      const v = h.value.trim();
+      if (v === '') delete manual[h.dataset.have]; else manual[h.dataset.have] = Math.max(0, Math.floor(Number(v) || 0));
+      writeJson(HAVE_STORE, manual);
+      render();
+    }
   });
+
+  // ---------------------------------------------------------------- "Usar o que tenho na conta"
+  const acctEl = document.createElement('div');
+  acctEl.className = 'cr-acct';
+  out.before(acctEl);
+  let acctBusy = false;
+  let acctErr = '';
+  const PERM_NAMES = { inventories: 'inventories', characters: 'characters', wallet: 'wallet' };
+  function renderAcct() {
+    const hasKey = !!readApiKey();
+    const manualN = Object.keys(manual).length;
+    let body;
+    if (acctBusy) body = `<p class="cr-acct-msg">${esc(t('cr.acctLoading'))}</p>`;
+    else if (USE_ACCT && ACCT) {
+      body = `<p class="cr-acct-msg is-ok">${esc(t('cr.acctOk', { n: fmtNum(ACCT.items.size, 0), c: fmtNum(ACCT.chars, 0) }))}</p>
+        ${ACCT.missing.length ? `<p class="cr-acct-msg is-warn">${esc(t('cr.acctMissing', { p: ACCT.missing.map((p) => PERM_NAMES[p]).join(', ') }))}</p>` : ''}
+        <span class="cr-acct-btns"><button type="button" class="guide-chip" data-acct="load">${esc(t('cr.acctReload'))}</button><button type="button" class="guide-chip" data-acct="off">${esc(t('cr.acctOff'))}</button></span>`;
+    } else {
+      body = `<button type="button" class="guide-chip cr-acct-go" data-acct="${hasKey ? 'load' : 'key'}">${esc(t('cr.acctUse'))}</button>
+        ${hasKey ? '' : `<p class="cr-acct-msg">${esc(t('cr.acctNoKey'))}</p>`}`;
+    }
+    acctEl.innerHTML = `<h3 class="wb-base-title">${esc(t('cr.acctTitle'))}${helpTip('cr.acctHint1 cr.acctHint2 cr.acctHint3')}</h3>
+      ${body}
+      ${acctErr ? `<p class="cr-acct-msg is-warn">${esc(acctErr)}</p>` : ''}
+      ${manualN ? `<button type="button" class="cr-acct-clear" data-acct="clear">${esc(t('cr.haveClear', { n: manualN }))}</button>` : ''}`;
+  }
+  async function loadAccount() {
+    const key = readApiKey();
+    if (!key) { location.hash = '#personagem'; return; }   // a chave só é pedida na aba Personagem
+    acctBusy = true; acctErr = ''; renderAcct();
+    try {
+      const perms = new Set((await apiCall('tokeninfo', key)).permissions || []);
+      const items = new Map();
+      const add = (s) => { if (s && s.id && s.count) items.set(s.id, (items.get(s.id) || 0) + s.count); };
+      let chars = 0;
+      let wallet = null;
+      const jobs = [];
+      if (perms.has('inventories')) {
+        jobs.push(apiCall('account/materials', key).then((l) => l.forEach(add)),
+          apiCall('account/bank', key).then((l) => l.forEach(add)),
+          apiCall('account/inventory', key).then((l) => l.forEach(add)));
+        if (perms.has('characters')) {
+          jobs.push(apiCall('characters?ids=all', key).then((l) => {
+            chars = l.length;
+            l.forEach((ch) => (ch.bags || []).forEach((bag) => (bag?.inventory || []).forEach(add)));
+          }));
+        }
+      }
+      if (perms.has('wallet')) {
+        jobs.push(apiCall('account/wallet', key).then((l) => { wallet = new Map(l.map((w) => [`c${w.id}`, w.value])); }));
+      }
+      await Promise.all(jobs);
+      ACCT = { items, wallet, chars, missing: ['inventories', 'characters', 'wallet'].filter((p) => !perms.has(p)) };
+      USE_ACCT = true;
+    } catch (e) {
+      acctErr = errorText(e);
+    }
+    acctBusy = false;
+    if (!main.isConnected) return;
+    renderAcct();
+    delete treeArea.dataset.item;   // a árvore mudou de tamanho: volta a centrar no produto
+    render();
+  }
+  acctEl.addEventListener('click', (e) => {
+    const b = e.target.closest('[data-acct]');
+    if (!b || acctBusy) return;
+    const a = b.dataset.acct;
+    if (a === 'key') location.hash = '#personagem';
+    else if (a === 'load') loadAccount();
+    else if (a === 'off') { USE_ACCT = false; renderAcct(); delete treeArea.dataset.item; render(); }
+    else if (a === 'clear') {
+      Object.keys(manual).forEach((k) => delete manual[k]);
+      writeJson(HAVE_STORE, manual);
+      renderAcct();
+      render();
+    }
+  });
+  renderAcct();
 
   // arrastar a árvore com o mouse, como num mapa (no celular o dedo já rola a área sozinho).
   // Só vira arrasto depois de mover alguns pixels; assim clicar num item continua normal.

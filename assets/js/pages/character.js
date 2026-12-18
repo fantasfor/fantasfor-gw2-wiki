@@ -8,11 +8,11 @@
 // - as mensagens de erro nunca mostram o endereço da chamada, só o código de erro;
 // - o nome do personagem escolhido também não vai para o endereço da página.
 // Chaves do GW2 só leem dados: não dá para gastar, vender ou mudar nada na conta com elas.
-import { t, tCount, locale } from '../i18n.js?v=gw-9a98b8b3';
-import { esc, fmtNum, gwIcon, loadData, skillCard } from '../data.js?v=gw-9a98b8b3';
-import { coins } from './tp.js?v=gw-9a98b8b3';
-import { regionLabel } from './masteries.js?v=gw-9a98b8b3';
-import { openItemModal } from '../crafting.js?v=gw-9a98b8b3';
+import { t, tCount, locale } from '../i18n.js?v=gw-68b53015';
+import { esc, fmtNum, gwIcon, loadData, skillCard } from '../data.js?v=gw-68b53015';
+import { coins } from './tp.js?v=gw-68b53015';
+import { regionLabel } from './masteries.js?v=gw-68b53015';
+import { openItemModal } from '../crafting.js?v=gw-68b53015';
 
 const API = 'https://api.guildwars2.com/v2/';
 const KEY_STORE = 'gw2-api-key';
@@ -79,6 +79,9 @@ export function errorText(e) {
   if (e.status >= 500) return t('char.err.down');
   return t('char.err.generic');
 }
+
+// usados pelo Crafting ("Usar o que tenho na conta"): a mesma chave salva aqui e a mesma chamada segura
+export { readKey as readApiKey, call as apiCall };
 
 const fmtHours = (sec) => t('char.hours', { n: fmtNum(Math.floor((sec || 0) / 3600), 0) });
 const fmtDate = (iso) => { try { return new Date(iso).toLocaleDateString(locale()); } catch (e) { return ''; } };

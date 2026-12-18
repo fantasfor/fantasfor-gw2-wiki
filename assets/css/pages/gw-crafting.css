@@ -238,3 +238,115 @@ a.itm-tag-craft:focus-visible {
   align-items: center;
   flex-wrap: wrap;
 }
+
+/* "Comprar de:", "Tenho" e "Minha conta" */
+.cr-buy {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 6px;
+  font-size: 0.76rem;
+  color: var(--muted);
+}
+
+.cr-buy select {
+  width: 100%;
+  max-width: 100%;
+  min-width: 0;
+  padding: 2px 4px;
+  border: 1px solid #3a3d40;
+  font-size: 0.76rem;
+}
+
+.wb-card .cr-buy {
+  justify-content: center;
+}
+
+.wb-card .cr-buy select {
+  width: auto;
+  max-width: 220px;
+}
+
+.cr-have {
+  padding: 1px 6px;
+  border: 1px solid #2f5a3a;
+  background: #142a1a;
+  color: #8fe0a4;
+  font-size: 0.74rem;
+}
+
+.cr-have-in {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 0.76rem;
+  color: var(--muted);
+}
+
+.cr-have-in input {
+  width: 80px;
+  padding: 2px 4px;
+  border: 1px solid #3a3d40;
+  background: #191a1a;
+  color: var(--text);
+}
+
+.cr-wallet {
+  display: block;
+  padding-left: 12px;
+  color: #8fe0a4;
+}
+
+.cr-wallet.is-short {
+  color: #f08a84;
+}
+
+.cr-acct {
+  display: grid;
+  gap: 6px;
+  margin-bottom: 10px;
+}
+
+.cr-acct-btns {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.cr-acct-msg {
+  margin: 0;
+  color: var(--muted);
+  font-size: 0.8rem;
+}
+
+.cr-acct-msg.is-ok {
+  color: #8fe0a4;
+}
+
+.cr-acct-msg.is-warn {
+  color: #f2c94c;
+}
+
+.cr-acct-clear {
+  justify-self: start;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: #ecd760;
+  font-size: 0.76rem;
+  text-decoration: underline;
+  cursor: pointer;
+}
+
+.cr-done {
+  margin-top: 10px;
+}
+
+.cr-done summary {
+  cursor: pointer;
+  color: #8fe0a4;
+}
+
+.cr-all-have {
+  color: #8fe0a4;
+}
