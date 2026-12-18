@@ -4,10 +4,10 @@
 // preço, link para a página na wiki), preço ao vivo no Trading Post ou "obtido jogando", e o custo total por moeda.
 // No mesmo formato da Bancada de trabalho da wiki do Soulmask (produto no topo, materiais embaixo ligados por linhas).
 // Endereço: #crafting?item=30699&qty=1 (os antigos #receitas?tab=tree&item=... também chegam aqui, pelo main.js)
-import { t } from '../i18n.js?v=gw-35c293f3';
-import { esc, normalize, gwIcon, fmtNum } from '../data.js?v=gw-35c293f3';
-import { loadItemIndex } from './items.js?v=gw-35c293f3';
-import { loadCraft, loadVendors, itemOf, rarLabel, treeHash, costHtml, wikiUrl, wikiSearchUrl, vendorName } from '../crafting.js?v=gw-35c293f3';
+import { t } from '../i18n.js?v=gw-4fc1bf8a';
+import { esc, normalize, gwIcon, fmtNum } from '../data.js?v=gw-4fc1bf8a';
+import { loadItemIndex } from './items.js?v=gw-4fc1bf8a';
+import { loadCraft, loadVendors, itemOf, rarLabel, treeHash, costHtml, wikiUrl, wikiSearchUrl, vendorName } from '../crafting.js?v=gw-4fc1bf8a';
 
 const MAX_DEPTH = 10;
 const DEFAULT_ITEM = 30699;                         // Bolt (lendária): o exemplo pedido
@@ -189,13 +189,18 @@ export async function initCraftingPage(root, params) {
     titleEl.textContent = name(current);
     titleEl.className = rarCls(current).trim();
     hintEl.textContent = t('cr.treeHint');
+    // mesma árvore (trocou receita, opção ou quantidade): guarda a posição para não pular de volta ao centro
+    const sc0 = treeArea.querySelector('.wb-tree-scroll');
+    const keep = sc0 && treeArea.dataset.item === String(current) ? { l: sc0.scrollLeft, t: sc0.scrollTop, y: window.scrollY } : null;
+    treeArea.dataset.item = String(current);
     treeArea.innerHTML = `<div class="wb-tree-scroll"><div class="wb-tree">${tree}</div></div>`;
     renderList();
     fetchPrices();
     fitHeight();
     const sc = treeArea.querySelector('.wb-tree-scroll');
     applyTreeZoom(sc);
-    if (sc) sc.scrollLeft = (sc.scrollWidth - sc.clientWidth) / 2;   // árvore larga começa centrada no produto
+    if (sc && keep) { sc.scrollLeft = keep.l; sc.scrollTop = keep.t; window.scrollTo(window.scrollX, keep.y); }
+    else if (sc) sc.scrollLeft = (sc.scrollWidth - sc.clientWidth) / 2;   // item novo começa centrado no produto
   }
 
   // roda do mouse sobre a árvore = zoom (aproxima/afasta no ponto do cursor), como no mapa

@@ -1,7 +1,7 @@
 // Acesso aos dados do jogo (assets/data/*.json gerados por tools/build_gw2_data.py a partir da API oficial do GW2)
 // e peças compartilhadas pelas páginas (ícones, cartão de habilidade/trait, "Mostrar mais", copiar código do chat).
-import { t, locale } from './i18n.js?v=gw-35c293f3';
-import { withVersion } from './site-version.js?v=gw-35c293f3';
+import { t, locale } from './i18n.js?v=gw-4fc1bf8a';
+import { withVersion } from './site-version.js?v=gw-4fc1bf8a';
 
 const cache = {};
 
