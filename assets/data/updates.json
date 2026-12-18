@@ -64,7 +64,8 @@
         "Montarias no mesmo jeito da página \"Domesticáveis e montarias\" da wiki do Soulmask: lista à esquerda e ficha à direita, com como conseguir, habilidades, as maestrias de cada montaria e as skins",
         "A aba Lendárias agora fica dentro de Itens (atalho \"Arsenal Lendário\"); os links antigos continuam funcionando",
         "A janela do item, aberta também pelas Receitas, agora mostra a ficha completa do item",
-        "O endereço antigo \"lendarias.html\" continua funcionando e leva para Itens, já filtrado no Arsenal Lendário"
+        "O endereço antigo \"lendarias.html\" continua funcionando e leva para Itens, já filtrado no Arsenal Lendário",
+        "Em todas as páginas, as explicações de uso (caixas \"Como funciona\", \"Digite o nome do item...\", \"Leia de baixo para cima...\" e outras) viraram um \"?\" ao lado do título ou do campo: passe o mouse, use o Tab ou toque nele para ler"
       ],
       "fixed": [
         "Ao clicar num resultado da busca, a página às vezes abria vazia",
@@ -133,7 +134,8 @@
         "Mounts now work like the \"Tameables & mounts\" page of the Soulmask wiki: list on the left and a sheet on the right, with how to get it, skills, each mount's masteries and skins",
         "The Legendaries tab now lives inside Items (\"Legendary Armory\" shortcut); old links still work",
         "The item window, also opened from Recipes, now shows the full item sheet",
-        "The old \"lendarias.html\" address still works and goes to Items, already filtered to the Legendary Armory"
+        "The old \"lendarias.html\" address still works and goes to Items, already filtered to the Legendary Armory",
+        "On every page, the how-to texts (\"How it works\" boxes, \"Type the item name...\", \"Read from the bottom up...\" and others) became a \"?\" next to the title or field: hover, tab to it or tap it to read"
       ],
       "fixed": [
         "Clicking a search result sometimes opened an empty page",

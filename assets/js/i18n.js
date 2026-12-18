@@ -14,6 +14,7 @@ const STRINGS = {
     'site.loading': 'Carregando...',
     'site.lang': 'Idioma',
     'site.otherWikis': 'Outras wikis:',
+    'site.help': 'Ajuda',
 
     'nav.intro': 'Introdução',
     'nav.info': 'Informações',
@@ -853,7 +854,7 @@ const STRINGS = {
     'char.title': 'Personagem',
     'char.subtitle': 'Cole a sua chave de API do Guild Wars 2 para ver a sua conta, a carteira e os seus personagens, com equipamento, build e crafting.',
     'char.howTitle': 'Como funciona e é seguro?',
-    'char.how1': 'Crie uma chave em <strong>account.arena.net</strong>, na parte <strong>Applications</strong> (Aplicativos), marque as permissões abaixo e copie a chave.',
+    'char.how1': 'Crie uma chave em <strong>account.arena.net</strong>, na parte <strong>Applications</strong> (Aplicativos), marque as permissões (a lista está no <strong>?</strong> ao lado de "Sua chave de API") e copie a chave.',
     'char.how2': 'A chave fica <strong>só neste navegador</strong> e vai direto para a API oficial da ArenaNet (api.guildwars2.com). Ela não passa por nenhum servidor nosso, não vai para o Analytics e não aparece no endereço da página.',
     'char.how3': 'Chaves de API do GW2 <strong>só leem dados</strong>: com elas não dá para gastar, vender, mudar senha nem mexer em nada da conta.',
     'char.how4': 'O botão <strong>Apagar chave</strong> tira a chave deste navegador. Se quiser cancelar de vez, apague a chave também no site da ArenaNet.',
@@ -1284,6 +1285,7 @@ const STRINGS = {
     'site.loading': 'Loading...',
     'site.lang': 'Language',
     'site.otherWikis': 'Other wikis:',
+    'site.help': 'Help',
 
     'nav.intro': 'Introduction',
     'nav.info': 'Information',
@@ -2072,7 +2074,7 @@ const STRINGS = {
     'char.title': 'Character',
     'char.subtitle': 'Paste your Guild Wars 2 API key to see your account, wallet and characters, with equipment, build and crafting.',
     'char.howTitle': 'How does it work, and is it safe?',
-    'char.how1': 'Create a key at <strong>account.arena.net</strong>, under <strong>Applications</strong>, tick the permissions below and copy the key.',
+    'char.how1': 'Create a key at <strong>account.arena.net</strong>, under <strong>Applications</strong>, tick the permissions (the list is in the <strong>?</strong> next to "Your API key") and copy the key.',
     'char.how2': 'The key stays <strong>only in this browser</strong> and goes straight to the official ArenaNet API (api.guildwars2.com). It never goes through any server of ours, never goes to Analytics and never shows in the page address.',
     'char.how3': 'GW2 API keys <strong>can only read data</strong>: they cannot spend, sell, change your password or change anything on your account.',
     'char.how4': 'The <strong>Delete key</strong> button removes the key from this browser. To revoke it for good, also delete it on the ArenaNet site.',

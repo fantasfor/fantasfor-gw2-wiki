@@ -1,25 +1,15 @@
 <section class="items-page gp-page cr-page">
   <div class="items-header">
-    <h1 data-i18n="cr.title">Crafting</h1>
+    <h1><span data-i18n="cr.title">Crafting</span><button type="button" class="help-tip" aria-label="Ajuda" data-i18n-aria="site.help" data-tip-title="cr.howTitle" data-tip-key="cr.how1 cr.how2 cr.how3" aria-expanded="false">?</button></h1>
     <p class="items-subtitle" data-i18n="cr.subtitle"></p>
   </div>
-
-  <section class="gw-how">
-    <h2 data-i18n="cr.howTitle">Como funciona</h2>
-    <ul>
-      <li data-i18n-html="cr.how1"></li>
-      <li data-i18n-html="cr.how2"></li>
-      <li data-i18n-html="cr.how3"></li>
-    </ul>
-  </section>
 
   <!-- árvore de fabricação (bancada + Mystic Forge): à esquerda busca, quantidade e lista de compras;
        à direita a árvore. No PC cabe na tela; no celular empilha -->
   <div id="wb-main" class="wb-layout cr-layout">
     <aside class="guide-tool wb-side" aria-labelledby="wb-pick-title">
       <div>
-        <h2 id="wb-pick-title" data-i18n="wb.pickTitle">Qual item você quer fabricar?</h2>
-        <p class="wb-side-hint" data-i18n="cr.pickHint"></p>
+        <h2 id="wb-pick-title"><span data-i18n="wb.pickTitle">Qual item você quer fabricar?</span><button type="button" class="help-tip" aria-label="Ajuda" data-i18n-aria="site.help" data-tip-key="cr.pickHint" aria-expanded="false">?</button></h2>
       </div>
       <div class="wb-pick">
         <input type="search" id="wb-search" class="items-search-input" autocomplete="off" placeholder="Ex.: Bolt" data-i18n-placeholder="cr.searchPh" aria-label="Item" />
@@ -33,7 +23,7 @@
     <section class="guide-tool wb-tree-box" aria-labelledby="wb-tree-title">
       <div class="wb-tree-head">
         <h2 id="wb-tree-title"></h2>
-        <p id="wb-hint" class="wb-side-hint"></p>
+        <button type="button" id="wb-hint" class="help-tip" hidden aria-label="Ajuda" data-i18n-aria="site.help" data-tip-key="cr.treeHint" aria-expanded="false">?</button>
       </div>
       <div id="wb-tree-area" aria-live="polite">
         <p class="wb-empty" data-i18n="site.loading">Carregando...</p>

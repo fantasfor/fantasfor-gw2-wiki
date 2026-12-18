@@ -3,10 +3,11 @@
 // crafting diário. Dados: assets/data/extra/pve/*.json (tools/build_gw2_extra.py, API oficial). As missões
 // (quests.json, ~600 KB) só são baixadas na aba História.
 // Endereço: #historia?tab=story&season=<id>&q=busca  ·  #historia?tab=dungeons|raids|open
-import { t } from '../i18n.js?v=gw-4fc1bf8a';
-import { loadData, esc, normalize, chatButton } from '../data.js?v=gw-4fc1bf8a';
-import { openItemModal } from '../crafting.js?v=gw-4fc1bf8a';
-import { loadItemIndex } from './items.js?v=gw-4fc1bf8a';
+import { t } from '../i18n.js?v=gw-6be6a452';
+import { helpTip } from '../help-tip.js?v=gw-6be6a452';
+import { loadData, esc, normalize, chatButton } from '../data.js?v=gw-6be6a452';
+import { openItemModal } from '../crafting.js?v=gw-6be6a452';
+import { loadItemIndex } from './items.js?v=gw-6be6a452';
 
 const TABS = ['story', 'dungeons', 'raids', 'open'];
 const tr = (key, fallback) => { const s = t(key); return s === key ? fallback : s; };
@@ -133,8 +134,7 @@ export async function initHistoryPage(root, params) {
     const itemByName = new Map(idx.r.map((r) => [loose(r[1]), r[0]]));
     const evLink = (cat) => `<a class="guide-chip hist-ev" href="#eventos?cat=${esc(cat || 'all')}">${esc(t('hist.seeTimes'))}</a>`;
     main.innerHTML = `
-      <section class="guide-tool hist-sec"><h2 class="hist-h2">${esc(t('hist.worldBosses'))}</h2>
-        <p class="hist-desc">${esc(t('hist.worldBossesHint'))}</p>
+      <section class="guide-tool hist-sec"><h2 class="hist-h2">${esc(t('hist.worldBosses'))}${helpTip('hist.worldBossesHint')}</h2>
         <div class="hist-cards">${bosses.map((id) => {
           const s = findBoss(id);
           return `<article class="hist-card hist-boss"><h3 class="hist-h3">${esc(s?.name || humanize(id))}</h3>
@@ -142,15 +142,13 @@ export async function initHistoryPage(root, params) {
               <div class="hist-actions">${s.wp ? chatButton(s.wp, 'Waypoint') : ''}${evLink(s.cat)}</div>` : `<div class="hist-actions">${evLink('all')}</div>`}
           </article>`;
         }).join('')}</div></section>
-      <section class="guide-tool hist-sec"><h2 class="hist-h2">${esc(t('hist.mapChests'))}</h2>
-        <p class="hist-desc">${esc(t('hist.mapChestsHint'))}</p>
+      <section class="guide-tool hist-sec"><h2 class="hist-h2">${esc(t('hist.mapChests'))}${helpTip('hist.mapChestsHint')}</h2>
         <ul class="hist-chests">${chests.map((id) => {
           const g = findMap(id);
           const map = g?.zone || humanize(id.replace(/_heros_choice_chest$/, ''));
           return `<li><span>${esc(map)}</span>${g ? `<a href="#eventos?cat=${esc(g.cat)}">${esc(t('hist.seeMeta'))}</a>` : ''}</li>`;
         }).join('')}</ul></section>
-      <section class="guide-tool hist-sec"><h2 class="hist-h2">${esc(t('hist.daily'))}</h2>
-        <p class="hist-desc">${esc(t('hist.dailyHint'))}</p>
+      <section class="guide-tool hist-sec"><h2 class="hist-h2">${esc(t('hist.daily'))}${helpTip('hist.dailyHint')}</h2>
         <ul class="hist-chests">${daily.map((id) => {
           const item = itemByName.get(loose(humanize(id)));
           return `<li>${item ? `<button type="button" class="hist-item" data-item-id="${item}">${esc(humanize(id))}</button>` : `<span>${esc(humanize(id))}</span>`}</li>`;

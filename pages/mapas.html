@@ -1,6 +1,6 @@
 <section class="map-page gw-map-page">
   <header class="map-header">
-    <h1 data-i18n="maps.title">Mapa interativo</h1>
+    <h1><span data-i18n="maps.title">Mapa interativo</span><button type="button" class="help-tip" aria-label="Ajuda" data-i18n-aria="site.help" data-tip-title="maps.howTitle" data-tip-key="maps.how1 maps.how2 maps.how3" aria-expanded="false">?</button></h1>
     <p class="map-subtitle" data-i18n="maps.subtitle"></p>
   </header>
 
@@ -15,15 +15,8 @@
       <h2 class="map-side-title" data-i18n="maps.layers">Marcadores</h2>
       <div class="map-layers" id="map-layers"></div>
 
-      <h2 class="map-side-title" data-i18n="maps.current">Mapa escolhido</h2>
-      <div class="map-info" id="map-info"><p class="map-hint" data-i18n="maps.pickHint">Clique num mapa ou busque pelo nome.</p></div>
-
-      <h2 class="map-side-title" data-i18n="maps.howTitle">Completar mapas</h2>
-      <ul class="map-how">
-        <li data-i18n-html="maps.how1"></li>
-        <li data-i18n-html="maps.how2"></li>
-        <li data-i18n-html="maps.how3"></li>
-      </ul>
+      <h2 class="map-side-title"><span data-i18n="maps.current">Mapa escolhido</span><button type="button" class="help-tip" aria-label="Ajuda" data-i18n-aria="site.help" data-tip-key="maps.pickHint" aria-expanded="false">?</button></h2>
+      <div class="map-info" id="map-info"></div>
     </aside>
     <div class="map-canvas" id="map-canvas" aria-label="Mapa de Tyria" data-i18n-aria="maps.title"></div>
   </div>

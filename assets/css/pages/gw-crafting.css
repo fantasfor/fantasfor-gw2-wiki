@@ -231,3 +231,10 @@ a.itm-tag-craft:hover,
 a.itm-tag-craft:focus-visible {
   background: rgba(236, 215, 96, 0.12);
 }
+
+/* título da árvore com o "?" da explicação ao lado */
+.cr-page .wb-tree-head {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+}

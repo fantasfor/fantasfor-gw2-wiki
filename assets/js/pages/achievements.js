@@ -4,9 +4,10 @@
 // Títulos: botão extra "Títulos" (g=titles) com todos os títulos e a conquista que dá cada um
 // (assets/data/extra/extras/titles-full.json, de tools/build_gw2_extra.py paginas).
 // Endereço: #conquistas?g=GRUPO&cat=CATEGORIA&q=busca&a=CONQUISTA  ·  #conquistas?g=titles&q=busca
-import { t, tCount } from '../i18n.js?v=gw-4fc1bf8a';
-import { loadData, esc, normalize, gwIcon, moreBlock, fmtNum } from '../data.js?v=gw-4fc1bf8a';
-import { copyLinkButton } from '../share.js?v=gw-4fc1bf8a';
+import { t, tCount } from '../i18n.js?v=gw-6be6a452';
+import { helpTip } from '../help-tip.js?v=gw-6be6a452';
+import { loadData, esc, normalize, gwIcon, moreBlock, fmtNum } from '../data.js?v=gw-6be6a452';
+import { copyLinkButton } from '../share.js?v=gw-6be6a452';
 
 const FLAG_KEYS = ['Repeatable', 'Hidden', 'Daily', 'Weekly', 'Monthly'];
 
@@ -106,7 +107,7 @@ export async function initAchievementsPage(root, params) {
   }
 
   function titlesList() {
-    headEl.innerHTML = `<div><h2>${esc(t('ach.titles'))}</h2><p>${esc(t('ach.titlesHint'))}</p></div>`;
+    headEl.innerHTML = `<div><h2>${esc(t('ach.titles'))}${helpTip('ach.titlesHint')}</h2></div>`;
     const words = normalize(input.value).split(/\s+/).filter(Boolean);
     const shown = titles.filter((x) => words.every((w) => x.hay.includes(w)));
     count.textContent = tCount('ach.titleCount', shown.length);

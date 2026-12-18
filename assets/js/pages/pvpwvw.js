@@ -2,8 +2,9 @@
 // e ranks do WvW. Dados: assets/data/extra/pvpwvw/*.json (tools/build_gw2_extra.py, API oficial).
 // O mapa do WvW é um desenho (SVG) com os objetivos nas coordenadas da API.
 // Endereço: #pvp-wvw?tab=amulets|ranks|seasons|heroes|map|upgrades|abilities|wvwranks&m=Center
-import { t, locale } from '../i18n.js?v=gw-4fc1bf8a';
-import { loadData, esc, gwIcon, iconUrl, chatButton, fmtNum } from '../data.js?v=gw-4fc1bf8a';
+import { t, locale } from '../i18n.js?v=gw-6be6a452';
+import { helpLine } from '../help-tip.js?v=gw-6be6a452';
+import { loadData, esc, gwIcon, iconUrl, chatButton, fmtNum } from '../data.js?v=gw-6be6a452';
 
 const TABS = ['amulets', 'ranks', 'seasons', 'heroes', 'map', 'upgrades', 'abilities', 'wvwranks'];
 const MAPS = ['Center', 'RedHome', 'BlueHome', 'GreenHome', 'EdgeOfTheMists'];
@@ -33,7 +34,7 @@ export async function initPvpWvwPage(root, params) {
   // ---------------------------------------------------------------- PvP
   async function amulets() {
     const list = await load('pvp-amulets');
-    return `<p class="hist-desc">${esc(t('pw.amuletsHint'))}</p>
+    return `${helpLine('pw.amuletsHint')}
       <div class="hist-cards">${list.map((a) => `<article class="hist-card pw-card">
         <header class="pw-head">${gwIcon(a.icon, 'pw-icon', '', 40)}<h2 class="hist-h3">${esc(a.name)}</h2></header>
         <ul class="pw-attrs">${Object.entries(a.attr || {}).sort((x, y) => y[1] - x[1]).map(([k, v]) => `<li><span>${esc(tr(`attr.${k}`, k))}</span><b>+${esc(fmtNum(v, 0))}</b></li>`).join('')}</ul>
@@ -42,7 +43,7 @@ export async function initPvpWvwPage(root, params) {
 
   async function ranks() {
     const list = await load('pvp-ranks');
-    return `<p class="hist-desc">${esc(t('pw.ranksHint'))}</p>
+    return `${helpLine('pw.ranksHint')}
       <div class="hist-cards">${list.map((r) => `<article class="hist-card pw-card">
         <header class="pw-head">${gwIcon(r.icon, 'pw-icon', '', 48)}<div><h2 class="hist-h3">${esc(r.name)}</h2>
           <small class="pw-muted">${esc(t('pw.rankRange', { a: r.min, b: r.max }))}</small></div></header>
@@ -52,7 +53,7 @@ export async function initPvpWvwPage(root, params) {
   async function seasons() {
     const list = await load('pvp-seasons');
     const now = Date.now();
-    return `<p class="hist-desc">${esc(t('pw.seasonsHint'))}</p>
+    return `${helpLine('pw.seasonsHint')}
       <div class="hist-list">${list.map((s) => {
         const live = s.active || (Date.parse(s.start) <= now && now <= Date.parse(s.end));
         return `<details class="hist-story"${live ? ' open' : ''}>
@@ -65,7 +66,7 @@ export async function initPvpWvwPage(root, params) {
   async function heroes() {
     const list = await load('pvp-heroes');
     const bar = (k, v) => `<li><span>${esc(t(`pw.stat.${k}`))}</span><span class="pw-bar" aria-label="${v}/5">${'<i></i>'.repeat(v)}${'<i class="off"></i>'.repeat(Math.max(0, 5 - v))}</span></li>`;
-    return `<p class="hist-desc">${esc(t('pw.heroesHint'))}</p>
+    return `${helpLine('pw.heroesHint')}
       <div class="hist-cards">${list.map((h) => `<article class="hist-card pw-card">
         <header class="pw-head">${gwIcon((h.skins || []).find((x) => x.default)?.icon || h.overlay, 'pw-icon', '', 56)}<div><h2 class="hist-h3">${esc(h.name)}</h2><small class="pw-muted">${esc(h.type || '')}</small></div></header>
         ${h.desc ? `<p class="hist-desc">${esc(h.desc)}</p>` : ''}
@@ -124,7 +125,7 @@ export async function initPvpWvwPage(root, params) {
         ${types.map((x) => `<button type="button" class="guide-chip" data-type="${x}" aria-pressed="${x === typeSel}"><i class="pw-dot" style="background:${TYPE_COLOR[x]}"></i>${esc(typeLabel(x))}</button>`).join('')}
       </div>
       <div class="pw-map" id="pw-map">${svg || `<p class="hist-desc">${esc(t('pw.noCoords'))}</p>`}</div>
-      <p class="hist-desc">${esc(t('pw.mapHint'))}</p>
+      ${helpLine('pw.mapHint')}
       <ul class="hist-chests pw-objs">${onMap.map((o) => `<li id="obj-${esc(o.id)}">
           <span class="pw-obj-name"><i class="pw-dot" style="background:${TYPE_COLOR[o.type] || '#999'}"></i>${o.coord ? `<button type="button" class="hist-item" data-obj="${esc(o.id)}">${esc(o.name)}</button>` : esc(o.name)} <small class="pw-muted">${esc(typeLabel(o.type))}</small></span>
           ${o.chat ? chatButton(o.chat, t('pw.copyLink')) : ''}
@@ -154,7 +155,7 @@ export async function initPvpWvwPage(root, params) {
     });
     const trees = [...seen.values()].filter((x) => x.types.size)
       .sort((a, b) => Math.min(...[...a.types].map((x) => TYPE_ORDER.indexOf(x))) - Math.min(...[...b.types].map((x) => TYPE_ORDER.indexOf(x))));
-    return `<p class="hist-desc">${esc(t('pw.upgradesHint'))}</p>
+    return `${helpLine('pw.upgradesHint')}
       <div class="hist-list">${trees.map(({ u, types }) => `<section class="guide-tool hist-sec">
         <h2 class="hist-h2">${esc([...types].sort((a, b) => TYPE_ORDER.indexOf(a) - TYPE_ORDER.indexOf(b)).map(typeLabel).join(', '))}</h2>
         <div class="hist-cards">${u.tiers.map((tier, i) => `<article class="hist-card">
@@ -166,7 +167,7 @@ export async function initPvpWvwPage(root, params) {
 
   async function abilities() {
     const list = await load('wvw-abilities');
-    return `<p class="hist-desc">${esc(t('pw.abilitiesHint'))}</p>
+    return `${helpLine('pw.abilitiesHint')}
       <div class="hist-cards">${list.map((a) => `<article class="hist-card pw-card">
         <header class="pw-head">${gwIcon(a.icon, 'pw-icon', '', 40)}<div><h2 class="hist-h3">${esc(a.name)}</h2><small class="pw-muted">${esc(a.desc || '')}</small></div></header>
         <ol class="pw-ranks">${(a.ranks || []).map((r) => `<li><b>${esc(t('pw.points', { n: r.cost }))}</b> ${esc(r.effect || '')}</li>`).join('')}</ol>
@@ -176,7 +177,7 @@ export async function initPvpWvwPage(root, params) {
 
   async function wvwRanks() {
     const list = await load('wvw-ranks');
-    return `<p class="hist-desc">${esc(t('pw.wvwRanksHint'))}</p>
+    return `${helpLine('pw.wvwRanksHint')}
       <ol class="hist-chests pw-wranks">${list.map((r) => `<li><span>${esc(r.title)}</span><b>${esc(t('pw.fromRank', { n: fmtNum(r.min, 0) }))}</b></li>`).join('')}</ol>`;
   }
 
@@ -206,7 +207,7 @@ export async function initPvpWvwPage(root, params) {
     const ob = e.target.closest('[data-obj]');
     if (ob) { focusObj(ob.dataset.obj, ob.classList.contains('pw-pt') ? 'map' : 'list'); return; }
     const it = e.target.closest('[data-item-id]');
-    if (it) { const { openItemModal } = await import('../crafting.js?v=gw-4fc1bf8a'); openItemModal(it.dataset.itemId); }
+    if (it) { const { openItemModal } = await import('../crafting.js?v=gw-6be6a452'); openItemModal(it.dataset.itemId); }
   });
   main.addEventListener('keydown', (e) => {
     const pt = e.target.closest?.('.pw-pt');

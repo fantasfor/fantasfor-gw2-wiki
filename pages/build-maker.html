@@ -1,17 +1,8 @@
 <section class="items-page gp-page bm-page">
   <div class="items-header">
-    <h1 data-i18n="bm.title">Build Maker</h1>
+    <h1><span data-i18n="bm.title">Build Maker</span><button type="button" class="help-tip" aria-label="Ajuda" data-i18n-aria="site.help" data-tip-title="bm.howTitle" data-tip-key="bm.how1 bm.how2 bm.how3" aria-expanded="false">?</button></h1>
     <p class="items-subtitle" data-i18n="bm.subtitle"></p>
   </div>
-
-  <section class="gw-how">
-    <h2 data-i18n="bm.howTitle">Como funciona</h2>
-    <ul>
-      <li data-i18n-html="bm.how1"></li>
-      <li data-i18n-html="bm.how2"></li>
-      <li data-i18n-html="bm.how3"></li>
-    </ul>
-  </section>
 
   <!-- barra: nome, minhas builds, salvar, compartilhar, código de chat, .json -->
   <section class="guide-tool bm-bar" aria-label="Build">
@@ -31,14 +22,13 @@
       </div>
     </div>
     <div class="bm-bar-row bm-code-row">
-      <label class="bm-field bm-code-field"><span data-i18n="bm.chatCode">Código de chat da build</span>
+      <label class="bm-field bm-code-field"><span class="help-head"><span data-i18n="bm.chatCode">Código de chat da build</span><button type="button" class="help-tip" aria-label="Ajuda" data-i18n-aria="site.help" data-tip-key="bm.codeNote" aria-expanded="false">?</button></span>
         <input type="text" id="bm-code" class="items-search-input" autocomplete="off" spellcheck="false" placeholder="[&amp;DQ...]" /></label>
       <div class="bm-actions">
         <button type="button" class="guide-chip" data-act="code-copy" data-i18n="bm.codeCopy">Copiar código</button>
         <button type="button" class="guide-chip" data-act="code-load" data-i18n="bm.codeLoad">Carregar código</button>
       </div>
     </div>
-    <p class="bm-note" data-i18n="bm.codeNote"></p>
     <p class="bm-msg" id="bm-msg" role="status" aria-live="polite"></p>
   </section>
 

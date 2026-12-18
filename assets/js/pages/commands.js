@@ -1,8 +1,9 @@
 // Comandos de chat (#comandos): comandos de "/" do jogo, com explicações escritas por nós, e a lista de emotes.
 // Sem API: a lista fica aqui. Conferida com o jogo em dezembro de 2026.
 // Endereço: #comandos?q=busca
-import { t, getLang } from '../i18n.js?v=gw-4fc1bf8a';
-import { esc, normalize } from '../data.js?v=gw-4fc1bf8a';
+import { t, getLang } from '../i18n.js?v=gw-6be6a452';
+import { helpTip } from '../help-tip.js?v=gw-6be6a452';
+import { esc, normalize } from '../data.js?v=gw-6be6a452';
 
 // [comandos, atalhos, explicação PT, explicação EN]
 const SECTIONS = [
@@ -90,7 +91,7 @@ export async function initCommandsPage(root, params) {
       ...sections.map(([key, rows]) => `<section class="gp-group"><h2>${esc(t(`cmd.sec.${key}`))}</h2>
         <dl class="cmd-list">${rows.map(([c, alias, pt, enText]) => `<div class="cmd-row"><dt><code>${esc(cmdText(c))}</code>${alias ? `<small>${esc(t('cmd.alias'))} <code>${esc(alias)}</code></small>` : ''}</dt><dd>${esc(en ? enText : pt)}</dd></div>`).join('')}</dl></section>`),
       keys.length ? `<section class="gp-group"><h2>${esc(t('cmd.sec.keys'))}</h2><dl class="cmd-list">${keys.map(([k, pt, enText]) => `<div class="cmd-row"><dt><kbd>${esc(k)}</kbd></dt><dd>${esc(en ? enText : pt)}</dd></div>`).join('')}</dl></section>` : '',
-      emotes.length ? `<section class="gp-group"><h2>${esc(t('cmd.sec.emotes'))}</h2><p class="ev-hint">${t('cmd.emotesHint')}</p>
+      emotes.length ? `<section class="gp-group"><h2>${esc(t('cmd.sec.emotes'))}${helpTip('cmd.emotesHint')}</h2>
         <div class="cmd-emotes">${emotes.map(([c, free]) => `<code class="${free ? '' : 'is-tome'}" title="${esc(t(free ? 'cmd.free' : 'cmd.tome'))}">${esc(c)}</code>`).join('')}</div></section>` : ''
     ].join('') || `<div class="items-no-results">${esc(t('common.noResults'))}</div>`;
     const q = input.value.trim();

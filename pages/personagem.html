@@ -1,26 +1,20 @@
 <section class="items-page gp-page char-page">
   <div class="items-header">
-    <h1 data-i18n="char.title">Personagem</h1>
+    <h1><span data-i18n="char.title">Personagem</span><button type="button" class="help-tip" aria-label="Ajuda" data-i18n-aria="site.help" data-tip-title="char.howTitle" data-tip-key="char.how1 char.how2 char.how3 char.how4" aria-expanded="false">?</button></h1>
     <p class="items-subtitle" data-i18n="char.subtitle"></p>
   </div>
 
   <!-- REGRA DE SEGURANÇA: a chave fica só neste navegador (localStorage) e vai direto para api.guildwars2.com.
        Ela nunca entra no endereço da página, nunca vai para um servidor nosso e nunca vai para o Analytics.
        O campo não fica dentro de um <form>, para o navegador não tentar enviar nem guardar como senha. -->
-  <section class="gw-how char-how">
-    <h2 data-i18n="char.howTitle">Como funciona e é seguro?</h2>
-    <ul>
-      <li data-i18n-html="char.how1"></li>
-      <li data-i18n-html="char.how2"></li>
-      <li data-i18n-html="char.how3"></li>
-      <li data-i18n-html="char.how4"></li>
-    </ul>
-    <h3 data-i18n="char.permTitle">Permissões que a chave precisa</h3>
-    <ul class="char-perms" id="char-perms-help"></ul>
-  </section>
 
   <div class="char-key" id="char-key">
-    <label for="char-key-input" data-i18n="char.keyLabel">Sua chave de API</label>
+    <div class="help-head">
+      <label for="char-key-input" data-i18n="char.keyLabel">Sua chave de API</label>
+      <button type="button" class="help-tip" aria-label="Ajuda" data-i18n-aria="site.help" data-tip-title="char.permTitle" data-tip-src="char-perms-tip" aria-expanded="false">?</button>
+    </div>
+    <!-- lista das permissões (montada pelo character.js), mostrada no balão do "?" -->
+    <div class="help-src" id="char-perms-tip"><ul class="char-perms" id="char-perms-help"></ul></div>
     <div class="char-key-row">
       <input type="password" id="char-key-input" class="items-search-input" autocomplete="off" autocapitalize="off" spellcheck="false"
         placeholder="XXXXXXXX-XXXX-XXXX-XXXX-XXXXXXXXXXXXXXXXXXXX-XXXX-XXXX-XXXX-XXXXXXXXXXXX" data-i18n-aria="char.keyLabel" aria-label="Sua chave de API" />
@@ -35,8 +29,7 @@
 
   <!-- Referência que não precisa de chave: raças com as skills raciais e as perguntas da história pessoal -->
   <section class="guide-tool char-ref" id="char-ref">
-    <h2 data-i18n="char.refTitle">Raças e história pessoal</h2>
-    <p class="hist-desc" data-i18n="char.refHint"></p>
+    <h2><span data-i18n="char.refTitle">Raças e história pessoal</span><button type="button" class="help-tip" aria-label="Ajuda" data-i18n-aria="site.help" data-tip-key="char.refHint" aria-expanded="false">?</button></h2>
     <div class="itm-quick" id="char-ref-races" role="group" aria-label="Raças" data-i18n-aria="char.refTitle"></div>
     <div id="char-ref-body"><p class="gw-empty" data-i18n="site.loading">Carregando...</p></div>
   </section>

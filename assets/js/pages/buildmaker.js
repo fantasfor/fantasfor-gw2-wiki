@@ -5,9 +5,10 @@
 // Guarda: localStorage "gw2-builds" (lista) e "gw2-build-draft" (rascunho automático).
 // Compartilhar: #build-maker?b=<JSON em base64url>. Código de chat: [&DQ...] (só traits, habilidades, lendas e pets:
 // o jogo não guarda o equipamento no código).
-import { t } from '../i18n.js?v=gw-4fc1bf8a';
-import { loadData, esc, gwIcon, skillCard, fmtNum } from '../data.js?v=gw-4fc1bf8a';
-import { siteLink } from '../share.js?v=gw-4fc1bf8a';
+import { t } from '../i18n.js?v=gw-6be6a452';
+import { helpTip } from '../help-tip.js?v=gw-6be6a452';
+import { loadData, esc, gwIcon, skillCard, fmtNum } from '../data.js?v=gw-6be6a452';
+import { siteLink } from '../share.js?v=gw-6be6a452';
 
 const LS_LIST = 'gw2-builds';
 const LS_DRAFT = 'gw2-build-draft';
@@ -416,8 +417,7 @@ export async function initBuildMakerPage(root, params) {
           <div class="bm-gear-row"><span class="bm-gear-label">${esc(t('bm.relic'))}</span>${upgradeSel(bd.relics, st.relic, 'data-relic', t('bm.relic'))}</div>
           ${relic?.d ? `<p class="bm-desc">${esc(relic.d)}</p>` : ''}
         </div>
-        <div class="bm-gear-col"><h3 class="bm-h3">${esc(t('bm.infusions'))}</h3>
-          <p class="bm-desc">${esc(t('bm.infHint'))}</p>
+        <div class="bm-gear-col"><h3 class="bm-h3">${esc(t('bm.infusions'))}${helpTip('bm.infHint')}</h3>
           ${bd.infusions.map((f) => `<label class="bm-gear-row bm-inf">${gwIcon(f.icon, 'bm-inf-ico', '', 24)}<span class="bm-gear-label">+5 ${esc(attrLabel(f.attr))}</span>
             <input type="number" class="items-search-input" min="0" max="18" value="${Number(st.inf[f.attr]) || 0}" data-inf="${f.attr}" /></label>`).join('')}
         </div>
@@ -440,7 +440,7 @@ export async function initBuildMakerPage(root, params) {
 
   function infoHtml() {
     const row = info && lookup.get(info);
-    if (!row) return `<p class="bm-desc">${esc(t('bm.infoHint'))}</p>`;
+    if (!row) return ''; // a instrução (bm.infoHint) fica no "?" do título Detalhes
     return skillCard(row, { tags: [{ text: info[0] === 't' ? t('bm.trait') : tr(`prof.slot.${row.pslot || row.slot}`, row.wslot || row.slot || '') }] });
   }
 
@@ -455,7 +455,7 @@ export async function initBuildMakerPage(root, params) {
           <section class="guide-tool bm-sec"><h2 class="bm-h2">${esc(t('bm.gear'))}</h2>${gearHtml()}</section>
         </div>
         <aside class="bm-side">
-          <section class="guide-tool bm-sec bm-info" id="bm-info" aria-live="polite"><h2 class="bm-h2">${esc(t('bm.details'))}</h2>${infoHtml()}</section>
+          <section class="guide-tool bm-sec bm-info" id="bm-info" aria-live="polite"><h2 class="bm-h2">${esc(t('bm.details'))}${helpTip('bm.infoHint')}</h2>${infoHtml()}</section>
           <section class="guide-tool bm-sec"><h2 class="bm-h2">${esc(t('bm.totals'))}</h2>${totalsHtml()}</section>
         </aside>
       </div>`;
@@ -511,7 +511,7 @@ export async function initBuildMakerPage(root, params) {
     if (ib) {
       info = ib.dataset.info;
       const box = main.querySelector('#bm-info');
-      box.innerHTML = `<h2 class="bm-h2">${esc(t('bm.details'))}</h2>${infoHtml()}`;
+      box.innerHTML = `<h2 class="bm-h2">${esc(t('bm.details'))}${helpTip('bm.infoHint')}</h2>${infoHtml()}`;
       if (window.matchMedia('(max-width: 900px)').matches) box.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
     }
   });

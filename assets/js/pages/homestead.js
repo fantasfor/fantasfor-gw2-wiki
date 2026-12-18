@@ -2,11 +2,12 @@
 // de guilda com o custo, permissões e emblemas. Dados: assets/data/extra/casa/*.json (tools/build_gw2_extra.py, API oficial).
 // Clique num item (glifo, custo de melhoria) abre a janela do item (crafting.js).
 // Endereço: #homestead?tab=decorations|glyphs|nodes|upgrades|permissions|emblems&q=busca&c=categoria
-import { t } from '../i18n.js?v=gw-4fc1bf8a';
-import { loadData, esc, normalize, gwIcon, iconUrl, fmtNum } from '../data.js?v=gw-4fc1bf8a';
-import { openItemModal } from '../crafting.js?v=gw-4fc1bf8a';
-import { fillIcons, loadItemIndex } from './items.js?v=gw-4fc1bf8a';
-import { humanize } from './history.js?v=gw-4fc1bf8a';
+import { t } from '../i18n.js?v=gw-6be6a452';
+import { helpTip, helpLine } from '../help-tip.js?v=gw-6be6a452';
+import { loadData, esc, normalize, gwIcon, iconUrl, fmtNum } from '../data.js?v=gw-6be6a452';
+import { openItemModal } from '../crafting.js?v=gw-6be6a452';
+import { fillIcons, loadItemIndex } from './items.js?v=gw-6be6a452';
+import { humanize } from './history.js?v=gw-6be6a452';
 
 const TABS = ['decorations', 'glyphs', 'nodes', 'upgrades', 'permissions', 'emblems'];
 const PAGE = 48;
@@ -34,7 +35,7 @@ export async function initHomesteadPage(root, params) {
 
   // lista com busca, um filtro e "Mostrar mais" (decorações e melhorias de guilda)
   function pagedList({ rows, card, filter, hint }) {
-    main.innerHTML = `${hint ? `<p class="hist-desc">${esc(hint)}</p>` : ''}
+    main.innerHTML = `${hint ? helpLine(hint) : ''}
       <div class="items-filters itm-filters">
         <input type="search" id="hs-q" class="items-search-input" value="${esc(st.q)}" placeholder="${esc(t('col.search'))}" aria-label="${esc(t('col.search'))}" />
         <select id="hs-c" class="items-search-input itm-select" aria-label="${esc(filter.label)}">
@@ -84,7 +85,7 @@ export async function initHomesteadPage(root, params) {
     const rows = list.map((d) => ({ ...d, hay: normalize(`${d.name} ${d.desc || ''}`) }));
     pagedList({
       rows,
-      hint: t('hs.decoHint'),
+      hint: 'hs.decoHint',
       filter: { label: t('hs.category'), options: [...cats].sort((a, b) => a.name.localeCompare(b.name)).map((c) => [String(c.id), c.name]), test: (r, v) => (r.cat || []).includes(Number(v)) },
       card: (d) => `<article class="item-card itm-card col-card"><div class="item-card-header itm-head">
           ${d.icon ? `<img class="item-card-icon itm-icon" src="${esc(iconUrl(d.icon))}" alt="" width="48" height="48" loading="lazy" referrerpolicy="no-referrer" />` : '<span class="item-card-icon itm-icon game-icon-empty"></span>'}
@@ -98,7 +99,7 @@ export async function initHomesteadPage(root, params) {
     const [list, idx] = await Promise.all([load('glyphs'), loadItemIndex().catch(() => ({ r: [] }))]);
     const names = new Map(idx.r.map((r) => [r[0], r[1]]));
     const slots = ['harvesting', 'logging', 'mining'];
-    main.innerHTML = `<p class="hist-desc">${esc(t('hs.glyphsHint'))}</p>
+    main.innerHTML = `${helpLine('hs.glyphsHint')}
       ${slots.map((s) => `<section class="guide-tool hist-sec"><h2 class="hist-h2">${esc(t(`hs.slot.${s}`))}</h2>
         <div class="items-grid itm-grid col-grid">${list.filter((g) => g.slot === s).map((g) => `<article class="item-card itm-card col-card">
           <button type="button" class="item-card-header itm-head" data-item-id="${g.item}" title="${esc(t('col.openItem'))}">
@@ -110,11 +111,9 @@ export async function initHomesteadPage(root, params) {
 
   async function nodes() {
     const [list, cats] = await Promise.all([load('home-nodes'), load('home-cats')]);
-    main.innerHTML = `<section class="guide-tool hist-sec"><h2 class="hist-h2">${esc(t('hs.nodes'))} <small class="pw-muted">${list.length}</small></h2>
-        <p class="hist-desc">${esc(t('hs.nodesHint'))}</p>
+    main.innerHTML = `<section class="guide-tool hist-sec"><h2 class="hist-h2">${esc(t('hs.nodes'))} <small class="pw-muted">${list.length}</small>${helpTip('hs.nodesHint')}</h2>
         <ul class="hist-chests">${list.map((id) => `<li><span>${esc(humanize(id))}</span></li>`).join('')}</ul></section>
-      <section class="guide-tool hist-sec"><h2 class="hist-h2">${esc(t('hs.cats'))} <small class="pw-muted">${cats.length}</small></h2>
-        <p class="hist-desc">${esc(t('hs.catsHint'))}</p>
+      <section class="guide-tool hist-sec"><h2 class="hist-h2">${esc(t('hs.cats'))} <small class="pw-muted">${cats.length}</small>${helpTip('hs.catsHint')}</h2>
         <ul class="hist-chests">${cats.map((c) => `<li><span>${esc(humanize(c.hint || `#${c.id}`))}</span><small class="pw-muted">#${c.id}</small></li>`).join('')}</ul></section>`;
   }
 
@@ -132,7 +131,7 @@ export async function initHomesteadPage(root, params) {
     };
     pagedList({
       rows: list.map((u) => ({ ...u, hay: normalize(`${u.name} ${u.desc || ''}`) })),
-      hint: t('hs.upgradesHint'),
+      hint: 'hs.upgradesHint',
       filter: { label: t('col.fType'), options: types.map((x) => [x, tr(`hs.type.${x}`, x)]), test: (r, v) => r.type === v },
       card: (u) => `<article class="item-card itm-card col-card hs-up"><div class="item-card-header itm-head">
           ${u.icon ? `<img class="item-card-icon itm-icon" src="${esc(iconUrl(u.icon))}" alt="" width="48" height="48" loading="lazy" referrerpolicy="no-referrer" />` : '<span class="item-card-icon itm-icon game-icon-empty"></span>'}
@@ -148,14 +147,14 @@ export async function initHomesteadPage(root, params) {
 
   async function permissions() {
     const list = await load('guild-permissions');
-    main.innerHTML = `<p class="hist-desc">${esc(t('hs.permHint'))}</p>
+    main.innerHTML = `${helpLine('hs.permHint')}
       <div class="hist-cards">${list.map((p) => `<article class="hist-card"><h2 class="hist-h3">${esc(p.name)}</h2><p class="hist-desc">${esc(p.desc || '')}</p></article>`).join('')}</div>`;
   }
 
   async function emblems() {
     const [fg, bg] = await Promise.all([load('emblem-foregrounds'), load('emblem-backgrounds')]);
     const tile = (e) => (e.layers?.[0] ? `<li title="#${e.id}"><img src="${esc(iconUrl(e.layers[0]))}" alt="" width="64" height="64" loading="lazy" referrerpolicy="no-referrer" /></li>` : '');
-    main.innerHTML = `<p class="hist-desc">${esc(t('hs.emblemsHint'))}</p>
+    main.innerHTML = `${helpLine('hs.emblemsHint')}
       <section class="guide-tool hist-sec"><h2 class="hist-h2">${esc(t('hs.bg'))} <small class="pw-muted">${bg.length}</small></h2><ul class="hs-emblems">${bg.map(tile).join('')}</ul></section>
       <section class="guide-tool hist-sec"><h2 class="hist-h2">${esc(t('hs.fg'))} <small class="pw-muted">${fg.length}</small></h2><ul class="hs-emblems">${fg.map(tile).join('')}</ul></section>`;
   }

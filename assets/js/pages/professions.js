@@ -3,9 +3,10 @@
 // Dados: assets/data/professions.json (lista) + assets/data/prof/<profissão>.json (detalhe, baixado ao abrir).
 // Ranger: aba Pets, com os 67 pets e as skills completas (assets/data/extra/extras/pets-full.json).
 // Endereço: #profissoes?p=guardian&tab=specs|weapons|skills|mechanic|legends|pets&spec=ID&w=Arma&q=busca&focus=s123|t123
-import { t, tCount } from '../i18n.js?v=gw-4fc1bf8a';
-import { loadData, esc, normalize, gwIcon, iconUrl, skillCard } from '../data.js?v=gw-4fc1bf8a';
-import { copyLinkButton } from '../share.js?v=gw-4fc1bf8a';
+import { t, tCount } from '../i18n.js?v=gw-6be6a452';
+import { helpLine } from '../help-tip.js?v=gw-6be6a452';
+import { loadData, esc, normalize, gwIcon, iconUrl, skillCard } from '../data.js?v=gw-6be6a452';
+import { copyLinkButton } from '../share.js?v=gw-6be6a452';
 
 // cores usadas pela comunidade para cada profissão (identificação visual)
 const COLORS = {
@@ -161,7 +162,7 @@ export async function initProfessionsPage(root, params) {
           </div>
         </header>
         ${s.wt ? `<div class="prof-wt"><h4 class="prof-tier-title">${esc(t('prof.weaponTrait'))}</h4>${skillCard(s.wt, { id: `t${s.wt.id}` })}</div>` : ''}
-        <p class="prof-tier-hint">${esc(t('prof.tierHint'))}</p>
+        ${helpLine('prof.tierHint')}
         <div class="prof-tiers">${tiers}</div>
       </section>`;
   }
@@ -225,7 +226,7 @@ export async function initProfessionsPage(root, params) {
   function mechanicHtml() {
     const list = detail.skills.filter((s) => String(s.pslot).startsWith('Profession'));
     if (!list.length) return `<p class="gw-empty">${esc(t('prof.noSkills'))}</p>`;
-    return `<p class="prof-tier-hint">${esc(t('prof.mechanicHint'))}</p>
+    return `${helpLine('prof.mechanicHint')}
       ${bySpec(list).map(([spec, l]) => `
         <h3 class="prof-group-title">${spec ? `${gwIcon(detail.specs.find((x) => x.id === spec)?.icon, 'prof-group-icon', '', 24)}${esc(t('prof.fromSpec', { n: specName(spec) }))}` : esc(t('prof.coreSkills'))}</h3>
         <div class="sk-grid">${l.slice().sort((a, b) => String(a.pslot).localeCompare(String(b.pslot))).map((s) => skillCard(s, { id: `s${s.id}`, tags: [{ text: slotLabel(s.pslot), cls: 'is-key' }, s.attunement ? { text: tr(`prof.attune.${s.attunement}`, s.attunement) } : null] })).join('')}</div>`).join('')}`;
@@ -233,7 +234,7 @@ export async function initProfessionsPage(root, params) {
 
   // ------------------------------------------------------------ lendas (Revenant)
   function legendsHtml() {
-    return `<p class="prof-tier-hint">${esc(t('prof.legendsHint'))}</p>
+    return `${helpLine('prof.legendsHint')}
       ${detail.legends.map((lg) => `
         <h3 class="prof-group-title">${gwIcon(lg.icon, 'prof-group-icon', '', 24)}${esc(lg.name)}</h3>
         <div class="sk-grid">
@@ -244,7 +245,7 @@ export async function initProfessionsPage(root, params) {
 
   // ------------------------------------------------------------ pets (Ranger)
   function petsHtml() {
-    return `<p class="prof-tier-hint">${esc(t('prof.petsHint', { n: pets.length }))}</p>
+    return `${helpLine('', { text: t('prof.petsHint', { n: pets.length }) })}
       <div class="prof-pets">${pets.map((p) => `<details class="hist-story prof-pet" id="pet${p.id}">
         <summary>${gwIcon(p.icon, 'prof-pet-icon', '', 36)}<strong>${esc(p.name)}</strong><span class="hist-n">${esc(t('prof.petSkills', { n: p.skills.length }))}</span></summary>
         <div class="hist-story-body">

@@ -4,10 +4,11 @@
 // preço, link para a página na wiki), preço ao vivo no Trading Post ou "obtido jogando", e o custo total por moeda.
 // No mesmo formato da Bancada de trabalho da wiki do Soulmask (produto no topo, materiais embaixo ligados por linhas).
 // Endereço: #crafting?item=30699&qty=1 (os antigos #receitas?tab=tree&item=... também chegam aqui, pelo main.js)
-import { t } from '../i18n.js?v=gw-4fc1bf8a';
-import { esc, normalize, gwIcon, fmtNum } from '../data.js?v=gw-4fc1bf8a';
-import { loadItemIndex } from './items.js?v=gw-4fc1bf8a';
-import { loadCraft, loadVendors, itemOf, rarLabel, treeHash, costHtml, wikiUrl, wikiSearchUrl, vendorName } from '../crafting.js?v=gw-4fc1bf8a';
+import { t } from '../i18n.js?v=gw-6be6a452';
+import { helpTip } from '../help-tip.js?v=gw-6be6a452';
+import { esc, normalize, gwIcon, fmtNum } from '../data.js?v=gw-6be6a452';
+import { loadItemIndex } from './items.js?v=gw-6be6a452';
+import { loadCraft, loadVendors, itemOf, rarLabel, treeHash, costHtml, wikiUrl, wikiSearchUrl, vendorName } from '../crafting.js?v=gw-6be6a452';
 
 const MAX_DEPTH = 10;
 const DEFAULT_ITEM = 30699;                         // Bolt (lendária): o exemplo pedido
@@ -160,8 +161,7 @@ export async function initCraftingPage(root, params) {
       .map(([c, v]) => `<li>${costHtml(vd, gg, [[v, c]])}</li>`).join('');
     const pending = base.some(([id]) => typeof id === 'number' && !vd.v[id] && !prices.has(id) && !priced.has(id));
     out.innerHTML = `
-      <h3 class="wb-base-title">${esc(t('cr.shopTitle'))}</h3>
-      <p class="wb-side-hint">${esc(t('cr.shopHint'))}</p>
+      <h3 class="wb-base-title">${esc(t('cr.shopTitle'))}${helpTip('cr.shopHint')}</h3>
       ${totalsHtml ? `<div class="cr-total"><strong>${esc(t('cr.totalTitle'))}</strong><ul>${totalsHtml}</ul>${pending ? `<small>${esc(t('cr.pricesLoading'))}</small>` : ''}</div>` : ''}
       <div class="wb-base">${rows}</div>`;
   }
@@ -188,7 +188,7 @@ export async function initCraftingPage(root, params) {
     const tree = `<ul class="wb-branch wb-root"><li class="wb-node">${itemNode(current, qty, 0, new Set())}</li></ul>`;
     titleEl.textContent = name(current);
     titleEl.className = rarCls(current).trim();
-    hintEl.textContent = t('cr.treeHint');
+    hintEl.hidden = false; // "?" com a explicação da árvore (cr.treeHint)
     // mesma árvore (trocou receita, opção ou quantidade): guarda a posição para não pular de volta ao centro
     const sc0 = treeArea.querySelector('.wb-tree-scroll');
     const keep = sc0 && treeArea.dataset.item === String(current) ? { l: sc0.scrollLeft, t: sc0.scrollTop, y: window.scrollY } : null;

@@ -8,9 +8,10 @@
 // grupos da linha do tempo que abrem e fecham, ciclo de dia e noite de Tyria e ícones dos world bosses na régua.
 // Etapas dos world bosses: event-steps.js (texto nosso). Fases dos metas: a própria agenda.
 // Endereço: #eventos?cat=hot&g=hot-ab&fav=1 (g destaca um grupo na linha do tempo; fav=1 = só favoritos)
-import { t, getLang, locale } from '../i18n.js?v=gw-4fc1bf8a';
-import { loadData, esc, chatButton } from '../data.js?v=gw-4fc1bf8a';
-import { BOSS_STEPS } from './event-steps.js?v=gw-4fc1bf8a';
+import { t, getLang, locale } from '../i18n.js?v=gw-6be6a452';
+import { helpTip } from '../help-tip.js?v=gw-6be6a452';
+import { loadData, esc, chatButton } from '../data.js?v=gw-6be6a452';
+import { BOSS_STEPS } from './event-steps.js?v=gw-6be6a452';
 
 const MIN = 60000;
 const DAY = 1440 * MIN;
@@ -150,7 +151,7 @@ export async function initEventsPage(root, params) {
       <select class="ev-alert-lead" data-alert-lead aria-label="${esc(t('ev.alertLeadLabel'))}"${alert.on ? '' : ' disabled'}>
         ${ALERT_LEADS.map((n) => `<option value="${n}"${alert.lead === n ? ' selected' : ''}>${esc(t('ev.alertLead', { n }))}</option>`).join('')}
       </select>
-      <small class="ev-alert-hint">${esc(alert.on && (blocked || !canNotify) ? t('ev.alertBlocked') : t('ev.alertHint'))}</small>`;
+      ${alert.on && (blocked || !canNotify) ? `<small class="ev-alert-hint">${esc(t('ev.alertBlocked'))}</small>` : helpTip('ev.alertHint')}`;
   }
 
   function evMeta(o) {
