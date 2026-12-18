@@ -4,9 +4,9 @@
 // Títulos: botão extra "Títulos" (g=titles) com todos os títulos e a conquista que dá cada um
 // (assets/data/extra/extras/titles-full.json, de tools/build_gw2_extra.py paginas).
 // Endereço: #conquistas?g=GRUPO&cat=CATEGORIA&q=busca&a=CONQUISTA  ·  #conquistas?g=titles&q=busca
-import { t, tCount } from '../i18n.js?v=gw-6ef4f297';
-import { loadData, esc, normalize, gwIcon, moreBlock, fmtNum } from '../data.js?v=gw-6ef4f297';
-import { copyLinkButton } from '../share.js?v=gw-6ef4f297';
+import { t, tCount } from '../i18n.js?v=gw-35c293f3';
+import { loadData, esc, normalize, gwIcon, moreBlock, fmtNum } from '../data.js?v=gw-35c293f3';
+import { copyLinkButton } from '../share.js?v=gw-35c293f3';
 
 const FLAG_KEYS = ['Repeatable', 'Hidden', 'Daily', 'Weekly', 'Monthly'];
 
