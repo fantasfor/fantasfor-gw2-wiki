@@ -4,9 +4,9 @@
 // Dados: assets/data/rec/all.json (receitas de bancada, API oficial) e rec/index.json (moedas), de tools/build_gw2_pages.py;
 // assets/data/craft/forge.json (Mystic Forge) e craft/vendors.json (mercadores), da Guild Wars 2 Wiki sob GFDL 1.3
 // (tools/build_gw2_craft.py): cada receita da Forja e cada mercador levam o link da página de origem na wiki.
-import { t } from './i18n.js?v=gw-1fc6f310';
-import { loadData, esc, gwIcon, chatButton, fmtNum, moreBlock } from './data.js?v=gw-1fc6f310';
-import { copyLinkButton } from './share.js?v=gw-1fc6f310';
+import { t } from './i18n.js?v=gw-b2680aed';
+import { loadData, esc, gwIcon, chatButton, fmtNum, moreBlock } from './data.js?v=gw-b2680aed';
+import { copyLinkButton } from './share.js?v=gw-b2680aed';
 
 const tr = (key, fallback) => { const s = t(key); return s === key ? fallback : s; };
 // tipo da receita: tradução própria, senão o nome da arma/armadura (type.*), senão o original do jogo
@@ -143,6 +143,60 @@ export function vendorList(vd, g, id, max = 4) {
   return `<ul class="vend-list">${rows}${more}</ul><p class="vend-credit">${t('cr.creditShort')}</p>`;
 }
 
+// ------------------------------------------------------------------ baús e containers (wiki, GFDL 1.3)
+// assets/data/chest/p<n>.json (tools/build_gw2_chests.py): conteúdo, de onde vem e "Sai de"; só a parte do item
+// (index.json: [[primeiro id, parte], ...] em ordem; a parte do item é a última que começa antes dele)
+let chestIdxP = null;
+const chestPartP = new Map();
+export async function loadChest(id) {
+  const num = Number(id);
+  if (!chestIdxP) chestIdxP = loadData('chest/index').catch(() => { chestIdxP = null; return { parts: [] }; });
+  const parts = (await chestIdxP).parts || [];
+  let lo = 0; let hi = parts.length - 1; let k = null;
+  while (lo <= hi) { const m = (lo + hi) >> 1; if (parts[m][0] <= num) { k = parts[m][1]; lo = m + 1; } else hi = m - 1; }
+  if (!k) return null;
+  if (!chestPartP.has(k)) chestPartP.set(k, loadData(`chest/${k}`).catch(() => { chestPartP.delete(k); return null; }));
+  const part = await chestPartP.get(k);
+  const e = part?.[num];
+  return e ? { ...e, items: part.items || {}, maps: part.maps || {} } : null;
+}
+export const chanceLabel = (c) => (c ? tr(`chest.ch.${c}`, c) : '');
+// endereço do mapa interativo para um lugar [área, mapa, x, y, waypoint]: ponto (aproximado) ou o mapa inteiro
+export function placeHref(l, maps, title) {
+  const [area, mid, x, y] = l;
+  const m = maps[mid];
+  if (x != null) return `#mapas?at=${x},${y}&m=${mid}&t=${encodeURIComponent(`${title} · ${area}`)}`;
+  return m && m[1] >= 0 ? `#mapas?m=${mid}` : '';
+}
+// uma linha de "Onde conseguir": tipo, página de origem (wiki) e os lugares, com "Ver no mapa" e o waypoint
+export function sourceRow(s, maps, title) {
+  const [kind, page, locs] = s;
+  const places = locs.map((l) => {
+    const m = maps[l[1]];
+    const href = placeHref(l, maps, title);
+    const label = [l[0], m && m[0] !== l[0] ? m[0] : ''].filter(Boolean).join(', ');
+    return `<span class="chest-place">${esc(label)}${href ? ` <a class="chest-map" href="${esc(href)}">${esc(t('chest.onMap'))}</a>` : ''}${l[4] ? ` ${chatButton(l[4], t('vd.wp'), t('ev.wpTitle'))}` : ''}</span>`;
+  }).join('');
+  return `<li class="chest-src"><span class="chest-kind">${esc(tr(`chest.k.${kind}`, kind))}</span>
+      <a href="${esc(wikiUrl(page))}" target="_blank" rel="noopener">${esc(page)}</a>${places ? `<span class="chest-places">${places}</span>` : ''}</li>`;
+}
+const CHEST_FOLD = 12;
+function chestHtml(ce, num, name) {
+  if (!ce) return '';
+  const g = { items: ce.items };
+  const chips = (list) => `<div class="used-in">${list.map(([i, q, ch]) => ingredientChip(g, i, q > 1 ? q : 0, chanceLabel(ch))).join('')}</div>`;
+  const fold = (list) => (list.length > CHEST_FOLD + 1 ? `${chips(list.slice(0, CHEST_FOLD))}${moreBlock(chips(list.slice(CHEST_FOLD)))}` : chips(list));
+  const approx = (ce.s || []).some((s) => s[2].some((l) => l[2] != null));
+  const parts = [
+    ce.s?.length ? `<h3>${esc(t('chest.where'))}</h3><ul class="chest-srcs">${ce.s.map((s) => sourceRow(s, ce.maps, name)).join('')}</ul>
+      ${approx ? `<p class="item-modal-desc">${esc(t('chest.approx'))}</p>` : ''}` : '',
+    ce.c?.length ? `<h3>${esc(t('chest.contains'))}</h3>${fold(ce.c)}${ce.ct ? `<p class="item-modal-desc">${esc(t('chest.more', { n: fmtNum(ce.ct - ce.c.length, 0) }))}</p>` : ''}` : '',
+    ce.i?.length ? `<h3>${esc(t('chest.from'))}</h3>${fold(ce.i)}${ce.it ? `<p class="item-modal-desc">${esc(t('chest.more', { n: fmtNum(ce.it - ce.i.length, 0) }))}</p>` : ''}` : ''
+  ].join('');
+  if (!parts) return '';
+  return `${parts}<p class="vend-credit">${t('chest.credit', { url: esc(ce.p ? wikiUrl(ce.p) : WIKI) })}</p>`;
+}
+
 // ------------------------------------------------------------------ janela do item
 let modalEl = null;
 
@@ -235,7 +289,7 @@ function detailHtml(d, statNames) {
 }
 
 // "Como conseguir": o que a API informa (receita, Trading Post, Arsenal) e o valor no mercador
-function getHtml(id, d, own) {
+function getHtml(id, d, own, chest) {
   const b = d?.b || 0;
   const rows = [
     own.length ? `<li><strong>${esc(t('itm.getCraft'))}</strong>${esc(t('itm.getCraftText'))}</li>` : '',
@@ -244,7 +298,7 @@ function getHtml(id, d, own) {
     b & BITS.armory ? `<li><strong>${esc(t('itm.getArmory'))}</strong>${esc(t('itm.getArmoryText'))}</li>` : '',
     d?.vv && !(d.fl || []).includes('NoSell') ? `<li><strong>${esc(t('itm.getVendor'))}</strong>${esc(t('itm.getVendorText'))} ${coinHtml(d.vv)}</li>` : ''
   ].join('');
-  return `<h3>${esc(t('itm.howGet'))}</h3>${rows ? `<ul class="itm-get">${rows}</ul>` : ''}<p class="item-modal-desc">${esc(t('itm.getOther'))}</p>`;
+  return `<h3>${esc(t('itm.howGet'))}</h3>${rows ? `<ul class="itm-get">${rows}</ul>` : ''}${chest ? '' : `<p class="item-modal-desc">${esc(t('itm.getOther'))}</p>`}`;
 }
 
 async function fillTpPrice(body, id) {
@@ -272,10 +326,12 @@ export async function openItemModal(id) {
   // receitas só quando o item tem receita ou é ingrediente (o arquivo de receitas é grande)
   const needCraft = !d || (d.b || 0) & (BITS.craft | BITS.used | BITS.forge);
   let g = { items: {}, cur: {}, byOut: new Map(), usedIn: new Map() };
+  let chestE = null;
   try {
-    const [cg, sn, vd] = await Promise.all([needCraft ? loadCraft() : g, d?.sc ? loadStatNames() : {},
-      !d || (d.b || 0) & BITS.vend ? loadVendors() : null]);
+    const [cg, sn, vd, ce] = await Promise.all([needCraft ? loadCraft() : g, d?.sc ? loadStatNames() : {},
+      !d || (d.b || 0) & BITS.vend ? loadVendors() : null, loadChest(num)]);
     g = cg;
+    chestE = ce;
     d && (d._sn = sn);
     d && (d._vd = vd);
   } catch (e) {
@@ -283,11 +339,11 @@ export async function openItemModal(id) {
     return;
   }
   if (my !== openToken) return;
-  if (!d && !g.items[num]) {
+  if (!d && !g.items[num] && !chestE) {
     body.innerHTML = `<p class="item-modal-desc">${esc(t('itm.notFound'))}</p>`;
     return;
   }
-  const base = itemOf(g, num);
+  const base = !g.items[num] && chestE?.items?.[num] ? chestE.items[num] : itemOf(g, num);
   const name = d?.n || base[0];
   const icon = d?.ic || base[1];
   const rar = d?.rar || base[2];
@@ -326,8 +382,9 @@ export async function openItemModal(id) {
       </div>
     </header>
     ${detailHtml(d, d?._sn || {})}
-    ${d ? getHtml(num, d, own) : ''}
+    ${d ? getHtml(num, d, own, chestE?.s?.length || chestE?.i?.length) : ''}
     ${d?._vd?.v?.[num] ? `<h3>${esc(t('cr.soldBy'))}</h3>${vendorList(d._vd, g, num, 6)}` : ''}
+    ${chestHtml(chestE, num, name)}
     ${own.length ? `<h3>${esc(t('craft.howToCraft'))}</h3>${own.map((r) => recipeBlock(g, r)).join('')}
       <p><a class="item-modal-link" href="${esc(treeHash(num))}">${esc(t('cr.seeCrafting'))}</a></p>`
     : (d ? '' : `<p class="item-modal-desc">${esc(t('craft.notCrafted'))}</p>`)}

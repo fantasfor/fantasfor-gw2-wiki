@@ -620,3 +620,160 @@ button.cr-vend-name:focus-visible {
 .cr-acct-msg a {
   color: #f08a84;
 }
+
+/* baús: "Onde conseguir", "Contém" e "Sai de" na janela do item */
+.chest-srcs {
+  display: grid;
+  gap: 6px;
+  margin: 0 0 8px;
+  padding: 0;
+  list-style: none;
+}
+
+.chest-src {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 4px 8px;
+  font-size: 0.86rem;
+}
+
+.chest-kind {
+  color: var(--muted);
+  font-size: 0.76rem;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+
+.chest-places {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 12px;
+  flex-basis: 100%;
+  padding-left: 10px;
+  color: var(--muted);
+  font-size: 0.8rem;
+}
+
+.chest-place {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 6px;
+}
+
+.chest-map {
+  color: #f08a84;
+}
+
+/* ------------------------------------------------------------------ seletor "Obter de:" em grupos */
+.cr-dd-list li.cr-dd-grp {
+  margin-top: 4px;
+  padding: 6px 10px 2px;
+  border-top: 1px solid #2a2c2e;
+  color: #ecd760;
+  font-size: 0.66rem;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  cursor: default;
+}
+
+.cr-dd-list li.cr-dd-grp:first-of-type {
+  margin-top: 0;
+}
+
+.cr-dd-list li.cr-dd-grp:hover {
+  background: none;
+}
+
+/* etiqueta da escolha automática (fabricar / comprar) */
+.cr-tag-auto {
+  border-color: #5a6e8a;
+  color: #a9c3e6;
+  text-transform: none;
+  cursor: help;
+}
+
+.cr-tag-auto.is-buy {
+  border-color: #8a6e3c;
+  color: #e3c48a;
+}
+
+/* baú escolhido à mão (nó e lista de compras) */
+.cr-vend-card.is-chest .cr-vend-cost,
+.cr-src-chest small {
+  color: var(--muted);
+}
+
+.cr-src-chest a {
+  color: #f08a84;
+}
+
+.cr-cp-icon .wb-icon {
+  width: 44px;
+  height: 44px;
+}
+
+/* topo da árvore: custo mais barato e expandir/recolher */
+.cr-tree-tools {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 12px;
+  margin-left: auto;
+  font-size: 0.85rem;
+}
+
+.cr-cheap {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 2px 6px;
+}
+
+.cr-cheap small {
+  color: var(--muted);
+}
+
+.cr-fold-all {
+  cursor: pointer;
+}
+
+/* botão + / − de cada nó na árvore recolhida */
+.cr-fold {
+  min-width: 26px;
+  height: 22px;
+  margin-top: 2px;
+  padding: 0 6px;
+  border: 1px solid #686e73;
+  background: #1b1c1d;
+  color: var(--text);
+  font: inherit;
+  font-size: 0.9rem;
+  line-height: 1;
+  cursor: pointer;
+}
+
+.cr-fold:hover,
+.cr-fold:focus-visible {
+  border-color: #ecd760;
+  color: #ecd760;
+}
+
+.cr-fold[aria-expanded="false"] {
+  border-color: #8a6e3c;
+  color: #e3c48a;
+}
+
+.cr-fold-toggle {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+@media (max-width: 600px) {
+  .cr-tree-tools {
+    margin-left: 0;
+    width: 100%;
+  }
+}

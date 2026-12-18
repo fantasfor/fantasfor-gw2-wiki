@@ -8,9 +8,9 @@
 // Endereço: #itens?q=ectoplasm&type=CraftingMaterial&rar=Exotic&quick=armory&disc=weaponsmith&item=19721
 // (disc = disciplina em minúsculas ou "forge"; é a antiga lista da aba Receitas, que virou o filtro "Fabricáveis por
 // disciplina")
-import { t, tCount } from '../i18n.js?v=gw-1fc6f310';
-import { loadData, esc, normalize, fmtNum } from '../data.js?v=gw-1fc6f310';
-import { openItemModal, rarLabel } from '../crafting.js?v=gw-1fc6f310';
+import { t, tCount } from '../i18n.js?v=gw-b2680aed';
+import { loadData, esc, normalize, fmtNum } from '../data.js?v=gw-b2680aed';
+import { openItemModal, rarLabel } from '../crafting.js?v=gw-b2680aed';
 
 const PAGE = 48;
 const RAR_ORDER = ['Junk', 'Basic', 'Fine', 'Masterwork', 'Rare', 'Exotic', 'Ascended', 'Legendary'];
@@ -83,7 +83,13 @@ export async function initItemsPage(root, params) {
   if (params.get('q')) search.value = params.get('q');
   if (types.includes(params.get('type'))) typeSel.value = params.get('type');
   if (rar.includes(params.get('rar'))) rarSel.value = params.get('rar');
-  let quick = BIT[params.get('quick')] ? params.get('quick') : '';
+  // "Baús e containers": os containers com conteúdo ou origem conhecida (chest/index.json, wiki GFDL 1.3)
+  let chestIds = null;
+  const chestIdx = await loadData('chest/ids').catch(() => null);
+  if (chestIdx?.ids) chestIds = new Set(chestIdx.ids);
+  else quickEl.querySelector('[data-quick="chest"]')?.remove();
+  const QUICK_OK = (k) => BIT[k] || (k === 'chest' && chestIds);
+  let quick = QUICK_OK(params.get('quick')) ? params.get('quick') : '';
 
   function card(r) {
     const [id, name, ty, ra, lv, bits] = r;
@@ -93,7 +99,8 @@ export async function initItemsPage(root, params) {
       bits & BIT.craft ? `<span class="itm-tag">${esc(t('itm.tagCraft'))}</span>` : '',
       bits & BIT.forge ? `<span class="itm-tag itm-tag-forge">${esc(t('itm.discForge'))}</span>` : '',
       bits & BIT.vend ? `<span class="itm-tag itm-tag-vend">NPC</span>` : '',
-      bits & BIT.tp ? `<span class="itm-tag itm-tag-tp">${esc(t('itm.tagTp'))}</span>` : ''
+      bits & BIT.tp ? `<span class="itm-tag itm-tag-tp">${esc(t('itm.tagTp'))}</span>` : '',
+      chestIds?.has(id) ? `<span class="itm-tag itm-tag-chest">${esc(t('itm.tagChest'))}</span>` : ''
     ].join('');
     return `<article class="item-card itm-card rar-${esc(rarity)}">
         <button type="button" class="item-card-header itm-head" data-item-id="${id}">
@@ -134,7 +141,8 @@ export async function initItemsPage(root, params) {
     const q = normalize(search.value.trim());
     const ty = typeSel.value ? types.indexOf(typeSel.value) : -1;
     const ra = rarSel.value ? rar.indexOf(rarSel.value) : -1;
-    const bit = quick ? BIT[quick] : 0;
+    const bit = quick && quick !== 'chest' ? BIT[quick] : 0;
+    const onlyChest = quick === 'chest' ? chestIds : null;
     const dv = discSel.value;
     const dmask = dv === 'forge' ? -1 : dv ? 1 << discs.findIndex((d) => d.toLowerCase() === dv) : 0;
     quickEl.querySelectorAll('[data-quick]').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.quick === quick)));
@@ -144,6 +152,7 @@ export async function initItemsPage(root, params) {
       if (ty >= 0 && r[2] !== ty) continue;
       if (ra >= 0 && r[3] !== ra) continue;
       if (bit && !(r[5] & bit)) continue;
+      if (onlyChest && !onlyChest.has(r[0])) continue;
       if (dmask === -1 ? !(r[5] & BIT.forge) : dmask && !(r[6] & dmask)) continue;
       if (q && !keys[i].includes(q)) continue;
       out.push(r);

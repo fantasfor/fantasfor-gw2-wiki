@@ -6,11 +6,11 @@
 //        assets/data/vend/index.json (camada Comerciantes: centro da área de cada mercador, tools/build_gw2_vendors.py).
 // Endereço: #mapas?m=15 (abre o mapa) · #mapas?wp=[&BPoAAAA=] (vai até o waypoint) · #mapas?ev=Tequatl the Sunless
 //           #mapas?vend=Nome do mercador&i=0 (vai até o lugar i do mercador, com marcador)
-import { t, getLang, locale } from '../i18n.js?v=gw-1fc6f310';
-import { loadData, esc, normalize, chatButton, fmtNum } from '../data.js?v=gw-1fc6f310';
-import { copyLinkButton } from '../share.js?v=gw-1fc6f310';
-import { helpTip } from '../help-tip.js?v=gw-1fc6f310';
-import { occurrences } from './events.js?v=gw-1fc6f310';
+import { t, getLang, locale } from '../i18n.js?v=gw-b2680aed';
+import { loadData, esc, normalize, chatButton, fmtNum } from '../data.js?v=gw-b2680aed';
+import { copyLinkButton } from '../share.js?v=gw-b2680aed';
+import { helpTip } from '../help-tip.js?v=gw-b2680aed';
+import { occurrences } from './events.js?v=gw-b2680aed';
 
 const LEAFLET_JS = 'https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js';
 const LEAFLET_CSS = 'https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css';
@@ -412,6 +412,20 @@ export async function initMapsPage(root, params) {
     return true;
   }
   let pin = null;
+  // "Ver no mapa" de outras abas (ex.: de onde vem um baú): #mapas?at=x,y&t=nome&m=mapa — alfinete + janela
+  function goAt(at, title, mid) {
+    const [x, y] = String(at).split(',').map(Number);
+    if (!Number.isFinite(x) || !Number.isFinite(y)) return false;
+    goTo(x, y, 6);
+    if (pin) pin.remove();
+    pin = L.marker(toLL(x, y), { interactive: false, keyboard: false,
+      icon: L.divIcon({ className: 'map-pin', html: '<span></span>', iconSize: [26, 26], iconAnchor: [13, 26] }) }).addTo(map);
+    const m = mapById.get(Number(mid));
+    L.popup({ className: 'map-info-popup', maxWidth: 320, offset: [0, -18] }).setLatLng(toLL(x, y))
+      .setContent(`<div class="mp"><strong class="mp-title">${esc(title || '')}</strong>${m ? `<span class="mp-map">${esc(m.name || '')}</span>` : ''}<span class="mp-meta">${esc(t('maps.vendApprox'))}</span></div>`).openOn(map);
+    if (m) showMap(m, false);
+    return true;
+  }
   function goVendor(name, i = 0) {
     const locs = (vendLoc.get(name) || []);
     const l = locs[i] || locs.find(Boolean);
@@ -480,7 +494,7 @@ export async function initMapsPage(root, params) {
 
   // endereço: mapa, waypoint ou evento pedido
   const want = params?.get('m') && mapById.get(Number(params.get('m')));
-  if (params?.get('vend') && goVendor(params.get('vend'), Number(params.get('i')) || 0)) { /* ok */ } else if (params?.get('ev') && goEvent(params.get('ev'))) { /* ok */ } else if (params?.get('wp') && goWp(params.get('wp'))) { /* ok */ } else if (want) showMap(want);
+  if (params?.get('at') && goAt(params.get('at'), params.get('t'), params.get('m'))) { /* ok */ } else if (params?.get('vend') && goVendor(params.get('vend'), Number(params.get('i')) || 0)) { /* ok */ } else if (params?.get('ev') && goEvent(params.get('ev'))) { /* ok */ } else if (params?.get('wp') && goWp(params.get('wp'))) { /* ok */ } else if (want) showMap(want);
   if (params?.get('q')) { search.value = params.get('q'); runSearch(); }
   // o Leaflet precisa medir de novo quando a página termina de montar
   setTimeout(() => map.invalidateSize(), 50);

@@ -8,17 +8,19 @@
 // grupos da linha do tempo que abrem e fecham, ciclo de dia e noite de Tyria e ícones dos world bosses na régua.
 // Etapas dos world bosses: event-steps.js (texto nosso). Fases dos metas: a própria agenda.
 // Endereço: #eventos?cat=hot&g=hot-ab&fav=1 (g destaca um grupo na linha do tempo; fav=1 = só favoritos)
-import { t, getLang, locale } from '../i18n.js?v=gw-1fc6f310';
-import { helpTip } from '../help-tip.js?v=gw-1fc6f310';
-import { loadData, esc, chatButton } from '../data.js?v=gw-1fc6f310';
-import { BOSS_STEPS } from './event-steps.js?v=gw-1fc6f310';
+import { t, getLang, locale } from '../i18n.js?v=gw-b2680aed';
+import { helpTip } from '../help-tip.js?v=gw-b2680aed';
+import { loadData, esc, chatButton } from '../data.js?v=gw-b2680aed';
+import { BOSS_STEPS } from './event-steps.js?v=gw-b2680aed';
 
 const MIN = 60000;
 const DAY = 1440 * MIN;
 const NEXT_WINDOW = 3 * 60 * MIN;     // "a seguir": próximas 3 horas
 const NEXT_MAX = 10;                  // próximos que ainda não começaram (os que estão acontecendo aparecem todos)
-const TL_BEFORE = 15 * MIN;           // linha do tempo: 15 min para trás...
-const TL_AFTER = 2 * 60 * MIN;        // ...e 2 horas para frente
+const TL_PAST = 60 * MIN;             // linha do tempo: começa 1 h antes de agora...
+const TL_SPAN = 9 * 60 * MIN;         // ...e mostra 9 h (rola na horizontal)
+const TL_ZOOMS = [1.5, 2, 3, 4.5, 6]; // pixels por minuto
+const ZOOM_KEY = 'gw2-ev-zoom';
 const ALERT_LEADS = [5, 10, 15];      // minutos de antecedência do aviso
 
 const FAV_KEY = 'gw2-ev-fav';         // [chave, ...]
@@ -301,42 +303,101 @@ export async function initEventsPage(root, params) {
   }
   let lastNext = null;
 
-  // ---------------------------------------------------------------- linha do tempo
-  function tlRow(g, from, to, now, pct, extraCls = '') {
-    const occ = occurrences(g, from, to);
+  // ---------------------------------------------------------------- linha do tempo (rolagem horizontal)
+  // Régua em pixels: 1 h para trás e 8 h para frente, uma faixa por grupo, o nome fixo à esquerda e uma linha do
+  // "agora" que anda sozinha. Arrasta com o mouse ou com o dedo; clicar num bloco abre os detalhes embaixo.
+  const tl = {
+    // pixels por minuto (no celular começa mais afastado, para caber umas 2 horas na tela)
+    zoom: TL_ZOOMS.includes(store.get(ZOOM_KEY, 0)) ? store.get(ZOOM_KEY, 0) : (window.matchMedia('(max-width: 560px)').matches ? 2 : 3),
+    from: 0,
+    follow: true,          // segue o "agora" até a pessoa rolar
+    sel: '',               // bloco escolhido: "grupo|início"
+    drag: null,
+    moved: false,
+    busy: false,           // rolagem feita pelo código (não desliga o "seguir")
+    pending: false
+  };
+  const occId = (o) => `${o.g.id}|${o.start}`;
+  const px = (ms) => Math.round(((ms - tl.from) / MIN) * tl.zoom);
+  const labelW = () => (window.matchMedia('(max-width: 560px)').matches ? 104 : 190);
+
+  function tlRow(g, to, now, extraCls = '') {
+    const occ = occurrences(g, tl.from, to);
     const star = g.kind === 'meta' ? favBtn(`g:${g.id}`, true) : '';
+    // contagem no bloco que está acontecendo e no próximo de cada faixa
+    const nextStart = occ.find((o) => o.start > now)?.start;
     return `<div class="ev-tl-row${state.focus === g.id ? ' is-target' : ''}${extraCls}" id="ev-g-${esc(g.id)}">
       <span class="ev-tl-label" title="${esc(gName(g))}"><span class="ev-tl-name">${star}${esc(gName(g))}</span>${g.zone && g.zone !== gName(g) ? `<small>${esc(g.zone)}</small>` : ''}</span>
       <div class="ev-tl-bar">
         ${occ.map((o) => {
           const s = segOf(o);
-          const l = Math.max(0, pct(o.start));
-          const w = Math.min(100, pct(o.end)) - l;
-          const icon = g.kind === 'cycle' ? `${CYCLE_ICON[s.name] || ''} ` : '';
-          const label = g.kind === 'cycle' ? tr(`ev.cycle.${s.name}`, s.name) : s.name;
-          const fav = g.kind !== 'cycle' && favs.has(favKey(o));
-          return `<span class="ev-tl-seg ev-tl-${g.kind}${o.start <= now && o.end > now ? ' is-live' : ''}${fav ? ' is-fav' : ''}${g.kind === 'cycle' ? ` is-${s.name.toLowerCase()}` : ''}" style="left:${l}%;width:${w}%" title="${esc(`${label} · ${fmtTime(o.start)}–${fmtTime(o.end)}`)}">${icon}${esc(label)}</span>`;
+          const l = Math.max(0, px(o.start));
+          const w = Math.max(2, px(o.end) - l);
+          const label = g.kind === 'cycle' ? `${CYCLE_ICON[s.name] || ''} ${tr(`ev.cycle.${s.name}`, s.name)}` : s.name;
+          const live = o.start <= now && o.end > now;
+          const title = `${label} · ${fmtTime(o.start)}–${fmtTime(o.end)}`;
+          if (g.kind === 'cycle') return `<span class="ev-tl-seg ev-tl-cycle is-${s.name.toLowerCase()}${live ? ' is-live' : ''}" style="left:${l}px;width:${w}px" title="${esc(title)}">${esc(label)}</span>`;
+          const key = favKey(o);
+          const cls = [`ev-tl-seg ev-tl-${g.kind}`, g.hard ? 'is-hard' : '', live ? 'is-live' : '', o.end <= now ? 'is-past' : '',
+            favs.has(key) ? 'is-fav' : '', isDone(key) ? 'is-done' : '', tl.sel === occId(o) ? 'is-sel' : ''].filter(Boolean).join(' ');
+          const count = live || o.start === nextStart
+            ? `<small class="ev-status${live ? ' is-live' : ''}" data-start="${o.start}" data-end="${o.end}">${live ? `${esc(t('ev.now'))} · ` : ''}${esc(statusText(o, now))}</small>`
+            : `<small>${esc(fmtTime(o.start))}</small>`;
+          return `<button type="button" class="${cls}" data-occ="${esc(occId(o))}" style="left:${l}px;width:${w}px" title="${esc(title)}" aria-label="${esc(title)}"><span class="ev-tl-seg-name">${esc(label)}</span>${count}</button>`;
         }).join('')}
-        <span class="ev-tl-now" style="left:${pct(now)}%"></span>
       </div>
     </div>`;
   }
+
+  function findOcc(id) {
+    const [gid, start] = id.split('|');
+    const g = groups.find((x) => x.id === gid);
+    const st = Number(start);
+    return g ? occurrences(g, st - MIN, st + MIN).find((o) => o.start === st) : null;
+  }
+
+  function renderDetail(now) {
+    const box = root.querySelector('#ev-tl-detail');
+    if (!box) return;
+    const o = tl.sel ? findOcc(tl.sel) : null;
+    if (!o || o.end < now - TL_PAST) { tl.sel = ''; box.hidden = true; box.innerHTML = ''; return; }
+    const key = favKey(o);
+    const live = o.start <= now && o.end > now;
+    const kind = o.g.kind === 'boss' ? 'boss' : 'meta';
+    const label = o.end <= now ? t('ev.tlEnded') : t(live ? `ev.hero.${kind}Live` : `ev.tlSoon.${kind}`);
+    const notify = alert.on && favs.has(key)
+      ? `<span class="ev-tl-notify is-on">🔔 ${esc(t('ev.tlNotifyOn', { n: alert.lead }))}</span>`
+      : `<button type="button" class="guide-chip ev-tl-notify" data-notify="${esc(key)}">🔔 ${esc(t('ev.tlNotify', { n: alert.lead }))}</button>`;
+    box.hidden = false;
+    box.innerHTML = `<button type="button" class="ev-tl-close" data-tl="close" aria-label="${esc(t('ev.tlClose'))}" title="${esc(t('ev.tlClose'))}">×</button>
+      ${heroCard(o, now, kind).replace(/<small class="ev-hero-kind">[^<]*<\/small>/, `<small class="ev-hero-kind">${esc(label)}</small>`)}
+      <div class="ev-tl-detail-foot">${notify}</div>`;
+  }
+
   function renderTimeline(now) {
-    const from = now - TL_BEFORE;
-    const to = now + TL_AFTER;
-    const pct = (ms) => ((ms - from) / (to - from)) * 100;
+    if (tl.drag) { tl.pending = true; return; }
+    const scroller = tlEl.querySelector('.ev-tl-scroll');
+    const keepAt = scroller && !tl.follow ? tl.from + (scroller.scrollLeft / tl.zoom) * MIN : 0;
+    tl.from = Math.floor((now - TL_PAST) / (30 * MIN)) * 30 * MIN;
+    const to = tl.from + TL_SPAN;
+    const width = px(to);
+    const step = tl.zoom >= 3 ? 30 : 60;
     const ticks = [];
-    for (let m = Math.ceil(from / (30 * MIN)) * 30 * MIN; m < to; m += 30 * MIN) ticks.push(m);
-    // ícones dos world bosses na régua (foto quando existir; senão as iniciais)
-    const icons = groups.filter((g) => g.kind === 'boss').flatMap((g) => occurrences(g, from, to))
-      .filter((o) => o.start >= from && passFav(o))
+    for (let m = Math.ceil(tl.from / (15 * MIN)) * 15 * MIN; m < to; m += 15 * MIN) ticks.push(m);
+    const icons = groups.filter((g) => g.kind === 'boss').flatMap((g) => occurrences(g, tl.from, to))
+      .filter((o) => o.start >= tl.from && passFav(o))
       .map((o) => {
         const s = segOf(o);
         const photo = photoOf(s.name);
-        return `<span class="ev-tl-ico${o.g.hard ? ' is-hard' : ''}${o.start <= now && o.end > now ? ' is-live' : ''}" style="left:${pct(o.start)}%" title="${esc(`${s.name} · ${fmtTime(o.start)}`)}" role="img" aria-label="${esc(`${s.name} · ${fmtTime(o.start)}`)}">${photo ? `<img src="${esc(photo)}" alt="" loading="lazy" />` : esc(initials(s.name))}</span>`;
+        const title = `${s.name} · ${fmtTime(o.start)}`;
+        return `<button type="button" class="ev-tl-ico${o.g.hard ? ' is-hard' : ''}${o.start <= now && o.end > now ? ' is-live' : ''}${o.end <= now ? ' is-past' : ''}" data-occ="${esc(occId(o))}" style="left:${px(o.start)}px" title="${esc(title)}" aria-label="${esc(title)}">${photo ? `<img src="${esc(photo)}" alt="" loading="lazy" />` : esc(initials(s.name))}</button>`;
       }).join('');
-    const head = `<div class="ev-tl-row ev-tl-head"><span class="ev-tl-label"></span><div class="ev-tl-bar">${ticks.map((m) => `<span class="ev-tl-tick" style="left:${pct(m)}%">${esc(fmtTime(m))}</span>`).join('')}${icons}<span class="ev-tl-now" style="left:${pct(now)}%"></span></div></div>`;
-    const cyc = cycle ? tlRow(cycle, from, to, now, pct, ' is-cycle') : '';
+    const head = `<div class="ev-tl-row ev-tl-head"><span class="ev-tl-label ev-tl-corner">${esc(t('ev.tlLocal'))}</span><div class="ev-tl-bar">${ticks.map((m) => {
+      const mins = Math.round(m / MIN);
+      const major = mins % step === 0;
+      return `<span class="ev-tl-tick${major ? ' is-major' : ''}${mins % 60 === 0 ? ' is-hour' : ''}" style="left:${px(m)}px">${major ? esc(fmtTime(m)) : ''}</span>`;
+    }).join('')}${icons}</div></div>`;
+    const cyc = cycle ? tlRow(cycle, to, now, ' is-cycle') : '';
     const list = shown();
     let body;
     if (state.cat === 'all' && !state.onlyFav) {
@@ -345,15 +406,143 @@ export async function initEventsPage(root, params) {
         const gs = list.filter((g) => g.cat === c);
         if (!gs.length) return '';
         const open = !folded.has(c) || gs.some((g) => g.id === state.focus);
-        return `<button type="button" class="ev-tl-cat" data-fold="${esc(c)}" aria-expanded="${open}"><span class="ev-tl-caret">${open ? '▾' : '▸'}</span> ${esc(t(`ev.cat.${c}`))} <small>${gs.length}</small></button>
-          ${open ? gs.map((g) => tlRow(g, from, to, now, pct)).join('') : ''}`;
+        return `<button type="button" class="ev-tl-cat" data-fold="${esc(c)}" aria-expanded="${open}"><span class="ev-tl-cat-in"><span class="ev-tl-caret">${open ? '▾' : '▸'}</span> ${esc(t(`ev.cat.${c}`))} <small>${gs.length}</small></span></button>
+          ${open ? gs.map((g) => tlRow(g, to, now)).join('') : ''}`;
       }).join('');
     } else {
-      body = list.map((g) => tlRow(g, from, to, now, pct)).join('');
+      body = list.map((g) => tlRow(g, to, now)).join('');
       if (!list.length) body = `<p class="gw-empty">${esc(t(favs.size ? 'ev.noneFav' : 'ev.favNone'))}</p>`;
     }
-    tlEl.innerHTML = head + cyc + body;
+    const zi = TL_ZOOMS.indexOf(tl.zoom);
+    const lw = labelW();
+    tlEl.innerHTML = `
+      <div class="ev-tl-tools" role="group" aria-label="${esc(t('ev.timeline'))}">
+        <button type="button" class="guide-chip" data-tl="back" title="${esc(t('ev.tlBack'))}" aria-label="${esc(t('ev.tlBack'))}">◀ 1h</button>
+        <button type="button" class="guide-chip${tl.follow ? ' is-active' : ''}" data-tl="now">${esc(t('ev.tlNow'))}</button>
+        <button type="button" class="guide-chip" data-tl="fwd" title="${esc(t('ev.tlFwd'))}" aria-label="${esc(t('ev.tlFwd'))}">1h ▶</button>
+        <span class="ev-tl-zoom">
+          <button type="button" class="guide-chip" data-tl="out" aria-label="${esc(t('ev.tlZoomOut'))}" title="${esc(t('ev.tlZoomOut'))}"${zi <= 0 ? ' disabled' : ''}>−</button>
+          <button type="button" class="guide-chip" data-tl="in" aria-label="${esc(t('ev.tlZoomIn'))}" title="${esc(t('ev.tlZoomIn'))}"${zi >= TL_ZOOMS.length - 1 ? ' disabled' : ''}>+</button>
+        </span>
+        <small class="ev-tl-drag">${esc(t('ev.tlDrag'))}</small>
+      </div>
+      <div class="ev-tl-scroll" tabindex="0" aria-label="${esc(t('ev.timeline'))}">
+        <div class="ev-tl-canvas" style="--lbl:${lw}px;--tlw:${width}px;width:${lw + 8 + width}px">
+          ${head}${cyc}${body}
+          <span class="ev-tl-nowline" aria-hidden="true"></span>
+        </div>
+      </div>`;
+    const sc = tlEl.querySelector('.ev-tl-scroll');
+    tl.busy = true;
+    // seguindo: o "agora" fica perto da esquerda da área visível dos blocos
+    sc.scrollLeft = tl.follow
+      ? Math.max(0, ((now - tl.from) / MIN) * tl.zoom - (sc.clientWidth - lw) * 0.15)
+      : Math.max(0, ((keepAt - tl.from) / MIN) * tl.zoom);
+    requestAnimationFrame(() => { tl.busy = false; });
+    moveNow(now);
+    renderDetail(now);
   }
+
+  // a linha do "agora" anda a cada segundo, sem redesenhar a régua
+  function moveNow(now) {
+    const line = tlEl.querySelector('.ev-tl-nowline');
+    if (line) line.style.left = `${labelW() + 8 + ((now - tl.from) / MIN) * tl.zoom}px`;
+  }
+
+  function setFollow(on) {
+    tl.follow = on;
+    tlEl.querySelector('[data-tl="now"]')?.classList.toggle('is-active', on);
+  }
+
+  function tlAction(a) {
+    const sc = tlEl.querySelector('.ev-tl-scroll');
+    const now = Date.now();
+    if (a === 'close') { tl.sel = ''; renderDetail(now); renderTimeline(now); return; }
+    if (a === 'now') { tl.follow = true; renderTimeline(now); return; }
+    if (a === 'back' || a === 'fwd') {
+      setFollow(false);
+      sc?.scrollBy({ left: (a === 'fwd' ? 1 : -1) * 60 * tl.zoom, behavior: 'smooth' });
+      return;
+    }
+    if (a === 'in' || a === 'out') {
+      const lw = labelW();
+      const center = sc ? tl.from + ((sc.scrollLeft + (sc.clientWidth - lw) / 2) / tl.zoom) * MIN : now;
+      const i = TL_ZOOMS.indexOf(tl.zoom) + (a === 'in' ? 1 : -1);
+      if (i < 0 || i >= TL_ZOOMS.length) return;
+      tl.zoom = TL_ZOOMS[i];
+      store.set(ZOOM_KEY, tl.zoom);
+      renderTimeline(now);
+      if (!tl.follow) {
+        const s2 = tlEl.querySelector('.ev-tl-scroll');
+        tl.busy = true;
+        s2.scrollLeft = Math.max(0, ((center - tl.from) / MIN) * tl.zoom - (s2.clientWidth - lw) / 2);
+        requestAnimationFrame(() => { tl.busy = false; });
+      }
+    }
+  }
+
+  // arrastar com o mouse (no dedo, a rolagem do próprio navegador já arrasta)
+  tlEl.addEventListener('pointerdown', (e) => {
+    const sc = e.target.closest('.ev-tl-scroll');
+    if (!sc || e.pointerType !== 'mouse' || e.button !== 0) return;
+    tl.drag = { x: e.clientX, left: sc.scrollLeft, sc };
+    tl.moved = false;
+  });
+  const onMove = (e) => {
+    if (!tl.drag) return;
+    const dx = e.clientX - tl.drag.x;
+    if (!tl.moved && Math.abs(dx) < 5) return;
+    if (!tl.moved) { tl.moved = true; tl.drag.sc.classList.add('is-dragging'); setFollow(false); }
+    tl.drag.sc.scrollLeft = tl.drag.left - dx;
+  };
+  const onUp = () => {
+    if (!tl.drag) return;
+    tl.drag.sc.classList.remove('is-dragging');
+    tl.drag = null;
+    if (tl.pending) { tl.pending = false; renderTimeline(Date.now()); }
+  };
+  window.addEventListener('pointermove', onMove);
+  window.addEventListener('pointerup', onUp);
+  // um arrasto não vira clique no bloco embaixo do mouse
+  tlEl.addEventListener('click', (e) => { if (tl.moved) { tl.moved = false; e.stopPropagation(); e.preventDefault(); } }, true);
+  // rolar com o dedo, a roda ou o teclado também para de seguir o "agora"
+  tlEl.addEventListener('scroll', (e) => {
+    if (tl.busy || !e.target.classList?.contains('ev-tl-scroll')) return;
+    if (tl.follow) setFollow(false);
+  }, true);
+  tlEl.addEventListener('click', (e) => {
+    const a = e.target.closest('[data-tl]');
+    if (a) { tlAction(a.dataset.tl); return; }
+    const oc = e.target.closest('[data-occ]');
+    if (oc) {
+      tl.sel = tl.sel === oc.dataset.occ ? '' : oc.dataset.occ;
+      renderTimeline(Date.now());
+      if (tl.sel) root.querySelector('#ev-tl-detail')?.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
+    }
+  });
+  // "Avisar": vira favorito e liga o aviso (pede a permissão de notificação, se o navegador tiver)
+  root.querySelector('#ev-tl-detail')?.addEventListener('click', (e) => {
+    const nb = e.target.closest('[data-notify]');
+    if (nb) {
+      e.stopPropagation();
+      favs.add(nb.dataset.notify);
+      store.set(FAV_KEY, [...favs]);
+      alert.on = true;
+      store.set(ALERT_KEY, alert);
+      const redo = () => renderAll();
+      if ('Notification' in window && Notification.permission === 'default') Notification.requestPermission().then(redo, redo);
+      else redo();
+      return;
+    }
+    if (e.target.closest('[data-tl="close"]')) { tl.sel = ''; renderTimeline(Date.now()); }
+  });
+  // limpa os ouvintes da janela quando a página sai
+  const cleanTl = setInterval(() => {
+    if (root.isConnected) return;
+    clearInterval(cleanTl);
+    window.removeEventListener('pointermove', onMove);
+    window.removeEventListener('pointerup', onUp);
+  }, 5000);
 
   // ---------------------------------------------------------------- ciclo de dia e noite (ao lado do relógio)
   function renderCycle(now) {
@@ -415,6 +604,7 @@ export async function initEventsPage(root, params) {
     clockT.textContent = new Date(now).toLocaleTimeString(locale(), { hour: '2-digit', minute: '2-digit', second: '2-digit' });
     clockZ.textContent = tzLabel();
     renderCycle(now);
+    moveNow(now);
     root.querySelectorAll('.ev-status[data-start]').forEach((el) => {
       const o = { start: Number(el.dataset.start), end: Number(el.dataset.end) };
       el.textContent = `${o.start <= now ? `${t('ev.now')} · ` : ''}${statusText(o, now)}`;
