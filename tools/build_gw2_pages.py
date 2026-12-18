@@ -378,6 +378,9 @@ def build_home_icons() -> dict:
     hall = get('guild/upgrades?ids=1203')   # Isle of Reflection (salão de guilda; atalho de Homestead e guilda)
     if hall and hall[0].get('icon'):
         home_icon('homestead', hall[0]['icon'])
+    karma = next((c for c in get('currencies?ids=2') if c.get('icon')), None)   # Karma (atalho da aba Comerciantes)
+    if karma:
+        home_icon('comerciantes', karma['icon'])
     kit = get('items?ids=35991')   # Total Makeover Kit (atalho da aba Personagem)
     if kit and kit[0].get('icon'):
         home_icon('personagem', kit[0]['icon'])
@@ -387,11 +390,12 @@ def build_home_icons() -> dict:
 def build_all() -> dict:
     stats = {}
     from build_gw2_craft import build_craft   # Mystic Forge e mercadores (wiki, GFDL): depois das receitas
+    from build_gw2_vendors import build_vendors   # aba Comerciantes: depois do crafting e dos mapas
     from build_gw2_builds import build_builds   # Build Maker: códigos do código de chat, atributos, runas, sigils...
     from build_gw2_items import build_items   # depois das receitas e do crafting (usa rec/all.json e craft/index.json)
     from build_gw2_links import build_links   # por último: usa mapas, conquistas e eventos
     for fn in (build_vault, build_achievements, build_recipes, build_maps, build_mounts, build_masteries, build_tp,
-               build_craft, build_items, build_builds, build_home_icons, build_links):
+               build_craft, build_vendors, build_items, build_builds, build_home_icons, build_links):
         stats.update(fn())
     return stats
 

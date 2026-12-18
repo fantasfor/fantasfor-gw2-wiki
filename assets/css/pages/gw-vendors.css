@@ -1,0 +1,324 @@
+/* Comerciantes (#comerciantes) e o marcador de mercador do Mapa interativo */
+.vd-credit {
+  margin: 6px 0 0;
+  color: var(--muted);
+  font-size: 0.8rem;
+}
+
+.vd-credit a,
+.vd-sheet .vend-credit a {
+  color: #ecd760;
+}
+
+.vd-filters {
+  margin-top: 14px;
+}
+
+.vd-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
+  gap: 10px;
+  margin-top: 12px;
+}
+
+.vd-card {
+  display: grid;
+  align-content: start;
+  gap: 4px;
+  min-width: 0;
+  padding: 10px 12px;
+  border: 1px solid #3a3d40;
+  background: #111212;
+  color: var(--text);
+  text-decoration: none;
+  transition: border-color var(--transition), background var(--transition);
+}
+
+.vd-card:hover,
+.vd-card:focus-visible {
+  border-color: var(--accent);
+  background: #191a1a;
+}
+
+.vd-name {
+  overflow-wrap: anywhere;
+  font-size: 0.98rem;
+}
+
+.vd-svc {
+  justify-self: start;
+  padding: 1px 6px;
+  border: 1px solid #5a3a2f;
+  background: #2a1814;
+  color: #f0b9a6;
+  font-size: 0.72rem;
+}
+
+.vd-place {
+  color: var(--muted);
+  font-size: 0.82rem;
+  overflow-wrap: anywhere;
+}
+
+.vd-noplace {
+  color: #8d8576;
+  font-style: italic;
+}
+
+.vd-meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  color: var(--muted);
+}
+
+.vd-curs {
+  display: inline-flex;
+  flex-wrap: wrap;
+  gap: 3px;
+}
+
+.vd-cur {
+  display: inline-flex;
+}
+
+.vd-cur-icon {
+  width: 20px;
+  height: 20px;
+  object-fit: contain;
+}
+
+.vd-coin {
+  display: inline-block;
+  width: 14px;
+  height: 14px;
+  margin: 3px;
+  border-radius: 50%;
+  background: radial-gradient(circle at 35% 35%, #ffe680, #c99a1d 70%);
+  box-shadow: 0 0 0 1px #6b4f0c;
+}
+
+.vd-hits {
+  font-size: 0.78rem;
+  color: #ecd760;
+  overflow-wrap: anywhere;
+}
+
+/* ficha */
+.vd-back {
+  margin: 14px 0 8px;
+}
+
+.vd-back a {
+  color: #ecd760;
+}
+
+.vd-sheet {
+  display: grid;
+  gap: 14px;
+  padding: 14px;
+  border: 1px solid #3a3d40;
+  background: #0f1010;
+}
+
+.vd-sheet-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 12px;
+}
+
+.vd-sheet-head h2 {
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+
+.vd-sheet-links {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  margin-left: auto;
+}
+
+.vd-block h3 {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin: 0 0 8px;
+  font-size: 1rem;
+}
+
+.vd-locs {
+  display: grid;
+  gap: 6px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.vd-loc {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px 10px;
+  padding: 8px 10px;
+  border: 1px solid #2c2f31;
+  background: #141515;
+}
+
+.vd-loc-name {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.vd-loc-name small {
+  color: var(--muted);
+}
+
+.vd-loc-actions {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+}
+
+.vd-loc-actions .chat-copy code {
+  overflow-wrap: anywhere;
+}
+
+.vd-mapbtn {
+  text-decoration: none;
+}
+
+.vd-also {
+  margin: 6px 0 0;
+  color: var(--muted);
+}
+
+.vd-filter {
+  width: 100%;
+  max-width: 360px;
+  margin-bottom: 8px;
+}
+
+.vd-tab + .vd-tab {
+  margin-top: 12px;
+}
+
+.vd-tab-title {
+  margin: 0 0 6px;
+  color: #f0b9a6;
+  font-size: 0.88rem;
+}
+
+.vd-offers {
+  display: grid;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  border-top: 1px solid #2c2f31;
+}
+
+.vd-offer {
+  display: grid;
+  grid-template-columns: minmax(170px, 1fr) auto minmax(0, 1.3fr);
+  align-items: center;
+  gap: 6px 12px;
+  padding: 6px 4px;
+  border-bottom: 1px solid #2c2f31;
+  font-size: 0.86rem;
+}
+
+.vd-offer.is-focus {
+  background: #2a1814;
+  box-shadow: inset 3px 0 0 var(--accent);
+}
+
+.vd-item {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+  color: var(--text);
+  text-decoration: none;
+}
+
+.vd-item:hover .vd-item-name,
+.vd-item:focus-visible .vd-item-name {
+  color: #ecd760;
+  text-decoration: underline;
+}
+
+.vd-item-icon {
+  flex: none;
+  width: 32px;
+  height: 32px;
+}
+
+.vd-item-name {
+  overflow-wrap: anywhere;
+}
+
+.vd-qty {
+  color: var(--muted);
+  font-size: 0.78rem;
+  white-space: nowrap;
+}
+
+.vd-cost {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  align-items: center;
+  gap: 2px;
+}
+
+@media (max-width: 560px) {
+  .vd-offer {
+    grid-template-columns: minmax(0, 1fr) auto;
+  }
+
+  .vd-cost {
+    grid-column: 1 / -1;
+    justify-content: flex-start;
+    padding-left: 40px;
+  }
+
+  .vd-sheet {
+    padding: 10px;
+  }
+
+  .vd-sheet-links {
+    margin-left: 0;
+  }
+}
+
+/* Mapa interativo: lista de mercadores no balão e o alfinete do mercador escolhido */
+.mp-vend li.is-focus a {
+  color: #ff9f1c;
+  font-weight: 700;
+}
+
+.mp-vend {
+  max-height: 150px;
+  overflow-y: auto;
+}
+
+.mp-vend small {
+  color: var(--muted);
+}
+
+.map-pin span {
+  display: block;
+  width: 26px;
+  height: 26px;
+  border: 3px solid #fff;
+  border-radius: 50% 50% 50% 0;
+  background: #ff9f1c;
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.6);
+  transform: rotate(-45deg);
+}

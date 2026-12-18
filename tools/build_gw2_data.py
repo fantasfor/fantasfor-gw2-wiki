@@ -21,6 +21,7 @@ import re
 import sys
 import time
 import urllib.error
+import urllib.parse
 import urllib.request
 from pathlib import Path
 
@@ -383,7 +384,7 @@ def home_icon(name: str, url: str) -> None:
 # ------------------------------------------------------------------ índice da busca da barra lateral
 # linhas: [tipo, nome pt, nome en, ícone, endereço, palavras-chave]  (assets/js/search.js)
 SEARCH_TYPES = ['page', 'prof', 'spec', 'skill', 'trait', 'legendary', 'event', 'achcat', 'recipe', 'map', 'mount',
-                'mastery']
+                'mastery', 'vendor']
 PAGES = [('profissoes', 'Profissões e builds', 'Professions & builds', 'specializations traits skills weapons build'),
          ('itens', 'Itens', 'Items', 'items itens legendary armory arsenal lendario lendarias atributos stats'),
          ('forja', 'Mystic Forge', 'Mystic Forge', 'forja mistica mystic forge clover trevo promocao'),
@@ -396,6 +397,7 @@ PAGES = [('profissoes', 'Profissões e builds', 'Professions & builds', 'special
     ('homestead', 'Homestead e guilda', 'Homestead and guild', 'homestead casa decoracoes decorations glifos glyphs nos nodes gatos cats guilda guild salao hall melhorias upgrades permissoes permissions emblemas emblems'),
     ('build-maker', 'Build Maker', 'Build Maker', 'build maker editor montar build template codigo chat traits especializacao equipamento runas sigils reliquia atributos'),
     ('crafting', 'Crafting', 'Crafting', 'crafting receitas recipes disciplinas craft mystic forge forja arvore tree mercador vendor npc'),
+    ('comerciantes', 'Comerciantes', 'Vendors', 'comerciantes mercadores vendors merchants npc comprar buy karma moedas currency onde fica waypoint'),
          ('mapas', 'Mapa interativo', 'Interactive map', 'mapa interativo interactive map maps waypoint coracoes hearts vistas exploracao bosses'),
          ('montarias', 'Montarias', 'Mounts', 'mounts skins griffon skyscale raptor'),
          ('comandos', 'Comandos de chat', 'Chat commands', 'chat commands emotes /wiki /squadjoin'),
@@ -487,6 +489,13 @@ def build_search() -> None:
         for m in json.loads(mast_file.read_text(encoding='utf-8'))['m']:
             ic = next((lv['icon'] for lv in m['levels'] if lv['icon']), '')
             add('mastery', m['name'], m['name'], ic, f'#maestrias?r={m["region"]}&m={m["id"]}', f'mastery maestria {m["region"]}')
+    vend_file = DATA / 'vend' / 'index.json'   # aba Comerciantes (tools/build_gw2_vendors.py)
+    if vend_file.exists():
+        vi = json.loads(vend_file.read_text(encoding='utf-8'))
+        for name, svc, locs, *_ in vi['v']:
+            where = ' '.join(dict.fromkeys(vi['maps'].get(str(l[1]), [''])[0] for l in locs[:3]))
+            add('vendor', name, name, '', f'#comerciantes?v={urllib.parse.quote(name)}',
+                f'vendor merchant comerciante {vi["svc"][svc] if svc >= 0 else ""} {where}')
     write(DATA / 'search-index.json', {'types': SEARCH_TYPES, 'e': rows})
     print(f'  busca: {len(rows)} entradas')
 

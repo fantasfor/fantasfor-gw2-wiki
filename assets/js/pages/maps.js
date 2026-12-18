@@ -3,11 +3,13 @@
 // pontos de maestria e os world bosses e metaeventos (pelo waypoint de cada um).
 // Dados: assets/data/map/points.json (tools/build_gw2_pages.py build_maps: posição = pixel no zoom 7 dos blocos),
 //        assets/data/events.json (horários) e assets/data/map/links.json (conquistas ligadas a cada evento).
+//        assets/data/vend/index.json (camada Comerciantes: centro da área de cada mercador, tools/build_gw2_vendors.py).
 // Endereço: #mapas?m=15 (abre o mapa) · #mapas?wp=[&BPoAAAA=] (vai até o waypoint) · #mapas?ev=Tequatl the Sunless
-import { t, getLang, locale } from '../i18n.js?v=gw-0441506d';
-import { loadData, esc, normalize, chatButton, fmtNum } from '../data.js?v=gw-0441506d';
-import { copyLinkButton } from '../share.js?v=gw-0441506d';
-import { occurrences } from './events.js?v=gw-0441506d';
+//           #mapas?vend=Nome do mercador&i=0 (vai até o lugar i do mercador, com marcador)
+import { t, getLang, locale } from '../i18n.js?v=gw-9a98b8b3';
+import { loadData, esc, normalize, chatButton, fmtNum } from '../data.js?v=gw-9a98b8b3';
+import { copyLinkButton } from '../share.js?v=gw-9a98b8b3';
+import { occurrences } from './events.js?v=gw-9a98b8b3';
 
 const LEAFLET_JS = 'https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js';
 const LEAFLET_CSS = 'https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css';
@@ -24,9 +26,10 @@ export const LAYERS = {
   heart: { color: '#f2c94c', r: 5 },
   hc: { color: '#39d98a', r: 5 },
   mastery: { color: '#ff7ab6', r: 5 },
+  vend: { color: '#ff9f1c', r: 6 },
   labels: { color: '#f08a84', r: 0 }
 };
-const DEFAULT_ON = ['ev', 'wp', 'poi', 'vista', 'heart', 'hc', 'mastery', 'labels'];
+const DEFAULT_ON = ['ev', 'wp', 'poi', 'vista', 'heart', 'hc', 'mastery', 'vend', 'labels'];
 const LAYER_KEY = 'gw2-map-layers';
 
 let leafletPromise = null;
@@ -72,10 +75,12 @@ export async function initMapsPage(root, params) {
   let pts;
   let events = { groups: [] };
   let links = { ev: {} };
+  let vend = null;
   let L;
   try {
-    [pts, events, links, L] = await Promise.all([
-      loadData('map/points'), loadData('events').catch(() => events), loadData('map/links').catch(() => links), loadLeaflet()
+    [pts, events, links, vend, L] = await Promise.all([
+      loadData('map/points'), loadData('events').catch(() => events), loadData('map/links').catch(() => links),
+      loadData('vend/index').catch(() => null), loadLeaflet()
     ]);
   } catch (e) {
     canvas.innerHTML = `<div class="items-error">${esc(t('common.errorLoading', { msg: e.message }))}</div>`;
@@ -162,7 +167,43 @@ export async function initMapsPage(root, params) {
       icon: L.divIcon({ className: 'map-label', html: `<span>${esc(m.name)}</span>`, iconSize: null }) }).addTo(groups.labels);
   });
 
-  const layerCount = { ev: evPoints.length, wp: pts.wp.length, poi: pts.poi.length, vista: pts.vista.length, heart: pts.heart.length,
+  // comerciantes: um marcador por área (centro do setor da API), com a lista de quem fica ali
+  const vendPts = new Map();   // 'x,y' -> {x, y, mid, area, list: [[nome, função]]}
+  const vendLoc = new Map();   // nome -> [[x, y, área, mapa]...] na ordem da ficha
+  (vend?.v || []).forEach(([name, svc, locs]) => {
+    const mine = [];
+    locs.forEach(([area, mid, x, y]) => {
+      mine.push(x == null ? null : [x, y, area, mid]);
+      if (x == null) return;
+      const k = `${x},${y}`;
+      if (!vendPts.has(k)) vendPts.set(k, { x, y, mid, area, list: [] });
+      const p = vendPts.get(k);
+      if (!p.list.some((r) => r[0] === name)) p.list.push([name, svc >= 0 ? vend.svc[svc] : '']);
+    });
+    vendLoc.set(name, mine);
+  });
+  const svcName = (s) => { const k = `vd.svc.${s}`; const v = t(k); return v === k ? s : v; };
+  const vendPopup = (p, focus = '') => {
+    const list = [...p.list].sort((a, b) => (b[0] === focus) - (a[0] === focus) || a[0].localeCompare(b[0]));
+    const shown = list.slice(0, 40);   // a lista tem rolagem
+    return `<div class="mp">
+      <small class="mp-kind">${esc(t('maps.layer.vend'))}</small>
+      <strong class="mp-title">${esc(p.area)}</strong>
+      ${vend.maps[p.mid] ? `<span class="mp-map">${esc(vend.maps[p.mid][0])}</span>` : ''}
+      <ul class="mp-ach mp-vend">${shown.map(([n, s]) => `<li${n === focus ? ' class="is-focus"' : ''}><a href="#comerciantes?v=${encodeURIComponent(n)}">${esc(n)}</a>${s ? ` <small>${esc(svcName(s))}</small>` : ''}</li>`).join('')}</ul>
+      ${list.length > shown.length ? `<span class="mp-meta">${esc(t('maps.vendMore', { n: list.length - shown.length }))}</span>` : ''}
+      <span class="mp-meta">${esc(t('maps.vendApprox'))}</span>
+    </div>`;
+  };
+  const vendMarkers = new Map();
+  vendPts.forEach((p, k) => {
+    const m = L.circleMarker(toLL(p.x, p.y), { radius: LAYERS.vend.r, color: '#0b0a09', weight: 1.5, fillColor: LAYERS.vend.color, fillOpacity: 0.95 })
+      .bindPopup(() => vendPopup(p), { className: 'map-info-popup', maxWidth: 320 });
+    m.addTo(groups.vend);
+    vendMarkers.set(k, m);
+  });
+
+  const layerCount = { vend: vendPts.size, ev: evPoints.length, wp: pts.wp.length, poi: pts.poi.length, vista: pts.vista.length, heart: pts.heart.length,
     hc: pts.hc.length, mastery: pts.mastery.length, labels: maps.length };
   function applyLayers() {
     Object.entries(groups).forEach(([k, g]) => { if (on.has(k)) g.addTo(map); else g.remove(); });
@@ -229,6 +270,23 @@ export async function initMapsPage(root, params) {
     history.replaceState(null, '', `#mapas?ev=${encodeURIComponent(name)}`);
     return true;
   }
+  let pin = null;
+  function goVendor(name, i = 0) {
+    const locs = (vendLoc.get(name) || []);
+    const l = locs[i] || locs.find(Boolean);
+    if (!l) return false;
+    if (!on.has('vend')) { on.add('vend'); saveLayers(on); applyLayers(); }
+    goTo(l[0], l[1], 6);
+    const p = vendPts.get(`${l[0]},${l[1]}`);
+    if (pin) pin.remove();
+    pin = L.marker(toLL(l[0], l[1]), { interactive: false, keyboard: false,
+      icon: L.divIcon({ className: 'map-pin', html: '<span></span>', iconSize: [26, 26], iconAnchor: [13, 26] }) }).addTo(map);
+    if (p) L.popup({ className: 'map-info-popup', maxWidth: 320, offset: [0, -18] }).setLatLng(toLL(l[0], l[1])).setContent(vendPopup(p, name)).openOn(map);
+    const m = mapById.get(l[3]);
+    if (m) showMap(m, false);
+    history.replaceState(null, '', `#mapas?vend=${encodeURIComponent(name)}&i=${i}`);
+    return true;
+  }
   function goWp(code) {
     const w = wpByCode.get(code);
     if (!w) return false;
@@ -248,7 +306,8 @@ export async function initMapsPage(root, params) {
     ...evPoints.map((e) => ({ k: 'ev', name: e.name, sub: mapName(e.mi), go: () => goEvent(e.name) })),
     ...pts.wp.map((w) => ({ k: 'wp', name: w[2], sub: mapName(w[4]), go: () => goWp(w[3]) })),
     ...pts.poi.map((p) => ({ k: 'poi', name: p[2], sub: mapName(p[4]), go: () => { goTo(p[0], p[1], 6); } })),
-    ...pts.heart.map((h) => ({ k: 'heart', name: h[2], sub: mapName(h[5]), go: () => { goTo(h[0], h[1], 6); } }))
+    ...pts.heart.map((h) => ({ k: 'heart', name: h[2], sub: mapName(h[5]), go: () => { goTo(h[0], h[1], 6); } })),
+    ...[...vendLoc.entries()].filter(([, ls]) => ls.some(Boolean)).map(([n, ls]) => ({ k: 'vend', name: n, sub: vend.maps[ls.find(Boolean)[3]]?.[0] || '', go: () => goVendor(n) }))
   ].map((r) => ({ ...r, hay: normalize(`${r.name} ${r.sub}`) }));
   let found = [];
   function runSearch() {
@@ -271,7 +330,7 @@ export async function initMapsPage(root, params) {
 
   // endereço: mapa, waypoint ou evento pedido
   const want = params?.get('m') && mapById.get(Number(params.get('m')));
-  if (params?.get('ev') && goEvent(params.get('ev'))) { /* ok */ } else if (params?.get('wp') && goWp(params.get('wp'))) { /* ok */ } else if (want) showMap(want);
+  if (params?.get('vend') && goVendor(params.get('vend'), Number(params.get('i')) || 0)) { /* ok */ } else if (params?.get('ev') && goEvent(params.get('ev'))) { /* ok */ } else if (params?.get('wp') && goWp(params.get('wp'))) { /* ok */ } else if (want) showMap(want);
   if (params?.get('q')) { search.value = params.get('q'); runSearch(); }
   // o Leaflet precisa medir de novo quando a página termina de montar
   setTimeout(() => map.invalidateSize(), 50);

@@ -8,10 +8,10 @@
 // grupos da linha do tempo que abrem e fecham, ciclo de dia e noite de Tyria e ícones dos world bosses na régua.
 // Etapas dos world bosses: event-steps.js (texto nosso). Fases dos metas: a própria agenda.
 // Endereço: #eventos?cat=hot&g=hot-ab&fav=1 (g destaca um grupo na linha do tempo; fav=1 = só favoritos)
-import { t, getLang, locale } from '../i18n.js?v=gw-0441506d';
-import { helpTip } from '../help-tip.js?v=gw-0441506d';
-import { loadData, esc, chatButton } from '../data.js?v=gw-0441506d';
-import { BOSS_STEPS } from './event-steps.js?v=gw-0441506d';
+import { t, getLang, locale } from '../i18n.js?v=gw-9a98b8b3';
+import { helpTip } from '../help-tip.js?v=gw-9a98b8b3';
+import { loadData, esc, chatButton } from '../data.js?v=gw-9a98b8b3';
+import { BOSS_STEPS } from './event-steps.js?v=gw-9a98b8b3';
 
 const MIN = 60000;
 const DAY = 1440 * MIN;

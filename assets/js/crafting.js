@@ -4,9 +4,9 @@
 // Dados: assets/data/rec/all.json (receitas de bancada, API oficial) e rec/index.json (moedas), de tools/build_gw2_pages.py;
 // assets/data/craft/forge.json (Mystic Forge) e craft/vendors.json (mercadores), da Guild Wars 2 Wiki sob GFDL 1.3
 // (tools/build_gw2_craft.py): cada receita da Forja e cada mercador levam o link da página de origem na wiki.
-import { t } from './i18n.js?v=gw-0441506d';
-import { loadData, esc, gwIcon, chatButton, fmtNum, moreBlock } from './data.js?v=gw-0441506d';
-import { copyLinkButton } from './share.js?v=gw-0441506d';
+import { t } from './i18n.js?v=gw-9a98b8b3';
+import { loadData, esc, gwIcon, chatButton, fmtNum, moreBlock } from './data.js?v=gw-9a98b8b3';
+import { copyLinkButton } from './share.js?v=gw-9a98b8b3';
 
 const tr = (key, fallback) => { const s = t(key); return s === key ? fallback : s; };
 // tipo da receita: tradução própria, senão o nome da arma/armadura (type.*), senão o original do jogo
@@ -129,15 +129,17 @@ export function costHtml(vd, g, cost, mult = 1) {
   }).join('<span class="cost-plus">+</span>');
 }
 
-// linhas "Vendido por": mercadores (com link para a página na wiki), quantidade, preço e lugar
+// linhas "Vendido por": mercadores (com link para a ficha na aba Comerciantes), quantidade, preço e lugar
+// (a ficha tem o link da página de origem na wiki)
+const vendorPage = (n, id) => `#comerciantes?v=${encodeURIComponent(vendorName(n))}&item=${encodeURIComponent(id)}`;
 export function vendorList(vd, g, id, max = 4) {
   const groups = vd.v[id] || [];
   if (!groups.length) return '';
   const rows = groups.slice(0, max).map(([qty, cost, names, places, total]) => `<li class="vend-row">
       <span class="vend-cost">${qty > 1 ? `<small>${esc(t('cr.vendQty', { n: qty }))}</small> ` : ''}${costHtml(vd, g, cost)}</span>
-      <span class="vend-who">${names.map((n) => `<a href="${esc(wikiUrl(n))}" target="_blank" rel="noopener">${esc(vendorName(n))}</a>`).join(', ')}${total > names.length ? ` <small>${esc(t('cr.vendMore', { n: total - names.length }))}</small>` : ''}${places.length ? ` <small class="vend-where">· ${esc(places.join(', '))}</small>` : ''}</span>
+      <span class="vend-who">${names.map((n) => `<a href="${esc(vendorPage(n, id))}" title="${esc(t('cr.vendSheet'))}">${esc(vendorName(n))}</a>`).join(', ')}${total > names.length ? ` <small><a href="#comerciantes?q=${encodeURIComponent((vd.items[id] || g.items?.[id] || [''])[0])}">${esc(t('cr.vendMore', { n: total - names.length }))}</a></small>` : ''}${places.length ? ` <small class="vend-where">· ${esc(places.join(', '))}</small>` : ''}</span>
     </li>`).join('');
-  const more = groups.length > max ? `<li class="vend-row"><small>${esc(t('cr.vendOther', { n: groups.length - max }))}</small></li>` : '';
+  const more = groups.length > max ? `<li class="vend-row"><small><a href="#comerciantes?q=${encodeURIComponent((vd.items[id] || g.items?.[id] || [''])[0])}">${esc(t('cr.vendOther', { n: groups.length - max }))}</a></small></li>` : '';
   return `<ul class="vend-list">${rows}${more}</ul><p class="vend-credit">${t('cr.creditShort')}</p>`;
 }
 

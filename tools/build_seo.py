@@ -74,6 +74,9 @@ PAGES: dict[str, tuple[str, str, str]] = {
     'crafting': ('Crafting', 'GW2 crafting: árvore e Mystic Forge',
                  'Árvore de fabricação do Guild Wars 2, das bancadas e da Mystic Forge até os materiais, com os '
                  'NPCs que vendem cada um, moeda e preço. Ex.: lendária Bolt.'),
+    'comerciantes': ('Comerciantes', 'GW2 comerciantes: onde comprar cada item',
+                     'Todos os comerciantes (NPCs) de Guild Wars 2: onde ficam no mapa, waypoint mais perto e tudo o que '
+                     'vendem, com preço em ouro, karma e moedas de mapa.'),
     'mapas': ('Mapa interativo', 'GW2 mapa interativo com world bosses',
               'Mapa interativo de Guild Wars 2: waypoints, corações, pontos de interesse, vistas, desafios de herói, '
               'pontos de maestria e world bosses.'),
@@ -132,6 +135,9 @@ OG_EN: dict[str, tuple[str, str]] = {
     'crafting': ('Guild Wars 2 Crafting — Full Crafting Trees & Mystic Forge',
                  'Full GW2 crafting trees from the crafting stations and the Mystic Forge down to raw materials, with '
                  'vendors (NPC, currency and price) and Trading Post prices. E.g. the legendary Bolt.'),
+    'comerciantes': ('Guild Wars 2 Vendors — Where to Buy Every Item',
+                     'Every GW2 vendor (NPC): where it stands on the map, the nearest waypoint and everything it sells, '
+                     'with prices in gold, karma and map currencies.'),
     'mapas': ('Guild Wars 2 Interactive Map — Waypoints, Hearts, Vistas & World Bosses',
               'GW2 interactive map of Tyria with waypoints, hearts, points of interest, vistas, hero challenges, '
               'mastery points and world bosses with their next time.'),
@@ -150,7 +156,7 @@ OG_EN: dict[str, tuple[str, str]] = {
                  'GW2 chat commands explained: channels, party, squad, contacts, information and emotes.'),
 }
 
-PRIORITY = {'home': '1.0', 'profissoes': '0.9', 'itens': '0.9', 'forja': '0.7', 'eventos': '0.9', 'cofre': '0.8', 'conquistas': '0.8', 'crafting': '0.8', 'build-maker': '0.8', 'colecao': '0.8', 'historia': '0.8', 'pvp-wvw': '0.8', 'homestead': '0.8',
+PRIORITY = {'home': '1.0', 'profissoes': '0.9', 'itens': '0.9', 'forja': '0.7', 'eventos': '0.9', 'cofre': '0.8', 'conquistas': '0.8', 'crafting': '0.8', 'comerciantes': '0.8', 'build-maker': '0.8', 'colecao': '0.8', 'historia': '0.8', 'pvp-wvw': '0.8', 'homestead': '0.8',
             'mapas': '0.8', 'montarias': '0.8', 'comandos': '0.7', 'mercado': '0.8',
             'maestrias': '0.8', 'personagem': '0.6'}
 

@@ -53,7 +53,8 @@
         "Nova aba História e instâncias: a história por temporada com cada missão e seus objetivos (o texto de conclusão fica escondido), busca em todas as temporadas, masmorras com os caminhos, raids com alas e chefes, world bosses com waypoint e horários, baús de mapa e crafting diário",
         "Nova aba PvP e WvW: amuletos com os atributos, ranks, temporadas das ligas com as divisões, heróis do Stronghold, mapa do WvW (desenho com cada objetivo na posição real e link para o chat), melhorias dos objetivos, habilidades e ranks do WvW",
         "Nova aba Homestead e guilda: decorações por categoria, glifos de coleta, nós e gatos do homestead, melhorias do salão de guilda com custo e pré-requisitos, permissões e emblemas",
-        "Profissões: aba Pets no Ranger com os 67 pets e as skills completas; Conquistas: botão Títulos com todos os títulos e a conquista que dá cada um; Personagem: raças com as skills raciais, perguntas da história pessoal e as respostas escolhidas pelo seu personagem"
+        "Profissões: aba Pets no Ranger com os 67 pets e as skills completas; Conquistas: botão Títulos com todos os títulos e a conquista que dá cada um; Personagem: raças com as skills raciais, perguntas da história pessoal e as respostas escolhidas pelo seu personagem",
+        "Nova aba Comerciantes: todos os comerciantes do jogo com busca pelo nome ou pelo item vendido, filtro por região, mapa e moeda, e a ficha de cada um com a área, o waypoint mais perto, o botão para abrir o Mapa interativo no lugar e tudo o que vende com o preço; nova camada Comerciantes no Mapa interativo; na janela do item, o Vendido por agora abre a ficha do comerciante"
       ],
       "changed": [
         "Crafting: a roda do mouse sobre a árvore agora aproxima e afasta (zoom) no ponto do cursor; arrastar continua movendo",
@@ -123,7 +124,8 @@
         "New Story & instances tab: the story by season with every quest and its objectives (the completion text stays hidden), search across all seasons, dungeons with paths, raids with wings and bosses, world bosses with waypoint and times, map chests and daily crafting",
         "New PvP & WvW tab: amulets with their stats, ranks, league seasons with divisions, Stronghold heroes, WvW map (a drawing with every objective at its real position and its chat link), objective upgrades, WvW abilities and ranks",
         "New Homestead & guild tab: decorations by category, gathering glyphs, homestead nodes and cats, guild hall upgrades with costs and prerequisites, permissions and emblems",
-        "Professions: Pets tab for the Ranger with all 67 pets and their full skills; Achievements: Titles button with every title and the achievement that gives it; Character: races with racial skills, personal story questions and the answers your character picked"
+        "Professions: Pets tab for the Ranger with all 67 pets and their full skills; Achievements: Titles button with every title and the achievement that gives it; Character: races with racial skills, personal story questions and the answers your character picked",
+        "New Vendors tab: every vendor in the game with search by name or by item sold, filters by region, map and currency, and a sheet for each one with the area, the nearest waypoint, a button that opens the Interactive map at the spot and everything it sells with prices; new Vendors layer on the Interactive map; in the item window, Sold by now opens the vendor sheet"
       ],
       "changed": [
         "Crafting: the mouse wheel over the tree now zooms in and out at the cursor; dragging still moves it",

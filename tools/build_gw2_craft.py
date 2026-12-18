@@ -176,18 +176,17 @@ def item_mini(it: dict) -> list:
     return [clean(it.get('name')), icon(it.get('icon')), it.get('rarity', '')]
 
 
-def build_craft() -> dict:
-    print('Crafting (Mystic Forge e mercadores da wiki, GFDL 1.3)...')
-    OUT.mkdir(parents=True, exist_ok=True)
-    forge = fetch_forge()
-    offers = fetch_vendors()
+def load_items() -> dict:
+    return get_many('items', get('items'))
 
+
+def make_converter(all_items: dict):
+    """Troca os nomes de moeda da wiki pelas chaves do site. Devolve (cost_of, cur_out, unknown).
+    Usado aqui e em tools/build_gw2_vendors.py (aba Comerciantes)."""
     # moedas da carteira: nome -> 'c<id>'; "Coin" = cobre
     currencies = get('currencies?ids=all')
     cur_by_name = {c['name'].lower(): c for c in currencies}
     cur_by_name['coin'] = next((c for c in currencies if c['id'] == 1), None)
-    all_ids = get('items')
-    all_items = get_many('items', all_ids)
     by_name = defaultdict(list)
     for it in all_items.values():
         nm = clean(it.get('name')).lower()
@@ -243,6 +242,17 @@ def build_craft() -> dict:
             else:
                 out.append([v, k])
         return out
+
+    return cost_of, cur_out, unknown
+
+
+def build_craft() -> dict:
+    print('Crafting (Mystic Forge e mercadores da wiki, GFDL 1.3)...')
+    OUT.mkdir(parents=True, exist_ok=True)
+    forge = fetch_forge()
+    offers = fetch_vendors()
+    all_items = load_items()
+    cost_of, cur_out, unknown = make_converter(all_items)
 
     # ofertas iguais (mesmo item, quantidade e preço) viram uma linha com a lista de mercadores
     group = {}
