@@ -4,11 +4,11 @@
 // preço, link para a página na wiki), preço ao vivo no Trading Post ou "obtido jogando", e o custo total por moeda.
 // No mesmo formato da Bancada de trabalho da wiki do Soulmask (produto no topo, materiais embaixo ligados por linhas).
 // Endereço: #crafting?item=30699&qty=1 (os antigos #receitas?tab=tree&item=... também chegam aqui, pelo main.js)
-import { t } from '../i18n.js?v=gw-6be6a452';
-import { helpTip } from '../help-tip.js?v=gw-6be6a452';
-import { esc, normalize, gwIcon, fmtNum } from '../data.js?v=gw-6be6a452';
-import { loadItemIndex } from './items.js?v=gw-6be6a452';
-import { loadCraft, loadVendors, itemOf, rarLabel, treeHash, costHtml, wikiUrl, wikiSearchUrl, vendorName } from '../crafting.js?v=gw-6be6a452';
+import { t } from '../i18n.js?v=gw-0441506d';
+import { helpTip } from '../help-tip.js?v=gw-0441506d';
+import { esc, normalize, gwIcon, fmtNum } from '../data.js?v=gw-0441506d';
+import { loadItemIndex } from './items.js?v=gw-0441506d';
+import { loadCraft, loadVendors, itemOf, rarLabel, treeHash, costHtml, wikiUrl, wikiSearchUrl, vendorName } from '../crafting.js?v=gw-0441506d';
 
 const MAX_DEPTH = 10;
 const DEFAULT_ITEM = 30699;                         // Bolt (lendária): o exemplo pedido
@@ -181,6 +181,30 @@ export async function initCraftingPage(root, params) {
     if (main.isConnected) renderList();
   }
 
+  // a árvore segue o item que a pessoa mexeu: depois de redesenhar, esse controle volta ao mesmo lugar da tela
+  // (guardado no próprio treeArea para não depender da ordem em que o código roda)
+  function setAnchor(el) {
+    treeArea.wbAnchor = null;
+    if (!el || !treeArea.contains(el)) return;
+    const sel = el.dataset.alt != null
+      ? `[data-alt="${CSS.escape(el.dataset.alt)}"]`
+      : `[data-group="${CSS.escape(el.dataset.group)}"][data-idx="${el.dataset.idx}"]`;
+    const r = el.getBoundingClientRect();
+    treeArea.wbAnchor = { sel, i: [...treeArea.querySelectorAll(sel)].indexOf(el), x: r.left, y: r.top };
+  }
+  function followAnchor(sc) {
+    const a = treeArea.wbAnchor;
+    treeArea.wbAnchor = null;
+    if (!a || !sc) return;
+    const list = treeArea.querySelectorAll(a.sel);
+    const el = list[Math.min(Math.max(a.i, 0), list.length - 1)];
+    if (!el) return;
+    let r = el.getBoundingClientRect();
+    sc.scrollLeft += r.left - a.x;
+    sc.scrollTop += r.top - a.y;
+    r = el.getBoundingClientRect();
+    if (Math.abs(r.top - a.y) > 1) window.scrollBy(0, r.top - a.y);   // árvore ficou baixa: a página acompanha
+  }
   function render() {
     if (!current) return;
     totals.clear();
@@ -201,6 +225,7 @@ export async function initCraftingPage(root, params) {
     applyTreeZoom(sc);
     if (sc && keep) { sc.scrollLeft = keep.l; sc.scrollTop = keep.t; window.scrollTo(window.scrollX, keep.y); }
     else if (sc) sc.scrollLeft = (sc.scrollWidth - sc.clientWidth) / 2;   // item novo começa centrado no produto
+    followAnchor(sc);
   }
 
   // roda do mouse sobre a árvore = zoom (aproxima/afasta no ponto do cursor), como no mapa
@@ -266,7 +291,7 @@ export async function initCraftingPage(root, params) {
   qtyEl.addEventListener('input', () => { render(); syncUrl(); });
   main.addEventListener('change', (e) => {
     const s = e.target.closest('[data-alt]');
-    if (s) { choice[s.dataset.alt] = Number(s.value); render(); }
+    if (s) { setAnchor(s); choice[s.dataset.alt] = Number(s.value); render(); }
   });
 
   // arrastar a árvore com o mouse, como num mapa (no celular o dedo já rola a área sozinho).

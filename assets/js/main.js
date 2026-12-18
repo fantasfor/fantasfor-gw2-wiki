@@ -1,11 +1,11 @@
-import { initUI } from './ui.js?v=gw-6be6a452';
-import { initHelpTips } from './help-tip.js?v=gw-6be6a452';
-import { t, getLang, setLang, applyI18n, locale } from './i18n.js?v=gw-6be6a452';
-import { loadData, esc, moreBlock } from './data.js?v=gw-6be6a452';
-import { trackPageView } from './analytics.js?v=gw-6be6a452';
-import { initFavorites, initHomeFavGrid } from './favorites.js?v=gw-6be6a452';
-import { setupSidebarSearch } from './search.js?v=gw-6be6a452';
-import { withVersion } from './site-version.js?v=gw-6be6a452';
+import { initUI } from './ui.js?v=gw-0441506d';
+import { initHelpTips } from './help-tip.js?v=gw-0441506d';
+import { t, getLang, setLang, applyI18n, locale } from './i18n.js?v=gw-0441506d';
+import { loadData, esc, moreBlock } from './data.js?v=gw-0441506d';
+import { trackPageView } from './analytics.js?v=gw-0441506d';
+import { initFavorites, initHomeFavGrid } from './favorites.js?v=gw-0441506d';
+import { setupSidebarSearch } from './search.js?v=gw-0441506d';
+import { withVersion } from './site-version.js?v=gw-0441506d';
 
 // a ArenaNet exige que um site de fã se identifique como "fansite" no título da aba (Content Terms of Use II.4)
 const SITE_NAME = 'Guild Wars 2 Fantasfor Wiki (fansite)';
@@ -13,24 +13,24 @@ const SITE_NAME = 'Guild Wars 2 Fantasfor Wiki (fansite)';
 // página -> função de inicialização (recebe o elemento raiz e os parâmetros da URL)
 // módulos das páginas: cada um só é baixado quando a página abre
 const pageModule = (path, name) => (...args) => import(path).then((m) => m[name](...args));
-const page_initProfessionsPage = pageModule('./pages/professions.js?v=gw-6be6a452', 'initProfessionsPage');
-const page_initItemsPage = pageModule('./pages/items.js?v=gw-6be6a452', 'initItemsPage');
-const page_initForgePage = pageModule('./pages/forge.js?v=gw-6be6a452', 'initForgePage');
-const page_initEventsPage = pageModule('./pages/events.js?v=gw-6be6a452', 'initEventsPage');
-const page_initVaultPage = pageModule('./pages/vault.js?v=gw-6be6a452', 'initVaultPage');
-const page_initAchievementsPage = pageModule('./pages/achievements.js?v=gw-6be6a452', 'initAchievementsPage');
-const page_initBuildMakerPage = pageModule('./pages/buildmaker.js?v=gw-6be6a452', 'initBuildMakerPage');
-const page_initCollectionPage = pageModule('./pages/collection.js?v=gw-6be6a452', 'initCollectionPage');
-const page_initPvpWvwPage = pageModule('./pages/pvpwvw.js?v=gw-6be6a452', 'initPvpWvwPage');
-const page_initHomesteadPage = pageModule('./pages/homestead.js?v=gw-6be6a452', 'initHomesteadPage');
-const page_initHistoryPage = pageModule('./pages/history.js?v=gw-6be6a452', 'initHistoryPage');
-const page_initCraftingPage = pageModule('./pages/crafting-page.js?v=gw-6be6a452', 'initCraftingPage');
-const page_initMapsPage = pageModule('./pages/maps.js?v=gw-6be6a452', 'initMapsPage');
-const page_initMountsPage = pageModule('./pages/mounts.js?v=gw-6be6a452', 'initMountsPage');
-const page_initCommandsPage = pageModule('./pages/commands.js?v=gw-6be6a452', 'initCommandsPage');
-const page_initTpPage = pageModule('./pages/tp.js?v=gw-6be6a452', 'initTpPage');
-const page_initMasteriesPage = pageModule('./pages/masteries.js?v=gw-6be6a452', 'initMasteriesPage');
-const page_initCharacterPage = pageModule('./pages/character.js?v=gw-6be6a452', 'initCharacterPage');
+const page_initProfessionsPage = pageModule('./pages/professions.js?v=gw-0441506d', 'initProfessionsPage');
+const page_initItemsPage = pageModule('./pages/items.js?v=gw-0441506d', 'initItemsPage');
+const page_initForgePage = pageModule('./pages/forge.js?v=gw-0441506d', 'initForgePage');
+const page_initEventsPage = pageModule('./pages/events.js?v=gw-0441506d', 'initEventsPage');
+const page_initVaultPage = pageModule('./pages/vault.js?v=gw-0441506d', 'initVaultPage');
+const page_initAchievementsPage = pageModule('./pages/achievements.js?v=gw-0441506d', 'initAchievementsPage');
+const page_initBuildMakerPage = pageModule('./pages/buildmaker.js?v=gw-0441506d', 'initBuildMakerPage');
+const page_initCollectionPage = pageModule('./pages/collection.js?v=gw-0441506d', 'initCollectionPage');
+const page_initPvpWvwPage = pageModule('./pages/pvpwvw.js?v=gw-0441506d', 'initPvpWvwPage');
+const page_initHomesteadPage = pageModule('./pages/homestead.js?v=gw-0441506d', 'initHomesteadPage');
+const page_initHistoryPage = pageModule('./pages/history.js?v=gw-0441506d', 'initHistoryPage');
+const page_initCraftingPage = pageModule('./pages/crafting-page.js?v=gw-0441506d', 'initCraftingPage');
+const page_initMapsPage = pageModule('./pages/maps.js?v=gw-0441506d', 'initMapsPage');
+const page_initMountsPage = pageModule('./pages/mounts.js?v=gw-0441506d', 'initMountsPage');
+const page_initCommandsPage = pageModule('./pages/commands.js?v=gw-0441506d', 'initCommandsPage');
+const page_initTpPage = pageModule('./pages/tp.js?v=gw-0441506d', 'initTpPage');
+const page_initMasteriesPage = pageModule('./pages/masteries.js?v=gw-0441506d', 'initMasteriesPage');
+const page_initCharacterPage = pageModule('./pages/character.js?v=gw-0441506d', 'initCharacterPage');
 
 const PAGE_INIT = {
   profissoes: page_initProfessionsPage,
