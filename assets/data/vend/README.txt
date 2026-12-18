@@ -2,7 +2,7 @@ Dados da aba Comerciantes derivados da Guild Wars 2 Wiki (https://wiki.guildwars
 Vendors tab data derived from the Guild Wars 2 Wiki (https://wiki.guildwars2.com), by its contributors.
 
 index.json, items.json e d/*.json: mercadores, o que vendem (item, quantidade, moeda e preço), função e área
-(campos estruturados da wiki), lidos por tools/build_gw2_vendors.py em 2026-12-17.
+(campos estruturados da wiki), lidos por tools/build_gw2_vendors.py em 2026-12-18.
 Cada mercador aponta para a sua página de origem na wiki (link na ficha do site).
 Mapa, região, posição (centro do setor) e waypoint: API oficial do Guild Wars 2 (não estão sob a GFDL).
 

@@ -23,6 +23,17 @@ LAYER_ICON = {
     'heart': 'map_heart_empty',
     'hc': 'map_heropoint',         # desafios de herói (skill challenge)
     'vend': 'map_vendor',          # Comerciantes
+    # camadas de serviços (tools/build_gw2_map_services.py); as bancadas usam map_crafting_<disciplina> em cada ponto
+    'dungeon': 'map_dungeon',
+    'fractal': 'map_fractal',
+    'raid': 'map_raid_entrance',
+    'craft': 'map_crafting_weaponsmith',
+    'bank': 'map_bank',
+    'tp': 'map_trading_post',
+    'repair': 'map_repair',
+    'guild': 'map_guild_registrar',
+    'trainer': 'map_profession_trainer',
+    'forge': 'map_vendor_mystic_forge',
     # 'mastery': não há ícone de ponto de maestria em /v2/files
 }
 

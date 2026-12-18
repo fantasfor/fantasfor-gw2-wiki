@@ -118,6 +118,54 @@ def api_maps():
     return all_maps, sectors, {k: list(v.values()) for k, v in wps.items()}
 
 
+def make_resolver(allp: dict, all_maps: dict, sectors: dict, wps: dict, on_map: set, maps_by_name: dict):
+    """Área da wiki (página com "Has sector id"/"Has map id"/"Located in") -> [área, mapa, x, y, waypoint] ou None.
+    x/y = centro do setor (só quando o mapa está no mapa interativo); waypoint = o mais perto do centro."""
+    def map_of_zone(name: str):
+        p = allp.get(name)
+        mid = first_num(p, 'Has map id') if p else None
+        if mid in all_maps:
+            return mid
+        ids = maps_by_name.get(name.lower(), [])
+        return min(ids, key=lambda i: (i not in on_map, all_maps[i].get('type') != 'Public', i)) if ids else None
+
+    def resolve(area: str):
+        p = allp.get(area, {})
+        mid = first_num(p, 'Has map id')
+        sid = first_num(p, 'Has sector id')
+        zone_maps = [map_of_zone(z) for z in texts(p, 'Located in')]
+        if mid is None:
+            mid = next((m for m in zone_maps if m), None)
+        if mid is None:
+            mid = map_of_zone(area)
+        if mid is not None and mid not in all_maps:
+            mid = None
+        xy = None
+        if sid in sectors:
+            cands = sectors[sid]
+            pick = next((c for c in cands if c[0] == mid), None) or next((c for c in cands if c[0] in on_map), None) or cands[0]
+            if mid is None or pick[0] == mid or mid not in on_map:
+                mid, xy = pick
+        if mid is None:
+            return None
+        wp = ''
+        if xy and wps.get(mid):
+            wp = min(wps[mid], key=lambda w: math.hypot(w[0] - xy[0], w[1] - xy[1]))[2]
+        elif wps.get(mid) and len(wps[mid]) == 1:
+            wp = wps[mid][0][2]
+        draw = xy if (xy and mid in on_map) else None
+        return [area, mid, draw[0] if draw else None, draw[1] if draw else None, wp]
+    return resolve
+
+
+def area_pages(areas) -> dict:
+    """Páginas das áreas (e, sem mapa, das zonas onde ficam) com os campos de lugar da wiki."""
+    apages = ask_pages(sorted(areas), ['Has sector id', 'Has map id', 'Has location type', 'Located in'])
+    parents = {z for a in apages.values() if first_num(a, 'Has map id') is None for z in texts(a, 'Located in')}
+    zpages = ask_pages(sorted(parents - set(apages)), ['Has map id', 'Has location type', 'Located in'])
+    return apages, zpages
+
+
 def build_vendors() -> dict:
     print('Comerciantes (wiki GFDL 1.3 + API oficial)...')
     offers = fetch_vendors()
@@ -150,10 +198,8 @@ def build_vendors() -> dict:
     for n in names:
         areas.update(texts(vpages.get(n, {}), 'Located in'))
         areas.update(places_of[n])
-    apages = ask_pages(sorted(areas), ['Has sector id', 'Has map id', 'Has location type', 'Located in'])
     # áreas sem mapa: a zona onde ficam (Located in) traz o mapa
-    parents = {z for a in apages.values() if first_num(a, 'Has map id') is None for z in texts(a, 'Located in')}
-    zpages = ask_pages(sorted(parents - set(apages)), ['Has map id', 'Has location type', 'Located in'])
+    apages, zpages = area_pages(areas)
     allp = {**zpages, **apages}
     print(f'    wiki: {len(vpages)} páginas de mercador, {len(apages)} áreas, {len(zpages)} zonas')
 
@@ -165,41 +211,7 @@ def build_vendors() -> dict:
     for m in all_maps.values():
         maps_by_name[clean(m['name']).lower()].append(m['id'])
 
-    def map_of_zone(name: str):
-        p = allp.get(name)
-        mid = first_num(p, 'Has map id') if p else None
-        if mid in all_maps:
-            return mid
-        ids = maps_by_name.get(name.lower(), [])
-        return min(ids, key=lambda i: (i not in on_map, all_maps[i].get('type') != 'Public', i)) if ids else None
-
-    def resolve(area: str):
-        """[área, mapa, x, y, waypoint] ou None"""
-        p = allp.get(area, {})
-        mid = first_num(p, 'Has map id')
-        sid = first_num(p, 'Has sector id')
-        zone_maps = [map_of_zone(z) for z in texts(p, 'Located in')]
-        if mid is None:
-            mid = next((m for m in zone_maps if m), None)
-        if mid is None:
-            mid = map_of_zone(area)
-        if mid is not None and mid not in all_maps:
-            mid = None
-        xy = None
-        if sid in sectors:
-            cands = sectors[sid]
-            pick = next((c for c in cands if c[0] == mid), None) or next((c for c in cands if c[0] in on_map), None) or cands[0]
-            if mid is None or pick[0] == mid or mid not in on_map:
-                mid, xy = pick
-        if mid is None:
-            return None
-        wp = ''
-        if xy and wps.get(mid):
-            wp = min(wps[mid], key=lambda w: math.hypot(w[0] - xy[0], w[1] - xy[1]))[2]
-        elif wps.get(mid) and len(wps[mid]) == 1:
-            wp = wps[mid][0][2]
-        draw = xy if (xy and mid in on_map) else None
-        return [area, mid, draw[0] if draw else None, draw[1] if draw else None, wp]
+    resolve = make_resolver(allp, all_maps, sectors, wps, on_map, maps_by_name)
 
     # ---------------------------------------------------------------- montagem
     svc_list, used_maps = [], set()

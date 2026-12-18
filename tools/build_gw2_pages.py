@@ -395,8 +395,9 @@ def build_all() -> dict:
     from build_gw2_items import build_items   # depois das receitas e do crafting (usa rec/all.json e craft/index.json)
     from build_gw2_links import build_links   # por último: usa mapas, conquistas e eventos
     from build_gw2_map_icons import build_map_icons   # ícones oficiais do Mapa interativo (/v2/files)
+    from build_gw2_map_services import build_map_services   # masmorras, bancadas, banco...: depois dos mapas e comerciantes
     for fn in (build_vault, build_achievements, build_recipes, build_maps, build_map_icons, build_mounts, build_masteries, build_tp,
-               build_craft, build_vendors, build_items, build_builds, build_home_icons, build_links):
+               build_craft, build_vendors, build_map_services, build_items, build_builds, build_home_icons, build_links):
         stats.update(fn())
     return stats
 

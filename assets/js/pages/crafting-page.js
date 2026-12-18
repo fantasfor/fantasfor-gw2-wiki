@@ -4,15 +4,15 @@
 // preço, link para a página na wiki), preço ao vivo no Trading Post ou "obtido jogando", e o custo total por moeda.
 // No mesmo formato da Bancada de trabalho da wiki do Soulmask (produto no topo, materiais embaixo ligados por linhas).
 // Endereço: #crafting?item=30699&qty=1 (os antigos #receitas?tab=tree&item=... também chegam aqui, pelo main.js)
-import { t } from '../i18n.js?v=gw-ff24d089';
-import { helpTip } from '../help-tip.js?v=gw-ff24d089';
-import { esc, normalize, gwIcon, fmtNum, chatButton } from '../data.js?v=gw-ff24d089';
-import { loadVendorIndex, svcLabel } from './vendors.js?v=gw-ff24d089';
-import { loadItemIndex } from './items.js?v=gw-ff24d089';
-import { loadCraft, loadVendors, itemOf, rarLabel, treeHash, costHtml, wikiUrl, wikiSearchUrl, vendorName } from '../crafting.js?v=gw-ff24d089';
+import { t } from '../i18n.js?v=gw-caba7db4';
+import { helpTip } from '../help-tip.js?v=gw-caba7db4';
+import { esc, normalize, gwIcon, fmtNum, chatButton } from '../data.js?v=gw-caba7db4';
+import { loadVendorIndex, svcLabel } from './vendors.js?v=gw-caba7db4';
+import { loadItemIndex } from './items.js?v=gw-caba7db4';
+import { loadCraft, loadVendors, itemOf, rarLabel, treeHash, costHtml, wikiUrl, wikiSearchUrl, vendorName } from '../crafting.js?v=gw-caba7db4';
 // "Usar o que tenho na conta": a mesma chave salva na aba Personagem e a mesma chamada segura (só api.guildwars2.com,
 // ?access_token= da própria chamada, sem cookies nem referrer). A chave nunca vai para o endereço da página.
-import { readApiKey, apiCall, errorText } from './character.js?v=gw-ff24d089';
+import { readApiKey, apiCall, errorText } from './character.js?v=gw-caba7db4';
 
 // "Comprar de:" (item -> 'tp' | 'n:<grupo>:<mercador>') e "Tenho" digitado (item -> quantidade), no navegador
 const BUY_STORE = 'gw2-craft-buy';

@@ -6,10 +6,11 @@
 //        assets/data/vend/index.json (camada Comerciantes: centro da área de cada mercador, tools/build_gw2_vendors.py).
 // Endereço: #mapas?m=15 (abre o mapa) · #mapas?wp=[&BPoAAAA=] (vai até o waypoint) · #mapas?ev=Tequatl the Sunless
 //           #mapas?vend=Nome do mercador&i=0 (vai até o lugar i do mercador, com marcador)
-import { t, getLang, locale } from '../i18n.js?v=gw-ff24d089';
-import { loadData, esc, normalize, chatButton, fmtNum } from '../data.js?v=gw-ff24d089';
-import { copyLinkButton } from '../share.js?v=gw-ff24d089';
-import { occurrences } from './events.js?v=gw-ff24d089';
+import { t, getLang, locale } from '../i18n.js?v=gw-caba7db4';
+import { loadData, esc, normalize, chatButton, fmtNum } from '../data.js?v=gw-caba7db4';
+import { copyLinkButton } from '../share.js?v=gw-caba7db4';
+import { helpTip } from '../help-tip.js?v=gw-caba7db4';
+import { occurrences } from './events.js?v=gw-caba7db4';
 
 const LEAFLET_JS = 'https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js';
 const LEAFLET_CSS = 'https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css';
@@ -27,8 +28,24 @@ export const LAYERS = {
   hc: { color: '#39d98a', r: 5 },
   mastery: { color: '#ff7ab6', r: 5 },
   vend: { color: '#ff9f1c', r: 6 },
+  // serviços (assets/data/map/services.json, tools/build_gw2_map_services.py)
+  dungeon: { color: '#b08cff', r: 6, svc: true },
+  fractal: { color: '#5fd3e6', r: 6, svc: true },
+  raid: { color: '#ff5f5f', r: 6, svc: true },
+  craft: { color: '#d9a066', r: 5, svc: true },
+  bank: { color: '#e6c35c', r: 5, svc: true },
+  tp: { color: '#ffd166', r: 5, svc: true },
+  repair: { color: '#a0a0a0', r: 5, svc: true },
+  guild: { color: '#7bd389', r: 5, svc: true },
+  trainer: { color: '#8ecae6', r: 5, svc: true },
+  forge: { color: '#c084fc', r: 5, svc: true },
   labels: { color: '#f08a84', r: 0 }
 };
+// disciplinas das bancadas (ícone map_crafting_<disciplina>; "cook" é o Chef do jogo)
+const CRAFT_DISC = ['armorsmith', 'artificer', 'cook', 'huntsman', 'jeweler', 'leatherworker', 'scribe', 'tailor', 'weaponsmith'];
+const discName = (d) => (d === 'cook' ? 'Chef' : d[0].toUpperCase() + d.slice(1));
+const CRAFT_KEY = 'gw2-map-craft';
+const wikiPage = (p) => `https://wiki.guildwars2.com/wiki/${encodeURIComponent(p.replace(/ /g, '_'))}`;
 // ícones oficiais do mapa (assets/data/map/icons.json, gerado de /v2/files por tools/build_gw2_map_icons.py)
 const RENDER = 'https://render.guildwars2.com/file/';
 // tamanho do ícone na tela por zoom: pequeno de longe, legível de perto
@@ -41,8 +58,10 @@ const loadImg = (src) => new Promise((res) => {
   im.src = src;
   setTimeout(done, 8000);
 });
-const DEFAULT_ON = ['ev', 'wp', 'poi', 'vista', 'heart', 'hc', 'mastery', 'vend', 'labels'];
+const DEFAULT_ON = ['ev', 'wp', 'poi', 'vista', 'heart', 'hc', 'mastery', 'vend', 'labels',
+  'dungeon', 'fractal', 'raid', 'craft', 'bank', 'tp', 'repair', 'guild', 'trainer', 'forge'];
 const LAYER_KEY = 'gw2-map-layers';
+const KNOWN_KEY = 'gw2-map-layers-known';   // camadas que existiam quando a escolha foi salva (as novas entram ligadas)
 
 let leafletPromise = null;
 function loadLeaflet() {
@@ -65,11 +84,26 @@ function loadLeaflet() {
   return leafletPromise;
 }
 
+const OLD_LAYERS = ['ev', 'wp', 'poi', 'vista', 'heart', 'hc', 'mastery', 'vend', 'labels'];   // antes das camadas de serviços
 const readLayers = () => {
-  try { const v = JSON.parse(localStorage.getItem(LAYER_KEY)); if (Array.isArray(v)) return new Set(v); } catch (e) { /* ignora */ }
+  try {
+    const v = JSON.parse(localStorage.getItem(LAYER_KEY));
+    if (Array.isArray(v)) {
+      // camada que não existia quando a pessoa salvou a escolha: entra como o padrão (ligada)
+      let known = null;
+      try { known = JSON.parse(localStorage.getItem(KNOWN_KEY)); } catch (e) { /* ignora */ }
+      const seen = new Set(Array.isArray(known) ? known : OLD_LAYERS);
+      return new Set([...v, ...DEFAULT_ON.filter((k) => !seen.has(k))]);
+    }
+  } catch (e) { /* ignora */ }
   return new Set(DEFAULT_ON);
 };
-const saveLayers = (s) => { try { localStorage.setItem(LAYER_KEY, JSON.stringify([...s])); } catch (e) { /* ignora */ } };
+const saveLayers = (s) => {
+  try {
+    localStorage.setItem(LAYER_KEY, JSON.stringify([...s]));
+    localStorage.setItem(KNOWN_KEY, JSON.stringify(Object.keys(LAYERS)));
+  } catch (e) { /* ignora */ }
+};
 
 const fmtTime = (ms) => new Date(ms).toLocaleTimeString(locale(), { hour: '2-digit', minute: '2-digit' });
 function fmtIn(ms) {
@@ -90,7 +124,9 @@ export async function initMapsPage(root, params) {
   let vend = null;
   let L;
   let icons = null;
+  let svcData = null;
   const imgs = {};   // camada -> <img> já carregada
+  const craftImgs = {};   // disciplina -> <img> (bancadas)
   const iconUrl = (k) => { const f = icons?.layers?.[k]; const p = f && icons.files?.[f]; return p ? RENDER + p : ''; };
   // ícone da camada na legenda, nos filtros, na busca e no resumo do mapa (ou o ponto colorido, sem ícone)
   const layerIcon = (k) => (imgs[k]
@@ -102,11 +138,18 @@ export async function initMapsPage(root, params) {
       loadData('vend/index').catch(() => null), loadLeaflet()
     ]);
     // ícones oficiais: carregados antes de desenhar (sem ícone, a camada fica com o ponto colorido)
-    icons = await loadData('map/icons').catch(() => null);
-    await Promise.all(Object.keys(LAYERS).map(async (k) => {
-      const u = iconUrl(k);
-      if (u) imgs[k] = await loadImg(u);
-    }));
+    [icons, svcData] = await Promise.all([loadData('map/icons').catch(() => null), loadData('map/services').catch(() => null)]);
+    await Promise.all([
+      ...Object.keys(LAYERS).map(async (k) => {
+        const u = iconUrl(k);
+        if (u) imgs[k] = await loadImg(u);
+      }),
+      // um ícone por disciplina nas bancadas
+      ...CRAFT_DISC.map(async (d) => {
+        const p = icons?.files?.[`map_crafting_${d}`];
+        if (p) craftImgs[d] = await loadImg(RENDER + p);
+      })
+    ]);
   } catch (e) {
     canvas.innerHTML = `<div class="items-error">${esc(t('common.errorLoading', { msg: e.message }))}</div>`;
     return null;
@@ -153,6 +196,13 @@ export async function initMapsPage(root, params) {
     _project() {
       this._radius = (ICON_PX(this._map.getZoom()) * (this.options.scale || 1)) / 2;
       L.CircleMarker.prototype._project.call(this);
+      // vários serviços no mesmo lugar (ex.: as bancadas de uma cidade): cada um sai um pouco para o lado, em círculo
+      const o = this.options.off;
+      if (o) {
+        const s = ICON_PX(this._map.getZoom());
+        this._point = this._point.add([o[0] * s, o[1] * s]);
+        this._updateBounds();
+      }
     },
     _updatePath() {
       const ctx = this._renderer?._ctx;
@@ -175,6 +225,41 @@ export async function initMapsPage(root, params) {
   pts.heart.forEach(([x, y, obj, lv, chat, mi]) => dot('heart', x, y, pop(obj, 'heart', mi, `<span class="mp-meta">${esc(t('maps.level1', { n: lv }))}</span>${chat ? chatButton(chat) : ''}`)).addTo(groups.heart));
   pts.hc.forEach(([x, y, mi]) => dot('hc', x, y, pop(t('maps.layer.hc'), 'hc', mi)).addTo(groups.hc));
   pts.mastery.forEach(([x, y, region, mi]) => dot('mastery', x, y, pop(t('maps.layer.mastery'), 'mastery', mi, region ? `<span class="mp-meta">${esc(region)}</span>` : '')).addTo(groups.mastery));
+
+  // serviços: masmorras, fractais, raides (API, posição exata), bancadas, banco, TP, reparo, guilda, treinadores e
+  // Mystic Forge (wiki GFDL 1.3: centro da área, posição aproximada)
+  // linha: [x, y, nome, área, mapa, waypoint, aproximado, disciplina, páginas da wiki]
+  const svcRows = Object.keys(LAYERS).filter((k) => LAYERS[k].svc)
+    .flatMap((k) => (svcData?.pts?.[k] || []).map((r) => ({ k, r })));
+  const stack = new Map();   // 'x,y' -> serviços no mesmo lugar
+  svcRows.forEach((s) => { const key = `${s.r[0]},${s.r[1]}`; stack.set(key, [...(stack.get(key) || []), s]); });
+  const svcTitle = (k, r) => r[2] || (k === 'craft' ? t('maps.craftTitle', { d: discName(r[7]) }) : t(`maps.layer.${k}`));
+  const svcPopup = (k, r) => pop(svcTitle(k, r), k, r[4], `
+      ${r[3] ? `<span class="mp-meta">${esc(r[3])}</span>` : ''}
+      ${r[5] ? chatButton(r[5], t('vd.wp'), t('ev.wpTitle')) : ''}
+      ${r[6] ? `<span class="mp-meta">${esc(t('maps.vendApprox'))}</span>` : ''}
+      ${r[8]?.length ? `<span class="mp-meta mp-src">${esc(t('maps.svcSrc'))} ${r[8].slice(0, 6).map((p) => `<a href="${esc(wikiPage(p))}" target="_blank" rel="noopener">${esc(p)}</a>`).join(', ')} (GFDL 1.3)</span>` : ''}`);
+  const craftMarkers = [];   // [disciplina, marcador] para o filtro por disciplina
+  stack.forEach((list) => list.forEach((s, i) => {
+    const { k, r } = s;
+    // raio do círculo (em ícones) que cabe todos lado a lado
+    const rad = Math.max(0.7, (list.length * 1.1) / (2 * Math.PI));
+    const off = list.length > 1 ? [rad * Math.cos((2 * Math.PI * i) / list.length), rad * Math.sin((2 * Math.PI * i) / list.length)] : null;
+    const img = (k === 'craft' && craftImgs[r[7]]) || imgs[k];
+    const m = (img ? new IconMarker(toLL(r[0], r[1]), { img, radius: 6, off, scale: k === 'raid' || k === 'dungeon' || k === 'fractal' ? 1.2 : 1 }) : marker(k, r[0], r[1]))
+      .bindPopup(svcPopup(k, r), { className: 'map-info-popup', maxWidth: 320 });
+    if (k === 'craft') craftMarkers.push([r[7], m]);
+    else m.addTo(groups[k]);
+  }));
+  // filtro das bancadas por disciplina (fica salvo no navegador)
+  let craftDisc = '';
+  try { craftDisc = localStorage.getItem(CRAFT_KEY) || ''; } catch (e) { /* ignora */ }
+  if (!CRAFT_DISC.includes(craftDisc)) craftDisc = '';
+  const applyCraft = () => {
+    groups.craft.clearLayers();
+    craftMarkers.forEach(([d, m]) => { if (!craftDisc || d === craftDisc) m.addTo(groups.craft); });
+  };
+  applyCraft();
 
   // eventos: o texto do próximo horário é feito na hora de abrir
   const evPopup = (e) => {
@@ -248,15 +333,28 @@ export async function initMapsPage(root, params) {
 
   const layerCount = { vend: vendPts.size, ev: evPoints.length, wp: pts.wp.length, poi: pts.poi.length, vista: pts.vista.length, heart: pts.heart.length,
     hc: pts.hc.length, mastery: pts.mastery.length, labels: maps.length };
+  Object.keys(LAYERS).filter((k) => LAYERS[k].svc).forEach((k) => { layerCount[k] = (svcData?.pts?.[k] || []).length; });
+  const firstSvc = Object.keys(LAYERS).find((k) => LAYERS[k].svc && layerCount[k]);
   function applyLayers() {
     Object.entries(groups).forEach(([k, g]) => { if (on.has(k)) g.addTo(map); else g.remove(); });
-    layersEl.innerHTML = Object.keys(LAYERS).map((k) => `<label class="map-check">
+    layersEl.innerHTML = Object.keys(LAYERS).filter((k) => !LAYERS[k].svc || layerCount[k]).map((k) => `${k === firstSvc
+      ? `<p class="map-layers-sub">${esc(t('maps.svcTitle'))}${helpTip('maps.svcHint')}</p>` : ''}<label class="map-check">
         <input type="checkbox" data-layer="${k}"${on.has(k) ? ' checked' : ''} />
         ${layerIcon(k)}
         <span>${esc(t(`maps.layer.${k}`))}</span><small>${esc(fmtNum(layerCount[k], 0))}</small>
-      </label>`).join('');
+      </label>${k === 'craft' ? `<label class="map-craft-disc"><span class="sr-only">${esc(t('maps.craftDisc'))}</span>
+        <select data-craft-disc aria-label="${esc(t('maps.craftDisc'))}"${on.has('craft') ? '' : ' disabled'}>
+          <option value="">${esc(t('maps.craftAll'))}</option>
+          ${CRAFT_DISC.filter((d) => craftMarkers.some(([x]) => x === d)).map((d) => `<option value="${d}"${d === craftDisc ? ' selected' : ''}>${esc(discName(d))}</option>`).join('')}
+        </select></label>` : ''}`).join('');
   }
   layersEl.addEventListener('change', (e) => {
+    if (e.target.matches('[data-craft-disc]')) {
+      craftDisc = e.target.value;
+      try { localStorage.setItem(CRAFT_KEY, craftDisc); } catch (err) { /* ignora */ }
+      applyCraft();
+      return;
+    }
     const k = e.target.dataset.layer;
     if (!k) return;
     if (e.target.checked) on.add(k); else on.delete(k);
@@ -350,6 +448,15 @@ export async function initMapsPage(root, params) {
     ...pts.wp.map((w) => ({ k: 'wp', name: w[2], sub: mapName(w[4]), go: () => goWp(w[3]) })),
     ...pts.poi.map((p) => ({ k: 'poi', name: p[2], sub: mapName(p[4]), go: () => { goTo(p[0], p[1], 6); } })),
     ...pts.heart.map((h) => ({ k: 'heart', name: h[2], sub: mapName(h[5]), go: () => { goTo(h[0], h[1], 6); } })),
+    // serviços: pelo nome (masmorras, fractais, raides) ou pelo tipo + área (ex.: "Banco · Ashford Forum")
+    ...svcRows.map(({ k, r }) => ({ k, name: svcTitle(k, r), sub: [r[3], mapName(r[4])].filter(Boolean).join(' · '),
+      go: () => {
+        if (k === 'craft' && craftDisc && craftDisc !== r[7]) { craftDisc = ''; try { localStorage.setItem(CRAFT_KEY, ''); } catch (e) { /* ignora */ } applyCraft(); }
+        if (!on.has(k)) on.add(k);
+        saveLayers(on);
+        applyLayers();
+        goTo(r[0], r[1], 6);
+      } })),
     ...[...vendLoc.entries()].filter(([, ls]) => ls.some(Boolean)).map(([n, ls]) => ({ k: 'vend', name: n, sub: vend.maps[ls.find(Boolean)[3]]?.[0] || '', go: () => goVendor(n) }))
   ].map((r) => ({ ...r, hay: normalize(`${r.name} ${r.sub}`) }));
   let found = [];

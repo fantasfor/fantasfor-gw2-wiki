@@ -3,10 +3,10 @@
 // Os preços, ícones e ofertas vêm na hora da API pública da ArenaNet (sem chave), só dos itens que estão na tela:
 //   /v2/commerce/prices, /v2/items, /v2/commerce/listings/ID e /v2/commerce/exchange (câmbio de gemas).
 // Endereço: #mercado?q=ectoplasm&item=19721
-import { t, tCount } from '../i18n.js?v=gw-ff24d089';
-import { helpTip } from '../help-tip.js?v=gw-ff24d089';
-import { loadData, esc, normalize, fmtNum, gwIcon, chatButton } from '../data.js?v=gw-ff24d089';
-import { rarLabel } from '../crafting.js?v=gw-ff24d089';
+import { t, tCount } from '../i18n.js?v=gw-caba7db4';
+import { helpTip } from '../help-tip.js?v=gw-caba7db4';
+import { loadData, esc, normalize, fmtNum, gwIcon, chatButton } from '../data.js?v=gw-caba7db4';
+import { rarLabel } from '../crafting.js?v=gw-caba7db4';
 
 const API = 'https://api.guildwars2.com/v2/';
 const PER_PAGE = 40;

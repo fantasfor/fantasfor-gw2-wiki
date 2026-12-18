@@ -338,3 +338,32 @@
   width: 18px;
   height: 18px;
 }
+
+/* camadas de serviços: título, filtro das bancadas por disciplina e fonte na janela */
+.map-layers-sub {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  margin: 10px 0 2px;
+  color: #f08a84;
+  font-size: 0.74rem;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+.map-craft-disc {
+  display: block;
+  padding-left: 26px;
+}
+
+.map-craft-disc select {
+  width: 100%;
+  max-width: 220px;
+  padding: 2px 4px;
+  border: 1px solid #3a3d40;
+  font-size: 0.78rem;
+}
+
+.mp-src a {
+  color: #f08a84;
+}
