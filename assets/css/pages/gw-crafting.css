@@ -350,3 +350,114 @@ a.itm-tag-craft:focus-visible {
 .cr-all-have {
   color: #8fe0a4;
 }
+
+/* ---- tenho/preciso (60/217) e nó do comerciante na árvore ---- */
+.cr-frac {
+  padding: 1px 6px;
+  border: 1px solid #6b5520;
+  background: #2a2210;
+  color: #f2c94c;
+  font-size: 0.76rem;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.cr-frac.is-full {
+  border-color: #2f5a3a;
+  background: #142a1a;
+  color: #8fe0a4;
+}
+
+.cr-vend-card .wb-frame.cr-vend-frame {
+  width: 48px;
+  height: 48px;
+  color: #f0b9a6;
+  cursor: pointer;
+}
+
+.cr-vend-card.is-tp .wb-frame.cr-vend-frame {
+  cursor: default;
+}
+
+.cr-vend-svg {
+  width: 30px;
+  height: 30px;
+}
+
+.cr-vend-img {
+  width: 36px;
+  height: 36px;
+  object-fit: contain;
+}
+
+button.cr-vend-name {
+  padding: 0;
+  border: 0;
+  background: none;
+  color: #f0b9a6;
+  font: inherit;
+  font-size: 0.84rem;
+  text-decoration: underline dotted;
+  text-underline-offset: 3px;
+  cursor: pointer;
+}
+
+button.cr-vend-name:hover,
+button.cr-vend-name:focus-visible {
+  color: var(--accent);
+}
+
+.cr-vend-cost {
+  font-size: 0.78rem;
+}
+
+/* painel do comerciante */
+.cr-vp-head {
+  display: flex;
+  gap: 12px;
+  align-items: center;
+  padding-right: 36px;
+}
+
+.cr-vp-head h2 {
+  margin: 0 0 4px;
+  font-size: 1.15rem;
+}
+
+.cr-vp-icon {
+  display: grid;
+  place-items: center;
+  width: 56px;
+  height: 56px;
+  min-width: 56px;
+  border: 1px solid #686e73;
+  color: #f0b9a6;
+}
+
+.cr-vp-icon .cr-vend-svg {
+  width: 34px;
+  height: 34px;
+}
+
+.cr-vp-price {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 12px;
+  margin: 0;
+}
+
+.cr-vp-price small {
+  color: var(--muted);
+}
+
+.cr-vp-all {
+  margin: 16px 0 0;
+}
+
+.cr-vend-modal .vend-credit {
+  margin: 12px 0 0;
+  color: var(--muted);
+  font-size: 0.76rem;
+}

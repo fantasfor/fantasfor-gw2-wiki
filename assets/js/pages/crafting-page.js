@@ -4,14 +4,15 @@
 // preço, link para a página na wiki), preço ao vivo no Trading Post ou "obtido jogando", e o custo total por moeda.
 // No mesmo formato da Bancada de trabalho da wiki do Soulmask (produto no topo, materiais embaixo ligados por linhas).
 // Endereço: #crafting?item=30699&qty=1 (os antigos #receitas?tab=tree&item=... também chegam aqui, pelo main.js)
-import { t } from '../i18n.js?v=gw-68b53015';
-import { helpTip } from '../help-tip.js?v=gw-68b53015';
-import { esc, normalize, gwIcon, fmtNum } from '../data.js?v=gw-68b53015';
-import { loadItemIndex } from './items.js?v=gw-68b53015';
-import { loadCraft, loadVendors, itemOf, rarLabel, treeHash, costHtml, wikiUrl, wikiSearchUrl, vendorName } from '../crafting.js?v=gw-68b53015';
+import { t } from '../i18n.js?v=gw-63ad2385';
+import { helpTip } from '../help-tip.js?v=gw-63ad2385';
+import { esc, normalize, gwIcon, fmtNum, chatButton } from '../data.js?v=gw-63ad2385';
+import { loadVendorIndex, svcLabel } from './vendors.js?v=gw-63ad2385';
+import { loadItemIndex } from './items.js?v=gw-63ad2385';
+import { loadCraft, loadVendors, itemOf, rarLabel, treeHash, costHtml, wikiUrl, wikiSearchUrl, vendorName } from '../crafting.js?v=gw-63ad2385';
 // "Usar o que tenho na conta": a mesma chave salva na aba Personagem e a mesma chamada segura (só api.guildwars2.com,
 // ?access_token= da própria chamada, sem cookies nem referrer). A chave nunca vai para o endereço da página.
-import { readApiKey, apiCall, errorText } from './character.js?v=gw-68b53015';
+import { readApiKey, apiCall, errorText } from './character.js?v=gw-63ad2385';
 
 // "Comprar de:" (item -> 'tp' | 'n:<grupo>:<mercador>') e "Tenho" digitado (item -> quantidade), no navegador
 const BUY_STORE = 'gw2-craft-buy';
@@ -137,7 +138,8 @@ export async function initCraftingPage(root, params) {
     const { rs, ci, r } = isItem ? recipeOf(id) : { rs: [], ci: BUY };
     // "Tenho": o que já existe na conta (ou foi digitado) cobre o nó; um intermediário que já existe não é fabricado
     let got = 0;
-    if (pool && isItem && depth > 0 && pool.get(id) > 0) {
+    const avail = pool && isItem && depth > 0 ? pool.get(id) || 0 : null;   // o que ainda sobra antes deste nó
+    if (avail > 0) {
       got = Math.min(pool.get(id), qty);
       pool.set(id, pool.get(id) - got);
       used.set(id, (used.get(id) || 0) + got);
@@ -157,13 +159,45 @@ export async function initCraftingPage(root, params) {
     return `<div class="wb-card">
         <span class="wb-frames">${frame}</span>
         <span class="wb-name${rarCls(id)}">${esc(name(id))}</span>
-        <span class="wb-n">×${esc(fmtNum(qty, 0))}</span>
-        ${got ? `<span class="cr-have">${esc(t('cr.haveN', { n: fmtNum(got, 0) }))}${need ? ` · ${esc(t('cr.missingN', { n: fmtNum(need, 0) }))}` : ''}</span>` : ''}
+        ${avail == null ? `<span class="wb-n">×${esc(fmtNum(qty, 0))}</span>` : haveFrac(avail, qty)}
         ${r && need ? `<span class="wb-bench${r.src ? ' is-forge' : ''}"><span>${esc(benchName(r))}</span></span>` : ''}
         ${tags.length ? `<span class="cr-tags">${tags.join('')}</span>` : ''}
         ${need ? sel : ''}
-        ${!r && need ? buySelect(id, need, true) : ''}
-      </div>${need ? expand(id, need, depth, path) : ''}`;
+      </div>${need ? expand(id, need, depth, path) : ''}${!r && need && isItem ? sourceNode(id, need) : ''}`;
+  }
+
+  // "tenho/preciso" (verde quando já tem tudo)
+  function haveFrac(have, need) {
+    const full = have >= need;
+    const tip = t('cr.haveTip', { h: fmtNum(have, 0), n: fmtNum(need, 0), m: fmtNum(Math.max(0, need - have), 0) });
+    return `<span class="cr-frac${full ? ' is-full' : ''}" title="${esc(tip)}" aria-label="${esc(tip)}">${esc(fmtNum(have, 0))}/${esc(fmtNum(need, 0))}</span>`;
+  }
+
+  // nó filho do material que se compra: o comerciante escolhido (ou o Trading Post), com preço para a quantidade
+  const VEND_ICON = '<svg class="cr-vend-svg" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 9l1.5-5h15L21 9M3 9h18M3 9c0 1.7 1.3 3 3 3s3-1.3 3-3c0 1.7 1.3 3 3 3s3-1.3 3-3c0 1.7 1.3 3 3 3s3-1.3 3-3M5 12v8h14v-8M10 20v-5h4v5" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/></svg>';
+  const TP_ICON = '<img class="cr-vend-img" src="assets/img/home-icons/mercado.png" alt="" width="40" height="40" />';
+  const vendAttrs = (who, id, n, gi) => `data-vend="${esc(vendorName(who))}" data-vend-item="${esc(id)}" data-vend-n="${esc(n)}" data-vend-gi="${esc(gi)}"`;
+  function sourceNode(id, n) {
+    const s = sourceOf(id, n);
+    let card;
+    if (s.kind === 'npc') {
+      const who = s.who || s.grp[2][0];
+      const at = vendAttrs(who, id, n, s.gi);
+      card = `<div class="wb-card cr-vend-card">
+          <span class="wb-frames"><button type="button" class="wb-frame cr-vend-frame" ${at} title="${esc(t('cr.vendPanel'))}">${VEND_ICON}</button></span>
+          <button type="button" class="wb-name cr-vend-name" ${at} title="${esc(t('cr.vendPanel'))}">${esc(vendorName(who))}</button>
+          <span class="cr-vend-cost">${costHtml(vd, gg, s.grp[1], s.times)}</span>
+          ${buySelect(id, n, true)}
+        </div>`;
+    } else if (s.kind === 'tp') {
+      card = `<div class="wb-card cr-vend-card is-tp">
+          <span class="wb-frames"><span class="wb-frame cr-vend-frame">${TP_ICON}</span></span>
+          <span class="wb-name">Trading Post</span>
+          <span class="cr-vend-cost">${costHtml(vd, gg, s.cost)}</span>
+          ${buySelect(id, n, true)}
+        </div>`;
+    } else return '';
+    return `<ul class="wb-branch"><li class="wb-node">${card}</li></ul>`;
   }
 
   // ---------------------------------------------------------------- lista de compras e custo total
@@ -172,7 +206,7 @@ export async function initCraftingPage(root, params) {
     const groups = vd.v[id] || [];
     const npc = (grp, who) => {
       const times = Math.ceil(n / (grp[0] || 1));
-      return { kind: 'npc', grp, who, times, cost: grp[1].map(([v, c]) => [typeof v === 'number' ? v * times : v, c]) };
+      return { kind: 'npc', grp, gi: groups.indexOf(grp), who, times, cost: grp[1].map(([v, c]) => [typeof v === 'number' ? v * times : v, c]) };
     };
     const tp = (alt) => ({ kind: 'tp', each: prices.get(id), cost: [[prices.get(id) * n, 'c1']], alt });
     // escolha da pessoa no "Comprar de:"
@@ -190,8 +224,8 @@ export async function initCraftingPage(root, params) {
     return { kind: 'game' };
   }
 
-  // nomes dos mercadores: abrem a ficha na aba Comerciantes (lá tem "Ver no mapa" e o link da wiki)
-  const vendorLinks = (names, total, id, max = 2) => `${names.slice(0, max).map((v) => `<a href="${esc(vendorHref(v, id))}" title="${esc(t('cr.vendSheet'))}">${esc(vendorName(v))}</a>`).join(', ')}${total > max ? ` ${esc(t('cr.vendMore', { n: total - max }))}` : ''}`;
+  // nomes dos mercadores: abrem o painel do comerciante (o link leva à ficha em #comerciantes se o JS falhar)
+  const vendorLinks = (names, total, id, n, gi, max = 2) => `${names.slice(0, max).map((v) => `<a href="${esc(vendorHref(v, id))}" ${vendAttrs(v, id, n, gi)} title="${esc(t('cr.vendPanel'))}">${esc(vendorName(v))}</a>`).join(', ')}${total > max ? ` ${esc(t('cr.vendMore', { n: total - max }))}` : ''}`;
   const haveInput = (id) => (typeof id === 'number'
     ? `<label class="cr-have-in"><span>${esc(t('cr.have'))}</span><input type="number" min="0" max="999999" inputmode="numeric" data-have="${id}" value="${haveOf(id) || ''}" placeholder="0" aria-label="${esc(`${t('cr.have')}: ${name(id)}`)}" /></label>`
     : '');
@@ -204,20 +238,21 @@ export async function initCraftingPage(root, params) {
       const s = sourceOf(id, n);
       (s.cost || []).forEach(([v, c]) => { if (typeof v === 'number') sum.set(c, (sum.get(c) || 0) + v); });
       const icon = gwIcon(it(id)[1], 'wb-icon', '', 34);
-      const head = `${icon}<span class="wb-name${rarCls(id)}">${esc(name(id))}</span><span class="wb-n">×${esc(fmtNum(n, 0))}</span>`;
+      // com "Tenho" ligado: tenho/preciso (no total da árvore); sem: ×quantidade que falta
+      const head = `${icon}<span class="wb-name${rarCls(id)}">${esc(name(id))}</span>${pool && typeof id === 'number' ? haveFrac(haveOf(id), (used.get(id) || 0) + n) : `<span class="wb-n">×${esc(fmtNum(n, 0))}</span>`}`;
       const pickSel = buySelect(id, n, false);
       let src = '';
       if (s.kind === 'npc') {
         const [, , names, , total] = s.grp;
         src = `<span class="cr-src cr-src-npc"><strong>${esc(t('cr.srcNpc'))}</strong> ${costHtml(vd, gg, s.grp[1], s.times)}
-          <small>${s.who ? vendorLinks([s.who], 1, id) : vendorLinks(names, total, id)}</small></span>`;
+          <small>${s.who ? vendorLinks([s.who], 1, id, n, s.gi) : vendorLinks(names, total, id, n, s.gi)}</small></span>`;
         if (!pickSel && prices.has(id)) src += `<span class="cr-src cr-src-tp"><strong>${esc(t('cr.srcTpAlso'))}</strong> ${costHtml(vd, gg, [[prices.get(id) * n, 'c1']])}</span>`;
       } else if (s.kind === 'tp') {
         src = `<span class="cr-src cr-src-tp"><strong>${esc(t('cr.srcTp'))}</strong> ${costHtml(vd, gg, s.cost)} <small>(${esc(t('cr.each'))} ${costHtml(vd, gg, [[s.each, 'c1']])})</small></span>`;
         if (!pickSel && s.alt) {
           const times = Math.ceil(n / (s.alt[0] || 1));
           src += `<span class="cr-src cr-src-npc"><strong>${esc(t('cr.srcNpcAlso'))}</strong> ${costHtml(vd, gg, s.alt[1], times)}
-            <small>${vendorLinks(s.alt[2], s.alt[4], id, 1)}</small></span>`;
+            <small>${vendorLinks(s.alt[2], s.alt[4], id, n, (vd.v[id] || []).indexOf(s.alt), 1)}</small></span>`;
         }
       } else if (s.kind === 'cur') {
         src = `<span class="cr-src">${esc(t('cr.srcCur'))}</span>`;
@@ -242,10 +277,10 @@ export async function initCraftingPage(root, params) {
     // o que o "Tenho" já cobriu (sai da lista de compras e do custo)
     const done = [...used.entries()].filter(([, n]) => n > 0).sort((a, b) => name(a[0]).localeCompare(name(b[0])));
     const doneHtml = done.length ? `<details class="cr-done"${done.length <= 6 ? ' open' : ''}><summary>${esc(t('cr.haveTitle', { n: done.length }))}</summary>
-        <div class="wb-base">${done.map(([id, n]) => `<div class="wb-base-row cr-done-row"><button type="button" class="wb-item" data-item-link="${esc(id)}">${gwIcon(it(id)[1], 'wb-icon', '', 34)}<span class="wb-name${rarCls(id)}">${esc(name(id))}</span><span class="wb-n">${esc(t('cr.usedN', { n: fmtNum(n, 0) }))}</span></button>${haveInput(id)}</div>`).join('')}</div>
+        <div class="wb-base">${done.map(([id, n]) => `<div class="wb-base-row cr-done-row"><button type="button" class="wb-item" data-item-link="${esc(id)}">${gwIcon(it(id)[1], 'wb-icon', '', 34)}<span class="wb-name${rarCls(id)}">${esc(name(id))}</span>${haveFrac(haveOf(id), n + (totals.get(id) || 0))}</button>${haveInput(id)}</div>`).join('')}</div>
       </details>` : '';
     out.innerHTML = `
-      <h3 class="wb-base-title">${esc(t('cr.shopTitle'))}${helpTip('cr.shopHint cr.buyHint cr.haveHint')}</h3>
+      <h3 class="wb-base-title">${esc(t('cr.shopTitle'))}${helpTip('cr.shopHint cr.buyHint cr.vendNodeHint cr.haveHint')}</h3>
       ${totalsHtml ? `<div class="cr-total"><strong>${esc(t('cr.totalTitle'))}</strong><ul>${totalsHtml}</ul>${pending ? `<small>${esc(t('cr.pricesLoading'))}</small>` : ''}</div>` : ''}
       ${rows ? `<div class="wb-base">${rows}</div>` : `<p class="cr-all-have">${esc(t('cr.allHave'))}</p>`}
       ${doneHtml}`;
@@ -264,11 +299,8 @@ export async function initCraftingPage(root, params) {
       } catch (e) { /* sem internet ou API fora: a lista fica sem preço do TP */ }
     }
     if (!main.isConnected) return;
-    renderList();
-    // o seletor "Comprar de:" da árvore ganha o preço do TP sem redesenhar a árvore (não pula)
-    treeArea.querySelectorAll('select[data-buy] option[value="tp"]').forEach((o) => {
-      o.textContent = tpLabel(Number(o.parentElement.dataset.buy), Number(o.parentElement.dataset.n));
-    });
+    // com os preços, a fonte de alguns materiais vira o Trading Post: redesenha (a posição da árvore é guardada)
+    render();
   }
 
   // a árvore segue o item que a pessoa mexeu: depois de redesenhar, esse controle volta ao mesmo lugar da tela
@@ -521,7 +553,71 @@ export async function initCraftingPage(root, params) {
   }, true);
   main.addEventListener('dragstart', (e) => { if (e.target.closest('.wb-tree-scroll')) e.preventDefault(); });
 
+  // ---------------------------------------------------------------- painel do comerciante (janela, sem sair do Crafting)
+  let vpanel = null;
+  function ensurePanel() {
+    if (vpanel && vpanel.isConnected) return vpanel;
+    document.querySelectorAll('.cr-vend-modal').forEach((x) => x.remove());   // de uma visita anterior à página
+    vpanel = document.createElement('div');
+    vpanel.className = 'item-modal cr-vend-modal';
+    vpanel.hidden = true;
+    vpanel.innerHTML = `<section class="item-modal-dialog" role="dialog" aria-modal="true" aria-labelledby="crVendTitle">
+        <button type="button" class="item-modal-close" aria-label="${esc(t('craft.close'))}">&times;</button>
+        <div class="item-modal-body"></div>
+      </section>`;
+    document.body.appendChild(vpanel);
+    const close = () => { vpanel.hidden = true; };
+    vpanel.addEventListener('click', (e) => {
+      if (e.target === vpanel || e.target.closest('.item-modal-close')) { close(); return; }
+      const it2 = e.target.closest('[data-item-link]');
+      if (it2 && window.openItemModal) { e.preventDefault(); close(); window.openItemModal(it2.dataset.itemLink); return; }
+      if (e.target.closest('a[href^="#"]')) close();   // "Ver no mapa" e "Ver tudo o que vende" trocam de página
+    });
+    document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && vpanel && !vpanel.hidden) close(); });
+    window.addEventListener('hashchange', close);
+    return vpanel;
+  }
+  async function openVendorPanel(el) {
+    const who = el.dataset.vend;
+    const id = Number(el.dataset.vendItem);
+    const n = Number(el.dataset.vendN) || 1;
+    const grp = (vd.v[id] || [])[Number(el.dataset.vendGi)];
+    const p = ensurePanel();
+    const body = p.querySelector('.item-modal-body');
+    body.innerHTML = `<p class="wb-empty">${esc(t('site.loading'))}</p>`;
+    p.hidden = false;
+    let vi = null;
+    try { vi = await loadVendorIndex(); } catch (e) { /* sem o índice: mostra só nome e preço */ }
+    const v = vi?.byName.get(who);
+    const times = grp ? Math.ceil(n / (grp[0] || 1)) : 1;
+    const locs = (v?.locs || []).map(([area, mid, x, , wp], k) => {
+      const [mapN, reg] = vi.maps[mid] || ['', ''];
+      return `<li class="vd-loc">
+          <span class="vd-loc-name"><strong>${esc(area)}</strong>${area !== mapN ? ` · ${esc(mapN)}` : ''}${reg ? ` <small>(${esc(reg)})</small>` : ''}</span>
+          <span class="vd-loc-actions">
+            ${x != null ? `<a class="guide-chip vd-mapbtn" href="#mapas?vend=${encodeURIComponent(who)}&i=${k}">${esc(t('vd.onMap'))}</a>` : ''}
+            ${wp ? chatButton(wp, t('vd.wp'), t('ev.wpTitle')) : ''}
+          </span>
+        </li>`;
+    }).join('');
+    body.innerHTML = `
+      <div class="cr-vp-head">
+        <span class="cr-vp-icon">${VEND_ICON}</span>
+        <div><h2 id="crVendTitle">${esc(who)}</h2>${v?.svc ? `<span class="vd-svc">${esc(svcLabel(v.svc))}</span>` : ''}</div>
+      </div>
+      ${grp ? `<h3>${esc(t('cr.vpPrice'))}</h3>
+        <p class="cr-vp-price"><a href="#" class="ing-chip" data-item-link="${id}">${gwIcon(it(id)[1], 'ing-icon', '', 28)}<span class="ing-name">${esc(name(id))}</span><span class="ing-n">×${esc(fmtNum(n, 0))}</span></a>
+          <span class="cr-vp-cost">${costHtml(vd, gg, grp[1], times)}</span>
+          ${grp[0] > 1 ? `<small>${esc(t('cr.vendQty', { n: grp[0] }))} · ${esc(t('cr.vpBuys', { n: times }))}</small>` : ''}</p>` : ''}
+      <h3>${esc(t('vd.where'))}</h3>
+      ${locs ? `<ul class="vd-locs">${locs}</ul><p class="vd-also"><small>${esc(t('maps.vendApprox'))}</small></p>` : `<p class="vd-noplace">${esc(t('vd.noPlaceLong'))}</p>`}
+      <p class="cr-vp-all"><a class="guide-chip" href="${esc(vendorHref(who, id))}">${esc(t('cr.vpAll'))}</a></p>
+      <p class="vend-credit">${t('cr.creditShort')}</p>`;
+  }
+
   main.addEventListener('click', (e) => {
+    const vb = e.target.closest('[data-vend]');
+    if (vb) { e.preventDefault(); openVendorPanel(vb); return; }
     const link = e.target.closest('[data-item-link]');
     if (link && window.openItemModal) { e.preventDefault(); window.openItemModal(link.dataset.itemLink); }
   });

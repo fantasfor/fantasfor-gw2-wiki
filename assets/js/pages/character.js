@@ -8,11 +8,11 @@
 // - as mensagens de erro nunca mostram o endereço da chamada, só o código de erro;
 // - o nome do personagem escolhido também não vai para o endereço da página.
 // Chaves do GW2 só leem dados: não dá para gastar, vender ou mudar nada na conta com elas.
-import { t, tCount, locale } from '../i18n.js?v=gw-68b53015';
-import { esc, fmtNum, gwIcon, loadData, skillCard } from '../data.js?v=gw-68b53015';
-import { coins } from './tp.js?v=gw-68b53015';
-import { regionLabel } from './masteries.js?v=gw-68b53015';
-import { openItemModal } from '../crafting.js?v=gw-68b53015';
+import { t, tCount, locale } from '../i18n.js?v=gw-63ad2385';
+import { esc, fmtNum, gwIcon, loadData, skillCard } from '../data.js?v=gw-63ad2385';
+import { coins } from './tp.js?v=gw-63ad2385';
+import { regionLabel } from './masteries.js?v=gw-63ad2385';
+import { openItemModal } from '../crafting.js?v=gw-63ad2385';
 
 const API = 'https://api.guildwars2.com/v2/';
 const KEY_STORE = 'gw2-api-key';
