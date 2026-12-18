@@ -3,10 +3,10 @@
 // e vend/d/<n>.json (o que cada mercador vende, uma parte por grupo de mercadores), de tools/build_gw2_vendors.py.
 // Ofertas, função e lugar: Guild Wars 2 Wiki (GFDL 1.3, só dados); mapa, posição da área e waypoint: API oficial.
 // Endereço: #comerciantes?q=busca&r=região|m:mapa|none&c=moeda · #comerciantes?v=Nome do mercador (ficha)
-import { t } from '../i18n.js?v=gw-caba7db4';
-import { loadData, esc, normalize, gwIcon, fmtNum, chatButton } from '../data.js?v=gw-caba7db4';
-import { copyLinkButton } from '../share.js?v=gw-caba7db4';
-import { openItemModal, costHtml, wikiUrl, rarLabel } from '../crafting.js?v=gw-caba7db4';
+import { t } from '../i18n.js?v=gw-1fc6f310';
+import { loadData, esc, normalize, gwIcon, fmtNum, chatButton } from '../data.js?v=gw-1fc6f310';
+import { copyLinkButton } from '../share.js?v=gw-1fc6f310';
+import { openItemModal, costHtml, wikiUrl, rarLabel } from '../crafting.js?v=gw-1fc6f310';
 
 const PAGE = 60;
 const tr = (key, fallback) => { const s = t(key); return s === key ? fallback : s; };

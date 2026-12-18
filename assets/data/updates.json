@@ -74,7 +74,8 @@
         "Crafting: \"Comprar de:\" virou uma lista com a quantidade, o ícone e o nome da moeda de cada comerciante (ex.: 200 Spirit Shard — Miyani), e o nó do comerciante na árvore mostra o ícone da moeda que ele cobra.",
         "Crafting: nova opção \"Ver valores dos itens no Trading Post\", com o preço de compra e de venda de cada item da árvore (inclusive os intermediários e o item final).",
         "Crafting: a página abre no último item que você viu, a opção \"Não fabricar\" passou a se chamar \"Trading Post\", a busca ficou só com \"Nome do item\" e dá para arrastar a árvore um pouco além das bordas.",
-        "Mapa interativo: waypoints, corações, pontos de interesse, vistas, desafios de herói, world bosses e comerciantes agora aparecem com os ícones oficiais do jogo, também nos filtros, na busca e no resumo do mapa."
+        "Mapa interativo: waypoints, corações, pontos de interesse, vistas, desafios de herói, world bosses e comerciantes agora aparecem com os ícones oficiais do jogo, também nos filtros, na busca e no resumo do mapa.",
+        "Crafting: \"Usar o que tenho na conta\" agora é uma caixa de marcar. Marcada, a conta é lida sozinha toda vez que você abre o Crafting ou troca de item (vale 5 minutos), com um botão \"Atualizar\" para ler na hora. Só a escolha fica salva no navegador; os dados da conta, não."
       ],
       "fixed": [
         "Ao clicar num resultado da busca, a página às vezes abria vazia",
@@ -153,7 +154,8 @@
         "Crafting: \"Buy from:\" is now a list with the amount, icon and name of each vendor's currency (e.g. 200 Spirit Shard — Miyani), and the vendor node in the tree shows the icon of the currency they charge.",
         "Crafting: new \"Show Trading Post item values\" option, with the buy and sell price of every item in the tree (intermediate items and the final item too).",
         "Crafting: the page opens on the last item you viewed, the \"Don't craft\" option is now called \"Trading Post\", the search is just \"Item name\" and the tree can be dragged a bit past its edges.",
-        "Interactive map: waypoints, hearts, points of interest, vistas, hero challenges, world bosses and vendors now use the official game icons, also in the filters, the search and the map summary."
+        "Interactive map: waypoints, hearts, points of interest, vistas, hero challenges, world bosses and vendors now use the official game icons, also in the filters, the search and the map summary.",
+        "Crafting: \"Use what I have on my account\" is now a checkbox. When checked, the account is read by itself every time you open Crafting or change the item (it lasts 5 minutes), with a \"Refresh\" button to read it right away. Only the choice is saved in the browser, never the account data."
       ],
       "fixed": [
         "Clicking a search result sometimes opened an empty page",

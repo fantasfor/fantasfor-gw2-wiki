@@ -2,9 +2,9 @@
 // e o custo em pontos de maestria e experiência.
 // Dados: assets/data/masteries.json (tools/build_gw2_pages.py build_masteries, de /v2/masteries).
 // Endereço: #maestrias?r=Desert&m=14
-import { t, tCount } from '../i18n.js?v=gw-caba7db4';
-import { loadData, esc, normalize, fmtNum, gwIcon, iconUrl } from '../data.js?v=gw-caba7db4';
-import { copyLinkButton } from '../share.js?v=gw-caba7db4';
+import { t, tCount } from '../i18n.js?v=gw-1fc6f310';
+import { loadData, esc, normalize, fmtNum, gwIcon, iconUrl } from '../data.js?v=gw-1fc6f310';
+import { copyLinkButton } from '../share.js?v=gw-1fc6f310';
 
 export const REGIONS = ['Tyria', 'Maguuma', 'Desert', 'Tundra', 'Jade', 'Sky', 'Wild', 'Magic'];
 export const regionLabel = (r) => (t(`mast.region.${r}`) === `mast.region.${r}` ? r : t(`mast.region.${r}`));

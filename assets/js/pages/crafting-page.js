@@ -4,15 +4,15 @@
 // preço, link para a página na wiki), preço ao vivo no Trading Post ou "obtido jogando", e o custo total por moeda.
 // No mesmo formato da Bancada de trabalho da wiki do Soulmask (produto no topo, materiais embaixo ligados por linhas).
 // Endereço: #crafting?item=30699&qty=1 (os antigos #receitas?tab=tree&item=... também chegam aqui, pelo main.js)
-import { t } from '../i18n.js?v=gw-caba7db4';
-import { helpTip } from '../help-tip.js?v=gw-caba7db4';
-import { esc, normalize, gwIcon, fmtNum, chatButton } from '../data.js?v=gw-caba7db4';
-import { loadVendorIndex, svcLabel } from './vendors.js?v=gw-caba7db4';
-import { loadItemIndex } from './items.js?v=gw-caba7db4';
-import { loadCraft, loadVendors, itemOf, rarLabel, treeHash, costHtml, wikiUrl, wikiSearchUrl, vendorName } from '../crafting.js?v=gw-caba7db4';
+import { t } from '../i18n.js?v=gw-1fc6f310';
+import { helpTip } from '../help-tip.js?v=gw-1fc6f310';
+import { esc, normalize, gwIcon, fmtNum, chatButton } from '../data.js?v=gw-1fc6f310';
+import { loadVendorIndex, svcLabel } from './vendors.js?v=gw-1fc6f310';
+import { loadItemIndex } from './items.js?v=gw-1fc6f310';
+import { loadCraft, loadVendors, itemOf, rarLabel, treeHash, costHtml, wikiUrl, wikiSearchUrl, vendorName } from '../crafting.js?v=gw-1fc6f310';
 // "Usar o que tenho na conta": a mesma chave salva na aba Personagem e a mesma chamada segura (só api.guildwars2.com,
 // ?access_token= da própria chamada, sem cookies nem referrer). A chave nunca vai para o endereço da página.
-import { readApiKey, apiCall, errorText } from './character.js?v=gw-caba7db4';
+import { readApiKey, apiCall, errorText } from './character.js?v=gw-1fc6f310';
 
 // "Comprar de:" (item -> 'tp' | 'n:<grupo>:<mercador>') e "Tenho" digitado (item -> quantidade), no navegador
 const BUY_STORE = 'gw2-craft-buy';
@@ -20,8 +20,12 @@ const HAVE_STORE = 'gw2-craft-have';
 const readJson = (k) => { try { return JSON.parse(localStorage.getItem(k)) || {}; } catch (e) { return {}; } };
 const writeJson = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) { /* modo privado */ } };
 // conta lida da API (fica na memória enquanto o site está aberto; não é guardada)
-let ACCT = null;      // { items: Map(id -> quantidade), wallet: Map('c<id>' -> valor) | null, missing: [], chars }
-let USE_ACCT = false;
+let ACCT = null;      // { items: Map(id -> quantidade), wallet: Map('c<id>' -> valor) | null, missing: [], chars, key, at }
+// caixa "Usar o que tenho na conta": só o liga/desliga fica salvo no navegador, nunca os dados da conta
+const ACCT_STORE = 'gw2-craft-acct';                // { on: true }
+const ACCT_TTL = 5 * 60 * 1000;                     // a conta lida vale 5 minutos; depois lê de novo sozinha
+let USE_ACCT = !!readJson(ACCT_STORE).on;
+const acctFresh = (key) => !!(ACCT && ACCT.key === key && Date.now() - ACCT.at < ACCT_TTL);
 
 const MAX_DEPTH = 10;
 const DEFAULT_ITEM = 30699;                         // Bolt (lendária): abre quando ainda não há último item visto
@@ -456,6 +460,7 @@ export async function initCraftingPage(root, params) {
     suggest.hidden = true;
     syncUrl();
     render();
+    ensureAcct();   // caixa marcada: a conta é lida de novo se a leitura já passou dos 5 minutos
   }
 
   search.addEventListener('input', () => {
@@ -500,23 +505,30 @@ export async function initCraftingPage(root, params) {
   function renderAcct() {
     const hasKey = !!readApiKey();
     const manualN = Object.keys(manual).length;
-    let body;
-    if (acctBusy) body = `<p class="cr-acct-msg">${esc(t('cr.acctLoading'))}</p>`;
-    else if (USE_ACCT && ACCT) {
-      body = `${ACCT.missing.length ? `<p class="cr-acct-msg is-warn">${esc(t('cr.acctMissing', { p: ACCT.missing.map((p) => PERM_NAMES[p]).join(', ') }))}</p>` : ''}
-        <span class="cr-acct-btns"><button type="button" class="guide-chip" data-acct="load">${esc(t('cr.acctReload'))}</button><button type="button" class="guide-chip" data-acct="off">${esc(t('cr.acctOff'))}</button></span>`;
-    } else {
-      body = `<button type="button" class="guide-chip cr-acct-go" data-acct="${hasKey ? 'load' : 'key'}">${esc(t('cr.acctUse'))}</button>
-        ${hasKey ? '' : `<p class="cr-acct-msg">${esc(t('cr.acctNoKey'))}</p>`}`;
-    }
+    let msg = '';
+    if (USE_ACCT && !hasKey) msg = `<p class="cr-acct-msg is-warn">${esc(t('cr.acctNoKey'))} <a href="#personagem">${esc(t('cr.acctGoKey'))}</a></p>`;
+    else if (USE_ACCT && acctBusy) msg = `<p class="cr-acct-msg">${esc(t('cr.acctLoading'))}</p>`;
+    else if (USE_ACCT && ACCT?.missing.length) msg = `<p class="cr-acct-msg is-warn">${esc(t('cr.acctMissing', { p: ACCT.missing.map((p) => PERM_NAMES[p]).join(', ') }))}</p>`;
     acctEl.innerHTML = `<h3 class="wb-base-title">${esc(t('cr.acctTitle'))}${helpTip('cr.acctHint1 cr.acctHint2 cr.acctHint3')}</h3>
-      ${body}
-      ${acctErr ? `<p class="cr-acct-msg is-warn">${esc(acctErr)}</p>` : ''}
+      <div class="cr-acct-row">
+        <label class="cr-acct-check"><input type="checkbox" data-acct-on${USE_ACCT ? ' checked' : ''} /> <span>${esc(t('cr.acctUse'))}</span></label>
+        ${USE_ACCT && hasKey ? `<button type="button" class="cr-acct-refresh" data-acct="load"${acctBusy ? ' disabled' : ''} title="${esc(t('cr.acctReloadTip'))}" aria-label="${esc(t('cr.acctReloadTip'))}"><svg viewBox="0 0 24 24" width="14" height="14" aria-hidden="true"><path fill="currentColor" d="M17.65 6.35A7.96 7.96 0 0 0 12 4a8 8 0 1 0 7.75 10h-2.08A6 6 0 1 1 12 6c1.66 0 3.14.69 4.22 1.78L13 11h7V4l-2.35 2.35z"/></svg><span>${esc(t('cr.acctReload'))}</span></button>` : ''}
+      </div>
+      ${msg}
+      ${USE_ACCT && acctErr ? `<p class="cr-acct-msg is-warn">${esc(acctErr)}</p>` : ''}
       ${manualN ? `<button type="button" class="cr-acct-clear" data-acct="clear">${esc(t('cr.haveClear', { n: manualN }))}</button>` : ''}`;
   }
-  async function loadAccount() {
+  // caixa marcada: lê a conta só se ainda não foi lida com esta chave nos últimos 5 minutos (force: botão atualizar)
+  function ensureAcct(force = false) {
+    if (!USE_ACCT || acctBusy) return;
     const key = readApiKey();
-    if (!key) { location.hash = '#personagem'; return; }   // a chave só é pedida na aba Personagem
+    // chave apagada ou trocada na aba Personagem: a leitura antiga não vale mais
+    if (ACCT && ACCT.key !== key) { ACCT = null; delete treeArea.dataset.item; render(); }
+    if (!key) { renderAcct(); return; }   // sem chave: só o aviso com o link para a aba Personagem, nada de API
+    if (!force && acctFresh(key)) return;
+    loadAccount(key);
+  }
+  async function loadAccount(key) {
     acctBusy = true; acctErr = ''; renderAcct();
     try {
       const perms = new Set((await apiCall('tokeninfo', key)).permissions || []);
@@ -540,8 +552,7 @@ export async function initCraftingPage(root, params) {
         jobs.push(apiCall('account/wallet', key).then((l) => { wallet = new Map(l.map((w) => [`c${w.id}`, w.value])); }));
       }
       await Promise.all(jobs);
-      ACCT = { items, wallet, chars, missing: ['inventories', 'characters', 'wallet'].filter((p) => !perms.has(p)) };
-      USE_ACCT = true;
+      ACCT = { items, wallet, chars, key, at: Date.now(), missing: ['inventories', 'characters', 'wallet'].filter((p) => !perms.has(p)) };
     } catch (e) {
       acctErr = errorText(e);
     }
@@ -555,9 +566,7 @@ export async function initCraftingPage(root, params) {
     const b = e.target.closest('[data-acct]');
     if (!b || acctBusy) return;
     const a = b.dataset.acct;
-    if (a === 'key') location.hash = '#personagem';
-    else if (a === 'load') loadAccount();
-    else if (a === 'off') { USE_ACCT = false; renderAcct(); delete treeArea.dataset.item; render(); }
+    if (a === 'load') ensureAcct(true);
     else if (a === 'clear') {
       Object.keys(manual).forEach((k) => delete manual[k]);
       writeJson(HAVE_STORE, manual);
@@ -565,7 +574,18 @@ export async function initCraftingPage(root, params) {
       render();
     }
   });
+  acctEl.addEventListener('change', (e) => {
+    if (!e.target.matches('[data-acct-on]')) return;
+    USE_ACCT = e.target.checked;
+    writeJson(ACCT_STORE, { on: USE_ACCT });   // só a escolha; os dados da conta ficam na memória
+    acctErr = '';
+    renderAcct();
+    delete treeArea.dataset.item;   // o "tenho/preciso" da conta entra ou sai: volta a centrar no produto
+    render();
+    ensureAcct();
+  });
   renderAcct();
+  ensureAcct();   // caixa já marcada: lê a conta sozinha ao abrir o Crafting (ou usa a leitura dos últimos 5 minutos)
 
   // arrastar a árvore com o mouse, como num mapa (no celular o dedo já rola a área sozinho).
   // Só vira arrasto depois de mover alguns pixels; assim clicar num item continua normal.

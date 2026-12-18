@@ -571,3 +571,52 @@ button.cr-vend-name:focus-visible {
   align-items: center;
   gap: 4px;
 }
+
+/* caixa "Usar o que tenho na conta" + botão pequeno de atualizar */
+.cr-acct-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 10px;
+}
+
+.cr-acct-check {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  cursor: pointer;
+  font-size: 0.88rem;
+}
+
+.cr-acct-check input {
+  width: 16px;
+  height: 16px;
+  margin: 0;
+  accent-color: #c8323c;
+}
+
+.cr-acct-refresh {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 2px 8px;
+  border: 1px solid #3a3d40;
+  background: transparent;
+  color: var(--muted);
+  font-size: 0.76rem;
+  cursor: pointer;
+}
+
+.cr-acct-refresh:hover:not(:disabled) {
+  border-color: #c8323c;
+  color: inherit;
+}
+
+.cr-acct-refresh:disabled {
+  opacity: 0.5;
+  cursor: wait;
+}
+
+.cr-acct-msg a {
+  color: #f08a84;
+}
