@@ -9,13 +9,12 @@
   <div id="wb-main" class="wb-layout cr-layout">
     <aside class="guide-tool wb-side" aria-labelledby="wb-pick-title">
       <div>
-        <h2 id="wb-pick-title"><span data-i18n="wb.pickTitle">Qual item você quer fabricar?</span><button type="button" class="help-tip" aria-label="Ajuda" data-i18n-aria="site.help" data-tip-key="cr.pickHint" aria-expanded="false">?</button></h2>
+        <h2 id="wb-pick-title"><span data-i18n="wb.pickTitle">Nome do item</span><button type="button" class="help-tip" aria-label="Ajuda" data-i18n-aria="site.help" data-tip-key="cr.pickHint" aria-expanded="false">?</button></h2>
       </div>
       <div class="wb-pick">
         <input type="search" id="wb-search" class="items-search-input" autocomplete="off" placeholder="Ex.: Bolt" data-i18n-placeholder="cr.searchPh" aria-label="Item" />
         <ul id="wb-suggest" class="wb-suggest" role="listbox" hidden></ul>
       </div>
-      <div class="cr-examples" id="cr-examples"></div>
       <label class="items-check wb-qty-label"><span data-i18n="wb.qty">Quantidade</span> <input type="number" id="wb-qty" class="items-search-input wb-qty" min="1" max="999" value="1" /></label>
       <div id="wb-result" class="wb-result"></div>
     </aside>

@@ -1,18 +1,18 @@
 // Crafting (#crafting): a árvore de fabricação completa de um item, da bancada (API oficial) e da Mystic Forge
-// (Guild Wars 2 Wiki, GFDL 1.3), até os materiais. Cada nó pode trocar de receita ou "não fabricar" (comprar/obter).
+// (Guild Wars 2 Wiki, GFDL 1.3), até os materiais. Cada nó pode trocar de receita ou "Trading Post" (comprar pronto).
 // À esquerda, a lista de compras: os materiais somados para a quantidade escolhida, com mercador (NPC, moeda e
 // preço, link para a página na wiki), preço ao vivo no Trading Post ou "obtido jogando", e o custo total por moeda.
 // No mesmo formato da Bancada de trabalho da wiki do Soulmask (produto no topo, materiais embaixo ligados por linhas).
 // Endereço: #crafting?item=30699&qty=1 (os antigos #receitas?tab=tree&item=... também chegam aqui, pelo main.js)
-import { t } from '../i18n.js?v=gw-63ad2385';
-import { helpTip } from '../help-tip.js?v=gw-63ad2385';
-import { esc, normalize, gwIcon, fmtNum, chatButton } from '../data.js?v=gw-63ad2385';
-import { loadVendorIndex, svcLabel } from './vendors.js?v=gw-63ad2385';
-import { loadItemIndex } from './items.js?v=gw-63ad2385';
-import { loadCraft, loadVendors, itemOf, rarLabel, treeHash, costHtml, wikiUrl, wikiSearchUrl, vendorName } from '../crafting.js?v=gw-63ad2385';
+import { t } from '../i18n.js?v=gw-ff24d089';
+import { helpTip } from '../help-tip.js?v=gw-ff24d089';
+import { esc, normalize, gwIcon, fmtNum, chatButton } from '../data.js?v=gw-ff24d089';
+import { loadVendorIndex, svcLabel } from './vendors.js?v=gw-ff24d089';
+import { loadItemIndex } from './items.js?v=gw-ff24d089';
+import { loadCraft, loadVendors, itemOf, rarLabel, treeHash, costHtml, wikiUrl, wikiSearchUrl, vendorName } from '../crafting.js?v=gw-ff24d089';
 // "Usar o que tenho na conta": a mesma chave salva na aba Personagem e a mesma chamada segura (só api.guildwars2.com,
 // ?access_token= da própria chamada, sem cookies nem referrer). A chave nunca vai para o endereço da página.
-import { readApiKey, apiCall, errorText } from './character.js?v=gw-63ad2385';
+import { readApiKey, apiCall, errorText } from './character.js?v=gw-ff24d089';
 
 // "Comprar de:" (item -> 'tp' | 'n:<grupo>:<mercador>') e "Tenho" digitado (item -> quantidade), no navegador
 const BUY_STORE = 'gw2-craft-buy';
@@ -24,9 +24,10 @@ let ACCT = null;      // { items: Map(id -> quantidade), wallet: Map('c<id>' -> 
 let USE_ACCT = false;
 
 const MAX_DEPTH = 10;
-const DEFAULT_ITEM = 30699;                         // Bolt (lendária): o exemplo pedido
-const EXAMPLES = [30699, 19626, 19675, 46738];      // Bolt, Gift of Fortune, Mystic Clover, Deldrimor Steel Ingot
-const BUY = -1;                                     // escolha "não fabricar"
+const DEFAULT_ITEM = 30699;                         // Bolt (lendária): abre quando ainda não há último item visto
+const LAST_STORE = 'gw2-craft-last';                // último item escolhido e quantidade { id, q }
+const TPV_STORE = 'gw2-craft-tpv';                  // { on: false } quando a pessoa desliga os valores do TP na árvore
+const BUY = -1;                                     // escolha "Trading Post" (compra o item pronto, não fabrica)
 
 export async function initCraftingPage(root, params) {
   const search = root.querySelector('#wb-search');
@@ -37,7 +38,6 @@ export async function initCraftingPage(root, params) {
   const main = root.querySelector('#wb-main');
   const titleEl = root.querySelector('#wb-tree-title');
   const hintEl = root.querySelector('#wb-hint');
-  const exEl = root.querySelector('#cr-examples');
 
   // no PC, as duas colunas ocupam a altura que sobra na tela (sem rolar a página); no celular, empilham
   function fitHeight() {
@@ -67,6 +67,9 @@ export async function initCraftingPage(root, params) {
   const choice = {};      // item -> índice da receita escolhida, ou BUY
   let current = null;
   const prices = new Map();   // preço de venda no TP (cobre) dos materiais na tela
+  const tpp = new Map();      // item -> { b: maior oferta de compra, s: menor oferta de venda } (cobre, cada)
+  const inTree = new Set();   // itens que aparecem na árvore (intermediários e o produto também)
+  let SHOW_TP = readJson(TPV_STORE).on !== false;   // "Ver valores dos itens no Trading Post" (ligado por padrão)
   const buyPick = readJson(BUY_STORE);
   const manual = readJson(HAVE_STORE);
   const haveOf = (id) => (manual[id] != null ? manual[id] : (USE_ACCT && ACCT?.items.get(id)) || 0);
@@ -87,19 +90,41 @@ export async function initCraftingPage(root, params) {
     const val = typeof v === 'number' ? v * times : v;
     return c === 'c1' ? coinText(val) : `${fmtNum(val, 0)} ${curName(c)}`;
   }).join(' + ');
-  const tpLabel = (id, n) => `Trading Post — ${prices.has(id) ? coinText(prices.get(id) * n) : t('cr.tpLive')}`;
-  // seletor "Comprar de:" quando o item tem mais de uma fonte (mercadores diferentes e/ou Trading Post)
+  // ícone de uma moeda: as de /v2/currencies (ouro, carma, Spirit Shard...) ou o item usado como moeda
+  const curIcon = (c) => (typeof c === 'number' ? it(c)[1] : (vd.cur[c] || g.cur?.[String(c).slice(1)] || [])[1] || '');
+  // preço com ícones e sem links (vai dentro de botões): "200 [ícone] Spirit Shard"; ouro com os ícones de ouro/prata/cobre
+  const costPlain = (cost, times = 1) => cost.map(([v, c]) => {
+    const val = typeof v === 'number' ? v * times : v;
+    if (c === 'c1') return costHtml(vd, gg, [[val, 'c1']]);
+    return `<span class="cost-part">${esc(fmtNum(val, 0))} ${gwIcon(curIcon(c), 'cost-icon', '', 18)}<span class="cost-name">${esc(curName(c))}</span></span>`;
+  }).join('<span class="cost-plus">+</span>');
+  // opções do "Comprar de:" (quantidade, ícone e nome da moeda — de quem)
+  function buyOptions(id, n) {
+    const opts = vendorOpts(id).map((o) => ({
+      val: o.key,
+      text: `${costText(o.grp[1], Math.ceil(n / (o.grp[0] || 1)))} — ${vendorName(o.who)}`,
+      html: `${costPlain(o.grp[1], Math.ceil(n / (o.grp[0] || 1)))}<span class="cr-dd-who"> — ${esc(vendorName(o.who))}</span>`,
+    }));
+    if (hasTp(id)) {
+      opts.push({
+        val: 'tp',
+        text: `${prices.has(id) ? coinText(prices.get(id) * n) : t('cr.tpLive')} — Trading Post`,
+        html: `${prices.has(id) ? costPlain([[prices.get(id) * n, 'c1']]) : `<span class="cost-part">${esc(t('cr.tpLive'))}</span>`}<span class="cr-dd-who"> — Trading Post</span>`,
+      });
+    }
+    return [{ val: '', text: t('cr.buyAuto'), html: `<span class="cr-dd-who">${esc(t('cr.buyAuto'))}</span>` }, ...opts];
+  }
+  // "Comprar de:" quando o item tem mais de uma fonte: lista própria (o <select> do navegador não mostra ícones)
   function buySelect(id, n, inTree) {
     if (typeof id !== 'number' || !n) return '';
-    const opts = vendorOpts(id);
-    if (opts.length + (hasTp(id) ? 1 : 0) < 2) return '';
+    if (vendorOpts(id).length + (hasTp(id) ? 1 : 0) < 2) return '';
     const pick = buyPick[id] || '';
-    const html = opts.map((o) => `<option value="${esc(o.key)}"${o.key === pick ? ' selected' : ''}>${esc(`${vendorName(o.who)} — ${costText(o.grp[1], Math.ceil(n / (o.grp[0] || 1)))}`)}</option>`);
-    if (hasTp(id)) html.push(`<option value="tp"${pick === 'tp' ? ' selected' : ''}>${esc(tpLabel(id, n))}</option>`);
-    return `<label class="cr-buy"><span>${esc(t('cr.buyFrom'))}</span>
-      <select data-buy="${id}" data-n="${n}"${inTree ? ` data-group="buy${id}" data-idx="0"` : ''} aria-label="${esc(`${t('cr.buyFrom')} ${name(id)}`)}">
-        <option value="">${esc(t('cr.buyAuto'))}</option>${html.join('')}
-      </select></label>`;
+    const cur = buyOptions(id, n).find((o) => o.val === pick) || buyOptions(id, n)[0];
+    return `<span class="cr-buy"><span>${esc(t('cr.buyFrom'))}</span>
+      <button type="button" class="cr-dd-btn" data-buy="${id}" data-n="${n}"${inTree ? ` data-group="buy${id}" data-idx="0"` : ''}
+        aria-haspopup="listbox" aria-expanded="false" aria-label="${esc(`${t('cr.buyFrom')} ${name(id)}: ${cur.text}`)}">
+        <span class="cr-dd-val">${cur.html}</span><span class="cr-dd-caret" aria-hidden="true">▾</span>
+      </button></span>`;
   }
 
   // escolha padrão: receita de bancada; se só houver Forja, fabrica — a não ser que um NPC venda o item
@@ -145,6 +170,7 @@ export async function initCraftingPage(root, params) {
       used.set(id, (used.get(id) || 0) + got);
     }
     const need = qty - got;
+    if (isItem) inTree.add(id);
     const icon = gwIcon(it(id)[1], 'wb-icon', '', 44);
     const frame = isItem
       ? `<button type="button" class="wb-frame${r ? '' : ' wb-frame-leaf'}${rarCls(id)}" data-item-link="${esc(id)}" title="${esc(name(id))}">${icon}</button>`
@@ -160,10 +186,20 @@ export async function initCraftingPage(root, params) {
         <span class="wb-frames">${frame}</span>
         <span class="wb-name${rarCls(id)}">${esc(name(id))}</span>
         ${avail == null ? `<span class="wb-n">×${esc(fmtNum(qty, 0))}</span>` : haveFrac(avail, qty)}
+        ${isItem ? tpVals(id) : ''}
         ${r && need ? `<span class="wb-bench${r.src ? ' is-forge' : ''}"><span>${esc(benchName(r))}</span></span>` : ''}
         ${tags.length ? `<span class="cr-tags">${tags.join('')}</span>` : ''}
         ${need ? sel : ''}
       </div>${need ? expand(id, need, depth, path) : ''}${!r && need && isItem ? sourceNode(id, need) : ''}`;
+  }
+
+  // "Ver valores dos itens no Trading Post": compra e venda (cada unidade), só para itens com preço no TP
+  function tpVals(id) {
+    const p = SHOW_TP && tpp.get(id);
+    if (!p) return '';
+    const tip = t('cr.tpValsTip', { b: p.b ? coinText(p.b) : '—', s: p.s ? coinText(p.s) : '—' });
+    const part = (lbl, v) => `<span class="cr-tpv-row"><small>${esc(lbl)}</small> ${v ? costHtml(vd, gg, [[v, 'c1']]) : '—'}</span>`;
+    return `<span class="cr-tpv" title="${esc(tip)}">${part(t('cr.tpBuy'), p.b)}${part(t('cr.tpSell'), p.s)}</span>`;
   }
 
   // "tenho/preciso" (verde quando já tem tudo)
@@ -183,8 +219,11 @@ export async function initCraftingPage(root, params) {
     if (s.kind === 'npc') {
       const who = s.who || s.grp[2][0];
       const at = vendAttrs(who, id, n, s.gi);
+      // ícone da moeda principal (a primeira) que ele cobra por este item; sem ícone conhecido, o desenho de loja
+      const ci = curIcon(s.grp[1][0]?.[1]);
+      const pic = ci ? gwIcon(ci, 'cr-vend-cur', curName(s.grp[1][0][1]), 40) : VEND_ICON;
       card = `<div class="wb-card cr-vend-card">
-          <span class="wb-frames"><button type="button" class="wb-frame cr-vend-frame" ${at} title="${esc(t('cr.vendPanel'))}">${VEND_ICON}</button></span>
+          <span class="wb-frames"><button type="button" class="wb-frame cr-vend-frame" ${at} title="${esc(t('cr.vendPanel'))}">${pic}</button></span>
           <button type="button" class="wb-name cr-vend-name" ${at} title="${esc(t('cr.vendPanel'))}">${esc(vendorName(who))}</button>
           <span class="cr-vend-cost">${costHtml(vd, gg, s.grp[1], s.times)}</span>
           ${buySelect(id, n, true)}
@@ -289,13 +328,21 @@ export async function initCraftingPage(root, params) {
   // preços ao vivo do TP para os materiais da lista (um pedido; itens que não vendem no TP simplesmente não voltam)
   const priced = new Set();
   async function fetchPrices() {
-    const need = [...totals.keys()].filter((id) => typeof id === 'number' && !priced.has(id));
+    // materiais da lista + todos os itens da árvore (para "Ver valores dos itens no Trading Post")
+    const need = [...new Set([...totals.keys(), ...inTree])].filter((id) => typeof id === 'number' && !priced.has(id));
     if (!need.length) return;
     need.forEach((id) => priced.add(id));
     for (let i = 0; i < need.length; i += 150) {
       try {
         const r = await fetch(`https://api.guildwars2.com/v2/commerce/prices?ids=${need.slice(i, i + 150).join(',')}`, { credentials: 'omit', cache: 'no-store' });
-        if (r.ok || r.status === 206) (await r.json()).forEach((p) => { const v = p.sells?.unit_price || p.buys?.unit_price; if (v) prices.set(p.id, v); });
+        if (r.ok || r.status === 206) {
+          (await r.json()).forEach((p) => {
+            const b = p.buys?.unit_price || 0;
+            const s = p.sells?.unit_price || 0;
+            if (b || s) tpp.set(p.id, { b, s });
+            if (s || b) prices.set(p.id, s || b);
+          });
+        }
       } catch (e) { /* sem internet ou API fora: a lista fica sem preço do TP */ }
     }
     if (!main.isConnected) return;
@@ -331,6 +378,8 @@ export async function initCraftingPage(root, params) {
     if (!current) return;
     totals.clear();
     used.clear();
+    inTree.clear();
+    closeDd();
     // "Tenho": conta (se a pessoa pediu) + o que foi digitado à mão (o digitado vale mais)
     const haveIds = new Set([...Object.keys(manual).map(Number), ...(USE_ACCT && ACCT ? ACCT.items.keys() : [])]);
     pool = haveIds.size ? new Map([...haveIds].map((id) => [id, haveOf(id)])) : null;
@@ -341,7 +390,9 @@ export async function initCraftingPage(root, params) {
     hintEl.hidden = false; // "?" com a explicação da árvore (cr.treeHint)
     // mesma árvore (trocou receita, opção ou quantidade): guarda a posição para não pular de volta ao centro
     const sc0 = treeArea.querySelector('.wb-tree-scroll');
-    const keep = sc0 && treeArea.dataset.item === String(current) ? { l: sc0.scrollLeft, t: sc0.scrollTop, y: window.scrollY } : null;
+    // (na horizontal, a distância até o meio: a árvore cresce para os dois lados quando chegam os preços do TP)
+    const keep = sc0 && treeArea.dataset.item === String(current)
+      ? { l: sc0.scrollLeft - (sc0.scrollWidth - sc0.clientWidth) / 2, t: sc0.scrollTop, y: window.scrollY } : null;
     treeArea.dataset.item = String(current);
     treeArea.innerHTML = `<div class="wb-tree-scroll"><div class="wb-tree">${tree}</div></div>`;
     renderList();
@@ -349,16 +400,28 @@ export async function initCraftingPage(root, params) {
     fitHeight();
     const sc = treeArea.querySelector('.wb-tree-scroll');
     applyTreeZoom(sc);
-    if (sc && keep) { sc.scrollLeft = keep.l; sc.scrollTop = keep.t; window.scrollTo(window.scrollX, keep.y); }
-    else if (sc) sc.scrollLeft = (sc.scrollWidth - sc.clientWidth) / 2;   // item novo começa centrado no produto
+    if (sc && keep) { sc.scrollLeft = (sc.scrollWidth - sc.clientWidth) / 2 + keep.l; sc.scrollTop = keep.t; window.scrollTo(window.scrollX, keep.y); }
+    else if (sc) {
+      // item novo começa centrado no produto, com o produto no alto (a margem vazia de cima fica fora da vista)
+      sc.scrollLeft = (sc.scrollWidth - sc.clientWidth) / 2;
+      sc.scrollTop = Math.max(0, treePad(sc).y - 16);
+    }
     followAnchor(sc);
   }
 
+  // margem vazia de mais ou menos meia tela em volta da árvore: dá para arrastar um pouco além das bordas.
+  // Fica do mesmo tamanho na tela em qualquer zoom (o padding é dividido pelo zoom do .wb-tree).
+  // (medida uma vez por árvore desenhada: no celular a altura da área depende do próprio conteúdo)
+  const treePad = (sc) => sc.wbPad || (sc.wbPad = { x: Math.round(sc.clientWidth / 2), y: Math.round(Math.min(sc.clientHeight, window.innerHeight * 0.75) / 2) });
   // roda do mouse sobre a árvore = zoom (aproxima/afasta no ponto do cursor), como no mapa
   // (o nível fica guardado no próprio treeArea, para valer também ao trocar de item)
   function applyTreeZoom(sc) {
     const tr = sc && sc.querySelector('.wb-tree');
-    if (tr) tr.style.zoom = Number(treeArea.dataset.zoom) || 1;
+    if (!tr) return;
+    const z = Number(treeArea.dataset.zoom) || 1;
+    const p = treePad(sc);
+    tr.style.zoom = z;
+    tr.style.padding = `${p.y / z}px ${p.x / z}px`;
   }
   treeArea.addEventListener('wheel', (e) => {
     const sc = e.target.closest('.wb-tree-scroll');
@@ -372,14 +435,18 @@ export async function initCraftingPage(root, params) {
     const mx = e.clientX - r.left;
     const my = e.clientY - r.top;
     const k = z / old;
+    const p = treePad(sc);   // a margem não muda com o zoom; só a árvore dentro dela
+    const l0 = sc.scrollLeft;
+    const t0 = sc.scrollTop;
     applyTreeZoom(sc);
-    sc.scrollLeft = (sc.scrollLeft + mx) * k - mx;
-    sc.scrollTop = (sc.scrollTop + my) * k - my;
+    sc.scrollLeft = p.x + (l0 + mx - p.x) * k - mx;
+    sc.scrollTop = p.y + (t0 + my - p.y) * k - my;
   }, { passive: false });
 
   function syncUrl() {
     const q = Math.max(1, Math.min(999, Number(qtyEl.value) || 1));
     history.replaceState(null, '', `${treeHash(current)}${q > 1 ? `&qty=${q}` : ''}`);
+    writeJson(LAST_STORE, { id: current, q });   // abre de novo neste item na próxima visita
   }
 
   function pickItem(id) {
@@ -390,10 +457,6 @@ export async function initCraftingPage(root, params) {
     syncUrl();
     render();
   }
-
-  exEl.innerHTML = `<span class="wb-side-hint">${esc(t('cr.examples'))}</span> ${EXAMPLES.filter((id) => g.byOut.has(id))
-    .map((id) => `<button type="button" class="guide-chip" data-pick="${id}">${esc(name(id))}</button>`).join('')}`;
-  exEl.addEventListener('click', (e) => { const b = e.target.closest('[data-pick]'); if (b) pickItem(Number(b.dataset.pick)); });
 
   search.addEventListener('input', () => {
     const q = normalize(search.value.trim());
@@ -418,14 +481,6 @@ export async function initCraftingPage(root, params) {
   main.addEventListener('change', (e) => {
     const s = e.target.closest('[data-alt]');
     if (s) { setAnchor(s); choice[s.dataset.alt] = Number(s.value); render(); return; }
-    const b = e.target.closest('[data-buy]');
-    if (b) {
-      setAnchor(b);   // só vale na árvore (na lista de compras não há o que seguir)
-      if (b.value) buyPick[b.dataset.buy] = b.value; else delete buyPick[b.dataset.buy];
-      writeJson(BUY_STORE, buyPick);
-      render();
-      return;
-    }
     const h = e.target.closest('[data-have]');
     if (h) {
       const v = h.value.trim();
@@ -448,8 +503,7 @@ export async function initCraftingPage(root, params) {
     let body;
     if (acctBusy) body = `<p class="cr-acct-msg">${esc(t('cr.acctLoading'))}</p>`;
     else if (USE_ACCT && ACCT) {
-      body = `<p class="cr-acct-msg is-ok">${esc(t('cr.acctOk', { n: fmtNum(ACCT.items.size, 0), c: fmtNum(ACCT.chars, 0) }))}</p>
-        ${ACCT.missing.length ? `<p class="cr-acct-msg is-warn">${esc(t('cr.acctMissing', { p: ACCT.missing.map((p) => PERM_NAMES[p]).join(', ') }))}</p>` : ''}
+      body = `${ACCT.missing.length ? `<p class="cr-acct-msg is-warn">${esc(t('cr.acctMissing', { p: ACCT.missing.map((p) => PERM_NAMES[p]).join(', ') }))}</p>` : ''}
         <span class="cr-acct-btns"><button type="button" class="guide-chip" data-acct="load">${esc(t('cr.acctReload'))}</button><button type="button" class="guide-chip" data-acct="off">${esc(t('cr.acctOff'))}</button></span>`;
     } else {
       body = `<button type="button" class="guide-chip cr-acct-go" data-acct="${hasKey ? 'load' : 'key'}">${esc(t('cr.acctUse'))}</button>
@@ -553,6 +607,100 @@ export async function initCraftingPage(root, params) {
   }, true);
   main.addEventListener('dragstart', (e) => { if (e.target.closest('.wb-tree-scroll')) e.preventDefault(); });
 
+  // ---------------------------------------------------------------- "Comprar de:" (lista própria, com ícones)
+  // A lista abre presa ao <body> (position: fixed), para não ser cortada pela área da árvore nem pelo zoom.
+  let dd = null;   // { btn, list }
+  function closeDd(focusBtn) {
+    if (!dd) return;
+    const { btn, list } = dd;
+    dd = null;
+    list.remove();
+    btn.setAttribute('aria-expanded', 'false');
+    if (focusBtn && btn.isConnected) btn.focus();
+  }
+  function openDd(btn) {
+    closeDd();
+    const id = Number(btn.dataset.buy);
+    const n = Number(btn.dataset.n);
+    const pick = buyPick[id] || '';
+    const list = document.createElement('ul');
+    list.className = 'cr-dd-list';
+    list.setAttribute('role', 'listbox');
+    list.setAttribute('aria-label', `${t('cr.buyFrom')} ${name(id)}`);
+    list.innerHTML = buyOptions(id, n).map((o, i) => `<li role="option" tabindex="-1" id="crdd-${i}" data-val="${esc(o.val)}" aria-selected="${o.val === pick}">${o.html}</li>`).join('');
+    document.body.appendChild(list);
+    // embaixo do botão (ou em cima, se não couber), sem passar da tela; cabe a 375 px
+    const r = btn.getBoundingClientRect();
+    const w = Math.min(Math.max(r.width, 260), window.innerWidth - 16);
+    list.style.width = `${w}px`;
+    list.style.left = `${Math.min(Math.max(8, r.left + r.width / 2 - w / 2), window.innerWidth - w - 8)}px`;
+    const below = window.innerHeight - r.bottom - 8;
+    const h = Math.min(list.scrollHeight, 320);
+    if (below >= h || below >= r.top - 8) { list.style.top = `${r.bottom + 4}px`; list.style.maxHeight = `${Math.max(120, below - 4)}px`; }
+    else { list.style.bottom = `${window.innerHeight - r.top + 4}px`; list.style.maxHeight = `${Math.max(120, r.top - 12)}px`; }
+    btn.setAttribute('aria-expanded', 'true');
+    dd = { btn, list };
+    (list.querySelector('[aria-selected="true"]') || list.firstElementChild)?.focus({ preventScroll: true });
+    list.addEventListener('click', (e) => { const li = e.target.closest('[data-val]'); if (li) pickDd(li.dataset.val); });
+    list.addEventListener('keydown', (e) => {
+      const items = [...list.children];
+      const i = items.indexOf(document.activeElement);
+      if (e.key === 'ArrowDown' || e.key === 'ArrowUp') {
+        e.preventDefault();
+        items[Math.min(items.length - 1, Math.max(0, i + (e.key === 'ArrowDown' ? 1 : -1)))]?.focus({ preventScroll: false });
+      } else if (e.key === 'Home' || e.key === 'End') {
+        e.preventDefault();
+        items[e.key === 'Home' ? 0 : items.length - 1]?.focus();
+      } else if (e.key === 'Enter' || e.key === ' ') {
+        e.preventDefault();
+        if (i >= 0) pickDd(items[i].dataset.val);
+      } else if (e.key === 'Escape') {
+        e.preventDefault();
+        closeDd(true);
+      } else if (e.key === 'Tab') closeDd(true);
+    });
+  }
+  function pickDd(val) {
+    if (!dd) return;
+    const { btn } = dd;
+    closeDd();
+    setAnchor(btn);   // só vale na árvore (na lista de compras não há o que seguir)
+    if (val) buyPick[btn.dataset.buy] = val; else delete buyPick[btn.dataset.buy];
+    writeJson(BUY_STORE, buyPick);
+    render();
+    // o foco volta para o mesmo seletor, já redesenhado
+    const again = root.querySelector(`.cr-dd-btn[data-buy="${CSS.escape(btn.dataset.buy)}"]${btn.dataset.group ? '[data-group]' : ':not([data-group])'}`);
+    again?.focus({ preventScroll: true });
+  }
+  main.addEventListener('keydown', (e) => {
+    const btn = e.target.closest('.cr-dd-btn');
+    if (btn && (e.key === 'ArrowDown' || e.key === 'ArrowUp')) { e.preventDefault(); openDd(btn); }
+  });
+  // fecha ao clicar fora, ao rolar a página ou a árvore (a lista ficaria solta), ao mudar o tamanho e ao trocar de página
+  const ddOutside = (e) => {
+    if (!main.isConnected) { document.removeEventListener('pointerdown', ddOutside, true); return; }
+    if (dd && !dd.list.contains(e.target) && !dd.btn.contains(e.target)) closeDd();
+  };
+  document.addEventListener('pointerdown', ddOutside, true);
+  const ddScroll = (e) => {
+    if (!main.isConnected) { window.removeEventListener('scroll', ddScroll, true); window.removeEventListener('resize', ddScroll); return; }
+    if (dd && !(e.target instanceof Node && dd.list.contains(e.target))) closeDd();
+  };
+  window.addEventListener('scroll', ddScroll, true);
+  window.addEventListener('resize', ddScroll);
+  window.addEventListener('hashchange', () => closeDd(), { once: true });
+
+  // "Ver valores dos itens no Trading Post" (compra e venda de cada item da árvore)
+  const tpvEl = document.createElement('label');
+  tpvEl.className = 'items-check cr-tpv-toggle';
+  tpvEl.innerHTML = `<input type="checkbox" id="cr-tpv"${SHOW_TP ? ' checked' : ''} /> <span>${esc(t('cr.tpVals'))}</span>${helpTip('cr.tpValsHint')}`;
+  qtyEl.closest('label').after(tpvEl);
+  tpvEl.querySelector('input').addEventListener('change', (e) => {
+    SHOW_TP = e.target.checked;
+    writeJson(TPV_STORE, { on: SHOW_TP });
+    render();   // mesma árvore: a posição é guardada
+  });
+
   // ---------------------------------------------------------------- painel do comerciante (janela, sem sair do Crafting)
   let vpanel = null;
   function ensurePanel() {
@@ -616,16 +764,21 @@ export async function initCraftingPage(root, params) {
   }
 
   main.addEventListener('click', (e) => {
+    const db = e.target.closest('.cr-dd-btn');
+    if (db) { if (dd?.btn === db) closeDd(); else openDd(db); return; }
     const vb = e.target.closest('[data-vend]');
     if (vb) { e.preventDefault(); openVendorPanel(vb); return; }
     const link = e.target.closest('[data-item-link]');
     if (link && window.openItemModal) { e.preventDefault(); window.openItemModal(link.dataset.itemLink); }
   });
 
+  // item no endereço > último item visto (guardado no navegador) > Bolt
   const want = Number(params?.get('item'));
-  const qty = Number(params?.get('qty'));
-  if (qty > 1) qtyEl.value = String(Math.min(999, qty));
-  pickItem(g.byOut.has(want) ? want : DEFAULT_ITEM);
+  const last = readJson(LAST_STORE);
+  const fromUrl = g.byOut.has(want);
+  const qty = fromUrl ? Number(params?.get('qty')) : Number(last.q);
+  if (qty > 1) qtyEl.value = String(Math.min(999, Math.floor(qty)));
+  pickItem(fromUrl ? want : g.byOut.has(Number(last.id)) ? Number(last.id) : DEFAULT_ITEM);
   if (!current) pickItem(craftable[0]?.id);
   return null;
 }

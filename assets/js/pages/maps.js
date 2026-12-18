@@ -6,10 +6,10 @@
 //        assets/data/vend/index.json (camada Comerciantes: centro da área de cada mercador, tools/build_gw2_vendors.py).
 // Endereço: #mapas?m=15 (abre o mapa) · #mapas?wp=[&BPoAAAA=] (vai até o waypoint) · #mapas?ev=Tequatl the Sunless
 //           #mapas?vend=Nome do mercador&i=0 (vai até o lugar i do mercador, com marcador)
-import { t, getLang, locale } from '../i18n.js?v=gw-63ad2385';
-import { loadData, esc, normalize, chatButton, fmtNum } from '../data.js?v=gw-63ad2385';
-import { copyLinkButton } from '../share.js?v=gw-63ad2385';
-import { occurrences } from './events.js?v=gw-63ad2385';
+import { t, getLang, locale } from '../i18n.js?v=gw-ff24d089';
+import { loadData, esc, normalize, chatButton, fmtNum } from '../data.js?v=gw-ff24d089';
+import { copyLinkButton } from '../share.js?v=gw-ff24d089';
+import { occurrences } from './events.js?v=gw-ff24d089';
 
 const LEAFLET_JS = 'https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js';
 const LEAFLET_CSS = 'https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css';
@@ -29,6 +29,18 @@ export const LAYERS = {
   vend: { color: '#ff9f1c', r: 6 },
   labels: { color: '#f08a84', r: 0 }
 };
+// ícones oficiais do mapa (assets/data/map/icons.json, gerado de /v2/files por tools/build_gw2_map_icons.py)
+const RENDER = 'https://render.guildwars2.com/file/';
+// tamanho do ícone na tela por zoom: pequeno de longe, legível de perto
+const ICON_PX = (z) => (z <= 2 ? 12 : z === 3 ? 16 : z === 4 ? 20 : z === 5 ? 24 : 28);
+const loadImg = (src) => new Promise((res) => {
+  const im = new Image();
+  const done = () => res(im.complete && im.naturalWidth ? im : null);
+  im.onload = done;
+  im.onerror = () => res(null);
+  im.src = src;
+  setTimeout(done, 8000);
+});
 const DEFAULT_ON = ['ev', 'wp', 'poi', 'vista', 'heart', 'hc', 'mastery', 'vend', 'labels'];
 const LAYER_KEY = 'gw2-map-layers';
 
@@ -77,11 +89,24 @@ export async function initMapsPage(root, params) {
   let links = { ev: {} };
   let vend = null;
   let L;
+  let icons = null;
+  const imgs = {};   // camada -> <img> já carregada
+  const iconUrl = (k) => { const f = icons?.layers?.[k]; const p = f && icons.files?.[f]; return p ? RENDER + p : ''; };
+  // ícone da camada na legenda, nos filtros, na busca e no resumo do mapa (ou o ponto colorido, sem ícone)
+  const layerIcon = (k) => (imgs[k]
+    ? `<img class="map-ico" src="${esc(iconUrl(k))}" alt="" width="20" height="20" loading="lazy" />`
+    : `<span class="map-dot" style="background:${LAYERS[k]?.color || LAYERS.labels.color}"></span>`);
   try {
     [pts, events, links, vend, L] = await Promise.all([
       loadData('map/points'), loadData('events').catch(() => events), loadData('map/links').catch(() => links),
       loadData('vend/index').catch(() => null), loadLeaflet()
     ]);
+    // ícones oficiais: carregados antes de desenhar (sem ícone, a camada fica com o ponto colorido)
+    icons = await loadData('map/icons').catch(() => null);
+    await Promise.all(Object.keys(LAYERS).map(async (k) => {
+      const u = iconUrl(k);
+      if (u) imgs[k] = await loadImg(u);
+    }));
   } catch (e) {
     canvas.innerHTML = `<div class="items-error">${esc(t('common.errorLoading', { msg: e.message }))}</div>`;
     return null;
@@ -122,9 +147,27 @@ export async function initMapsPage(root, params) {
       ${mi != null && mapName(mi) ? `<span class="mp-map">${esc(mapName(mi))}</span>` : ''}
       ${extra}
     </div>`;
-  const dot = (k, x, y, html) => L.circleMarker(toLL(x, y), {
-    radius: LAYERS[k].r, color: '#0b0a09', weight: 1.5, fillColor: LAYERS[k].color, fillOpacity: 0.95
-  }).bindPopup(html, { className: 'map-info-popup', maxWidth: 320 });
+  // marcador com o ícone oficial, desenhado no mesmo canvas dos pontos (milhares de marcadores sem pesar a página):
+  // é um circleMarker cujo raio acompanha o tamanho do ícone (área de clique) e que desenha a imagem no lugar do círculo
+  const IconMarker = L.CircleMarker.extend({
+    _project() {
+      this._radius = (ICON_PX(this._map.getZoom()) * (this.options.scale || 1)) / 2;
+      L.CircleMarker.prototype._project.call(this);
+    },
+    _updatePath() {
+      const ctx = this._renderer?._ctx;
+      const img = this.options.img;
+      if (!ctx || this._empty()) return;
+      const s = this._radius * 2;
+      ctx.imageSmoothingEnabled = true;
+      ctx.imageSmoothingQuality = 'high';
+      ctx.drawImage(img, this._point.x - s / 2, this._point.y - s / 2, s, s);
+    }
+  });
+  const marker = (k, x, y, style = {}, scale = 1) => (imgs[k]
+    ? new IconMarker(toLL(x, y), { img: imgs[k], scale, radius: 6 })
+    : L.circleMarker(toLL(x, y), { radius: LAYERS[k].r, color: '#0b0a09', weight: 1.5, fillColor: LAYERS[k].color, fillOpacity: 0.95, ...style }));
+  const dot = (k, x, y, html) => marker(k, x, y).bindPopup(html, { className: 'map-info-popup', maxWidth: 320 });
 
   pts.wp.forEach(([x, y, name, chat, mi]) => dot('wp', x, y, pop(name, 'wp', mi, chatButton(chat, t('ev.wp'), t('ev.wpTitle')))).addTo(groups.wp));
   pts.poi.forEach(([x, y, name, chat, mi]) => dot('poi', x, y, pop(name, 'poi', mi, chat ? chatButton(chat) : '')).addTo(groups.poi));
@@ -149,7 +192,7 @@ export async function initMapsPage(root, params) {
   };
   const evMarkers = new Map();
   evPoints.forEach((e) => {
-    const m = L.circleMarker(toLL(e.x, e.y), { radius: LAYERS.ev.r, color: '#fff', weight: 2, fillColor: LAYERS.ev.color, fillOpacity: 1 })
+    const m = marker('ev', e.x, e.y, { color: '#fff', weight: 2, fillOpacity: 1 }, 1.3)
       .bindPopup(() => evPopup(e), { className: 'map-info-popup', maxWidth: 320 });
     m.addTo(groups.ev);
     evMarkers.set(e.name, m);
@@ -197,7 +240,7 @@ export async function initMapsPage(root, params) {
   };
   const vendMarkers = new Map();
   vendPts.forEach((p, k) => {
-    const m = L.circleMarker(toLL(p.x, p.y), { radius: LAYERS.vend.r, color: '#0b0a09', weight: 1.5, fillColor: LAYERS.vend.color, fillOpacity: 0.95 })
+    const m = marker('vend', p.x, p.y, {}, 1.4)   // o desenho do map_vendor é pequeno dentro da imagem
       .bindPopup(() => vendPopup(p), { className: 'map-info-popup', maxWidth: 320 });
     m.addTo(groups.vend);
     vendMarkers.set(k, m);
@@ -209,7 +252,7 @@ export async function initMapsPage(root, params) {
     Object.entries(groups).forEach(([k, g]) => { if (on.has(k)) g.addTo(map); else g.remove(); });
     layersEl.innerHTML = Object.keys(LAYERS).map((k) => `<label class="map-check">
         <input type="checkbox" data-layer="${k}"${on.has(k) ? ' checked' : ''} />
-        <span class="map-dot" style="background:${LAYERS[k].color}"></span>
+        ${layerIcon(k)}
         <span>${esc(t(`maps.layer.${k}`))}</span><small>${esc(fmtNum(layerCount[k], 0))}</small>
       </label>`).join('');
   }
@@ -233,12 +276,12 @@ export async function initMapsPage(root, params) {
     const mi = pts.maps.findIndex((x) => x[0] === m.id);
     const lv = m.lv[0] === m.lv[1] ? t('maps.level1', { n: m.lv[0] }) : t('maps.level', { a: m.lv[0], b: m.lv[1] });
     const items = [['wp', 'maps.wp'], ['heart', 'maps.hearts'], ['poi', 'maps.poi'], ['vista', 'maps.vista'], ['hc', 'maps.hp'], ['mastery', 'maps.mastery']]
-      .map(([k, label]) => [count(k, mi), label]).filter(([n]) => n);
+      .map(([k, label]) => [count(k, mi), label, k]).filter(([n]) => n);
     const bosses = evPoints.filter((e) => e.mi === mi);
     infoEl.innerHTML = `<div class="map-info-card">
         <strong>${esc(m.name)}</strong>
         <span class="map-hint">${esc([m.region, lv].filter(Boolean).join(' · '))}</span>
-        <ul class="map-counts">${items.map(([n, label]) => `<li><b>${esc(n)}</b> ${esc(t(label))}</li>`).join('')}</ul>
+        <ul class="map-counts">${items.map(([n, label, k]) => `<li>${layerIcon(k)}<b>${esc(n)}</b> ${esc(t(label))}</li>`).join('')}</ul>
         ${bosses.length ? `<p class="map-hint"><b>${esc(t('maps.layer.ev'))}:</b> ${bosses.map((e) => `<a href="#mapas?ev=${encodeURIComponent(e.name)}" data-ev="${esc(e.name)}">${esc(e.name)}</a>`).join(', ')}</p>` : ''}
         ${copyLinkButton(`#mapas?m=${m.id}`)}
       </div>`;
@@ -316,7 +359,7 @@ export async function initMapsPage(root, params) {
     found = index.filter((r) => r.hay.includes(q)).slice(0, 30);
     results.hidden = false;
     results.innerHTML = found.length ? found.map((r, i) => `<li><button type="button" data-hit="${i}">
-        <span class="map-dot" style="background:${LAYERS[r.k === 'map' ? 'labels' : r.k].color}"></span>
+        ${layerIcon(r.k === 'map' ? 'labels' : r.k)}
         <span><strong>${esc(r.name)}</strong><small>${esc([t(`maps.layer.${r.k === 'map' ? 'map' : r.k}`), r.sub].filter(Boolean).join(' · '))}</small></span>
       </button></li>`).join('') : `<li class="map-hint">${esc(t('common.noResults'))}</li>`;
   }

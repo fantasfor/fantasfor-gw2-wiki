@@ -317,3 +317,24 @@
     height: 65vh;
   }
 }
+
+/* ícones oficiais do mapa (/v2/files) na legenda, nos filtros, na busca e no resumo do mapa */
+.map-ico {
+  display: inline-block;
+  flex: none;
+  width: 20px;
+  height: 20px;
+  object-fit: contain;
+  vertical-align: middle;
+}
+
+.map-counts li {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.map-counts .map-ico {
+  width: 18px;
+  height: 18px;
+}

@@ -69,7 +69,11 @@
         "A janela do item, aberta também pelas Receitas, agora mostra a ficha completa do item",
         "O endereço antigo \"lendarias.html\" continua funcionando e leva para Itens, já filtrado no Arsenal Lendário",
         "Em todas as páginas, as explicações de uso (caixas \"Como funciona\", \"Digite o nome do item...\", \"Leia de baixo para cima...\" e outras) viraram um \"?\" ao lado do título ou do campo: passe o mouse, use o Tab ou toque nele para ler",
-        "Crafting: cada material mostra \"tenho/preciso\" (ex.: 60/217), verde quando já tem tudo, e embaixo dele aparece de quem comprar (o comerciante ou o Trading Post) com o preço; clicar no comerciante abre um painel com o lugar, o waypoint para copiar, \"Ver no mapa\" e tudo o que ele vende."
+        "Crafting: cada material mostra \"tenho/preciso\" (ex.: 60/217), verde quando já tem tudo, e embaixo dele aparece de quem comprar (o comerciante ou o Trading Post) com o preço; clicar no comerciante abre um painel com o lugar, o waypoint para copiar, \"Ver no mapa\" e tudo o que ele vende.",
+        "Crafting: \"Comprar de:\" virou uma lista com a quantidade, o ícone e o nome da moeda de cada comerciante (ex.: 200 Spirit Shard — Miyani), e o nó do comerciante na árvore mostra o ícone da moeda que ele cobra.",
+        "Crafting: nova opção \"Ver valores dos itens no Trading Post\", com o preço de compra e de venda de cada item da árvore (inclusive os intermediários e o item final).",
+        "Crafting: a página abre no último item que você viu, a opção \"Não fabricar\" passou a se chamar \"Trading Post\", a busca ficou só com \"Nome do item\" e dá para arrastar a árvore um pouco além das bordas.",
+        "Mapa interativo: waypoints, corações, pontos de interesse, vistas, desafios de herói, world bosses e comerciantes agora aparecem com os ícones oficiais do jogo, também nos filtros, na busca e no resumo do mapa."
       ],
       "fixed": [
         "Ao clicar num resultado da busca, a página às vezes abria vazia",
@@ -143,7 +147,11 @@
         "The item window, also opened from Recipes, now shows the full item sheet",
         "The old \"lendarias.html\" address still works and goes to Items, already filtered to the Legendary Armory",
         "On every page, the how-to texts (\"How it works\" boxes, \"Type the item name...\", \"Read from the bottom up...\" and others) became a \"?\" next to the title or field: hover, tab to it or tap it to read",
-        "Crafting: each material shows \"have/need\" (e.g. 60/217), green when you have it all, and below it the tree shows where to buy it (the vendor or the Trading Post) with the price; clicking the vendor opens a panel with the location, the waypoint to copy, \"Show on map\" and everything they sell."
+        "Crafting: each material shows \"have/need\" (e.g. 60/217), green when you have it all, and below it the tree shows where to buy it (the vendor or the Trading Post) with the price; clicking the vendor opens a panel with the location, the waypoint to copy, \"Show on map\" and everything they sell.",
+        "Crafting: \"Buy from:\" is now a list with the amount, icon and name of each vendor's currency (e.g. 200 Spirit Shard — Miyani), and the vendor node in the tree shows the icon of the currency they charge.",
+        "Crafting: new \"Show Trading Post item values\" option, with the buy and sell price of every item in the tree (intermediate items and the final item too).",
+        "Crafting: the page opens on the last item you viewed, the \"Don't craft\" option is now called \"Trading Post\", the search is just \"Item name\" and the tree can be dragged a bit past its edges.",
+        "Interactive map: waypoints, hearts, points of interest, vistas, hero challenges, world bosses and vendors now use the official game icons, also in the filters, the search and the map summary."
       ],
       "fixed": [
         "Clicking a search result sometimes opened an empty page",

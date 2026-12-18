@@ -461,3 +461,113 @@ button.cr-vend-name:focus-visible {
   color: var(--muted);
   font-size: 0.76rem;
 }
+
+/* ---- "Comprar de:" com lista própria (ícone da moeda em cada opção) ---- */
+.cr-dd-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  width: 100%;
+  max-width: 100%;
+  min-width: 0;
+  padding: 3px 6px;
+  border: 1px solid #3a3d40;
+  background: #191a1a;
+  color: var(--text);
+  font: inherit;
+  font-size: 0.76rem;
+  text-align: left;
+  cursor: pointer;
+}
+
+.cr-dd-btn:hover,
+.cr-dd-btn:focus-visible,
+.cr-dd-btn[aria-expanded="true"] {
+  border-color: var(--accent);
+}
+
+.wb-card .cr-dd-btn {
+  width: auto;
+  max-width: 220px;
+}
+
+.cr-dd-val {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 2px 4px;
+  min-width: 0;
+}
+
+.cr-dd-caret {
+  flex: none;
+  color: var(--muted);
+}
+
+.cr-dd-who {
+  color: var(--muted);
+}
+
+.cr-dd-list {
+  position: fixed;
+  z-index: 1300;
+  margin: 0;
+  padding: 4px 0;
+  overflow-y: auto;
+  list-style: none;
+  border: 1px solid #686e73;
+  background: #151515;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.6);
+  font-size: 0.8rem;
+}
+
+.cr-dd-list li {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 2px 4px;
+  padding: 6px 10px;
+  color: var(--text);
+  cursor: pointer;
+}
+
+.cr-dd-list li:hover,
+.cr-dd-list li:focus {
+  outline: none;
+  background: #2a1814;
+}
+
+.cr-dd-list li[aria-selected="true"] {
+  box-shadow: inset 3px 0 0 var(--accent);
+}
+
+/* ícone da moeda no nó do comerciante */
+.cr-vend-cur {
+  width: 36px;
+  height: 36px;
+  object-fit: contain;
+}
+
+/* valores do Trading Post em cada item da árvore */
+.cr-tpv-toggle {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin-top: 6px;
+  font-size: 0.82rem;
+}
+
+.cr-tpv {
+  display: grid;
+  gap: 1px;
+  font-size: 0.72rem;
+  color: var(--muted);
+}
+
+.cr-tpv-row {
+  display: inline-flex;
+  justify-content: center;
+  align-items: center;
+  gap: 4px;
+}
