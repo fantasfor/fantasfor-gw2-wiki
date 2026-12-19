@@ -249,15 +249,6 @@
   pointer-events: none;
 }
 
-.ev-tl-detail {
-  position: relative;
-  margin-top: 10px;
-}
-
-.ev-tl-detail .ev-hero-card {
-  margin: 0;
-}
-
 .ev-tl-close {
   position: absolute;
   top: 6px;
@@ -272,64 +263,140 @@
   cursor: pointer;
 }
 
-.ev-tl-detail-foot {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 8px;
-  margin-top: 8px;
-}
-
 .ev-tl-notify.is-on {
   color: var(--gold);
   font-size: 13px;
 }
 
-/* ---------------------------------------------------------------- destaque: próximo world boss e próximo meta */
-
-.ev-hero-card {
+/* janelinha do bloco tocado: colada no bloco no computador, folha presa embaixo da tela no celular */
+.ev-tl-pop {
+  position: fixed;
+  z-index: 800;
   display: grid;
-  grid-template-columns: 150px minmax(0, 1fr);
-  gap: 14px;
-  padding: 12px;
+  gap: 8px;
+  width: min(340px, calc(100vw - 16px));
+  max-height: calc(100vh - 16px);
+  overflow: auto;
+  padding: 10px 12px;
   border: 1px solid #686e73;
-  border-left: 4px solid #e2463f;
-  background: linear-gradient(135deg, rgba(226, 70, 63, 0.14), #131414 60%);
+  border-left: 4px solid var(--gold);
+  background: #141515;
+  box-shadow: 0 10px 28px rgba(0, 0, 0, 0.6);
 }
 
-.ev-hero-card.is-live {
-  border-color: #39d98a;
-  border-left-color: #39d98a;
-  background: linear-gradient(135deg, rgba(57, 217, 138, 0.14), #131414 60%);
+.ev-tl-pop[hidden] {
+  display: none;
 }
 
-.ev-hero-photo {
-  display: grid;
-  place-items: center;
-  aspect-ratio: 4 / 3;
-  overflow: hidden;
+.ev-tl-pop .ev-tl-close {
+  top: 4px;
+  right: 4px;
+  width: 28px;
+  height: 28px;
+  font-size: 16px;
+}
+
+.ev-pop-head {
+  display: flex;
+  gap: 10px;
+  align-items: flex-start;
+  padding-right: 30px;
+}
+
+.ev-pop-head.is-done {
+  opacity: 0.6;
+}
+
+.ev-pop-head.is-done .ev-pop-name {
+  text-decoration: line-through;
+}
+
+.ev-pop-photo {
+  flex: 0 0 64px;
+  width: 64px;
+  height: 48px;
   border: 1px solid #2e3133;
-  background: #0d0d0d;
-}
-
-.ev-hero-photo img {
-  width: 100%;
-  height: 100%;
   object-fit: cover;
 }
 
-.ev-hero-photo.is-empty span {
-  padding: 8px;
-  color: var(--muted);
-  font-size: 0.72rem;
-  text-align: center;
-}
-
-.ev-hero-body {
+.ev-pop-title {
   display: grid;
-  align-content: start;
-  gap: 4px;
+  gap: 2px;
   min-width: 0;
 }
+
+.ev-pop-name {
+  font-family: Cinzel, serif;
+  font-size: 1.05rem;
+  overflow-wrap: anywhere;
+}
+
+.ev-pop-name .ev-fav {
+  min-height: 26px;
+  margin-left: 4px;
+  font-family: inherit;
+}
+
+.ev-pop-when {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 2px 8px;
+}
+
+.ev-hero-kind.is-live {
+  color: #39d98a;
+}
+
+.ev-pop-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.ev-pop-wp.is-copied {
+  border-color: #39d98a;
+  color: #39d98a;
+}
+
+.ev-tl-pop .ev-tl-notify:not(.is-on) {
+  min-height: 30px;
+  padding: 0 8px;
+  border: 1px solid #3a3d40;
+  background: #1b1c1d;
+  color: #d6d8da;
+  font: inherit;
+  font-size: 13px;
+  cursor: pointer;
+}
+
+.ev-tl-pop .ev-tl-notify:not(.is-on):hover {
+  border-color: var(--gold);
+  color: var(--gold);
+}
+
+.ev-pop-more summary {
+  color: #ecd760;
+  font-size: 0.8rem;
+  cursor: pointer;
+}
+
+.ev-pop-more[open] summary {
+  margin-bottom: 4px;
+}
+
+@media (max-width: 560px) {
+  .ev-tl-pop {
+    top: auto !important;
+    right: 8px;
+    bottom: 8px;
+    left: 8px !important;
+    width: auto;
+    max-height: 62vh;
+  }
+}
+
+/* ---------------------------------------------------------------- destaque: próximo world boss e próximo meta */
 
 .ev-hero-kind {
   color: #f08a84;
@@ -338,32 +405,10 @@
   text-transform: uppercase;
 }
 
-.ev-hero-card.is-live .ev-hero-kind {
-  color: #39d98a;
-}
-
-.ev-hero-body h2 {
-  margin: 0;
-  font-family: Cinzel, serif;
-  font-size: 1.25rem;
-}
-
 .ev-hero-meta,
 .ev-hero-time {
   color: var(--muted);
   font-size: 0.8rem;
-}
-
-.ev-hero-when {
-  font-size: 1.05rem;
-  font-weight: 700;
-}
-
-.ev-hero-actions {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 6px;
-  margin-top: 4px;
 }
 
 .ev-hero-rew,
@@ -399,12 +444,6 @@
   text-decoration: none;
 }
 
-@media (max-width: 560px) {
-  .ev-hero-card {
-    grid-template-columns: 92px minmax(0, 1fr);
-    gap: 10px;
-  }
-}
 /* ---------------------------------------------------------------- favoritos, "já fiz hoje", aviso, etapas, dia/noite, grupos, ícones */
 /* aviso antes dos favoritos: controle pequeno na barra da linha do tempo */
 .ev-tl-alert {
@@ -497,15 +536,6 @@
   border-color: #39d98a;
   background: rgba(57, 217, 138, 0.12);
   color: #39d98a;
-}
-
-.ev-hero-body h2 .ev-fav {
-  margin-left: 4px;
-  font-family: inherit;
-}
-
-.ev-hero-card.is-done {
-  opacity: 0.55;
 }
 
 /* etapas: dentro do cartão de detalhes */
@@ -688,14 +718,4 @@
 }
 
 /* destaque estreito (duas colunas em telas médias): a foto encolhe e o texto quebra em vez de estourar */
-.ev-hero-card {
-  grid-template-columns: clamp(84px, 30%, 150px) minmax(0, 1fr);
-}
 
-.ev-hero-body {
-  grid-template-columns: minmax(0, 1fr);
-}
-
-.ev-hero-body .ev-hero-when {
-  white-space: normal;
-}

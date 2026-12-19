@@ -6,10 +6,10 @@
 // faixa do dia e noite de Tyria e ícones dos world bosses na régua. Etapas dos world bosses: event-steps.js (texto nosso).
 // occurrences() também é usada pelo Mapa interativo (maps.js).
 // Endereço: #eventos?g=hot-ab (destaca uma faixa) ou #eventos?cat=hot (rola até a categoria)
-import { t, getLang, locale } from '../i18n.js?v=gw-9bcc7557';
-import { helpTip } from '../help-tip.js?v=gw-9bcc7557';
-import { loadData, esc, chatButton } from '../data.js?v=gw-9bcc7557';
-import { BOSS_STEPS } from './event-steps.js?v=gw-9bcc7557';
+import { t, getLang, locale } from '../i18n.js?v=gw-8d549343';
+import { helpTip } from '../help-tip.js?v=gw-8d549343';
+import { loadData, esc, chatButton } from '../data.js?v=gw-8d549343';
+import { BOSS_STEPS } from './event-steps.js?v=gw-8d549343';
 
 const MIN = 60000;
 const DAY = 1440 * MIN;
@@ -157,45 +157,76 @@ export async function initEventsPage(root, params) {
     return `<div class="ev-steps"><strong>${esc(st.title)}</strong><ol class="ev-steps-list">${st.list.map((x) => `<li>${esc(x)}</li>`).join('')}</ol>${st.note ? `<small class="ev-steps-note">${esc(t('ev.stepsNote'))}</small>` : ''}</div>`;
   }
 
-  // ---------------------------------------------------------------- cartão de detalhes do bloco escolhido
+  // ---------------------------------------------------------------- janelinha do bloco tocado
+  // Tocar num bloco já copia o waypoint mais perto do evento e abre uma janelinha ao lado dele com o ☆, o ✓ "já fiz
+  // hoje", o waypoint (para copiar de novo), "Ver no mapa" e "Avisar"; etapas e recompensas ficam num "mais".
   const onMap = new Set(links.onmap || []);
-  const mapLink = (name) => (onMap.has(name) ? `<a class="ev-map-link is-btn" href="#mapas?ev=${encodeURIComponent(name)}">${esc(t('ev.seeMap'))}</a>` : '');
   const photoOf = (name) => {
     const slug = name.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
     return links.photos?.[slug] ? `assets/img/bosses/${links.photos[slug]}` : '';
   };
-  function detailCard(o, now, label) {
+  // "Ver no mapa": o evento no Mapa interativo; sem marcador, o waypoint dele
+  const mapHref = (s) => (onMap.has(s.name) ? `#mapas?ev=${encodeURIComponent(s.name)}` : s.wp ? `#mapas?wp=${encodeURIComponent(s.wp)}` : '');
+
+  async function copyText(txt) {
+    try { await navigator.clipboard.writeText(txt); return true; } catch (e) { /* sem permissão: tenta o outro jeito */ }
+    const ta = document.createElement('textarea');
+    ta.value = txt;
+    ta.setAttribute('readonly', '');
+    ta.style.cssText = 'position:fixed;top:0;left:0;opacity:0';
+    document.body.appendChild(ta);
+    ta.select();
+    let ok = false;
+    try { ok = document.execCommand('copy'); } catch (e) { /* navegador sem cópia */ }
+    ta.remove();
+    return ok;
+  }
+
+  function popHtml(o, now) {
     const s = segOf(o);
+    const key = favKey(o);
     const live = o.start <= now && o.end > now;
+    const kind = o.g.kind === 'boss' ? 'boss' : 'meta';
+    const label = o.end <= now ? t('ev.tlEnded') : t(live ? `ev.hero.${kind}Live` : `ev.tlSoon.${kind}`);
     const photo = photoOf(s.name);
     const ach = (links.ev[s.name] || []).slice(0, 3);
     const rewKey = o.g.hard ? 'ev.rew.hard' : `ev.rew.${o.g.kind}`;
-    const key = favKey(o);
-    return `<article class="ev-hero-card${live ? ' is-live' : ''}${isDone(key) ? ' is-done' : ''}">
-        <div class="ev-hero-photo${photo ? '' : ' is-empty'}">${photo ? `<img src="${esc(photo)}" alt="${esc(s.name)}" loading="lazy" />` : `<span>${esc(t('ev.noPhoto'))}</span>`}</div>
-        <div class="ev-hero-body">
-          <small class="ev-hero-kind">${esc(label)}</small>
-          <h2>${esc(s.name)} ${favBtn(key)}</h2>
+    const copied = tl.copied === occId(o);
+    const wp = s.wp ? `<button type="button" class="chat-copy ev-pop-wp${copied ? ' is-copied' : ''}" data-chat-copy="${esc(s.wp)}" title="${esc(t('ev.wpTitle'))}">${copied ? `✓ ${esc(t('ev.wpCopied'))}` : esc(t('ev.wp'))} <code>${esc(s.wp)}</code></button>` : '';
+    const href = mapHref(s);
+    const notify = alert.on && favs.has(key)
+      ? `<span class="ev-tl-notify is-on">🔔 ${esc(t('ev.tlNotifyOn', { n: alert.lead }))}</span>`
+      : `<button type="button" class="ev-tl-notify" data-notify="${esc(key)}">🔔 ${esc(t('ev.tlNotify', { n: alert.lead }))}</button>`;
+    return `<button type="button" class="ev-tl-close" data-pop-close aria-label="${esc(t('ev.tlClose'))}" title="${esc(t('ev.tlClose'))}">×</button>
+      <div class="ev-pop-head${isDone(key) ? ' is-done' : ''}">
+        ${photo ? `<img class="ev-pop-photo" src="${esc(photo)}" alt="" loading="lazy" />` : ''}
+        <div class="ev-pop-title">
+          <small class="ev-hero-kind${live ? ' is-live' : ''}">${esc(label)}</small>
+          <strong class="ev-pop-name">${esc(s.name)} ${favBtn(key)}</strong>
           <span class="ev-hero-meta">${esc(evMeta(o))}</span>
-          <span class="ev-status ev-hero-when${live ? ' is-live' : ''}" data-start="${o.start}" data-end="${o.end}">${live ? `${esc(t('ev.now'))} · ` : ''}${esc(statusText(o, now))}</span>
-          <span class="ev-hero-time">${esc(fmtTime(o.start))}–${esc(fmtTime(o.end))}</span>
-          <div class="ev-hero-actions">${chatButton(s.wp, t('ev.wp'), t('ev.wpTitle'))}${mapLink(s.name)}${doneBtn(key)}</div>
-          ${stepsHtml(o)}
-          <p class="ev-hero-rew"><strong>${esc(t('ev.rewTitle'))}</strong> ${esc(t(rewKey))}</p>
-          ${ach.length ? `<p class="ev-hero-ach"><strong>${esc(t('ev.achTitle'))}</strong> ${ach.map(([aid, cat, n]) => `<a href="#conquistas?cat=${cat}&a=${aid}">${esc(n)}</a>`).join(', ')}</p>` : ''}
+          <span class="ev-pop-when"><span class="ev-status${live ? ' is-live' : ''}" data-start="${o.start}" data-end="${o.end}">${live ? `${esc(t('ev.now'))} · ` : ''}${esc(statusText(o, now))}</span> <span class="ev-hero-time">${esc(fmtTime(o.start))}–${esc(fmtTime(o.end))}</span></span>
         </div>
-      </article>`;
+      </div>
+      <div class="ev-pop-actions">${wp}${doneBtn(key)}${href ? `<a class="ev-map-link is-btn" href="${esc(href)}">${esc(t('ev.seeMap'))}</a>` : ''}${notify}</div>
+      <details class="ev-pop-more"><summary>${esc(t('ev.popMore'))}</summary>
+        ${stepsHtml(o)}
+        <p class="ev-hero-rew"><strong>${esc(t('ev.rewTitle'))}</strong> ${esc(t(rewKey))}</p>
+        ${ach.length ? `<p class="ev-hero-ach"><strong>${esc(t('ev.achTitle'))}</strong> ${ach.map(([aid, cat, n]) => `<a href="#conquistas?cat=${cat}&a=${aid}">${esc(n)}</a>`).join(', ')}</p>` : ''}
+      </details>`;
   }
 
   // ---------------------------------------------------------------- linha do tempo (rolagem horizontal)
   // Régua em pixels: 1 h para trás e 8 h para frente, uma faixa por grupo, o nome fixo à esquerda e uma linha do
-  // "agora" que anda sozinha. Arrasta com o mouse ou com o dedo; clicar num bloco abre os detalhes embaixo.
+  // "agora" que anda sozinha. Arrasta com o mouse ou com o dedo; tocar num bloco copia o waypoint e abre a janelinha.
   const tl = {
     // pixels por minuto (no celular começa mais afastado, para caber umas 2 horas na tela)
     zoom: TL_ZOOMS.includes(store.get(ZOOM_KEY, 0)) ? store.get(ZOOM_KEY, 0) : (window.matchMedia('(max-width: 560px)').matches ? 2 : 3),
     from: 0,
     follow: true,          // segue o "agora" até a pessoa rolar
     sel: '',               // bloco escolhido: "grupo|início"
+    anchor: 'seg',         // onde foi o toque: bloco da faixa (seg) ou ícone da régua (ico)
+    copied: '',            // bloco cujo waypoint acabou de ser copiado
+    moreOpen: false,       // "etapas e recompensas" aberto (sobrevive à atualização de cada minuto)
     drag: null,
     moved: false,
     busy: false,           // rolagem feita pelo código (não desliga o "seguir")
@@ -240,22 +271,45 @@ export async function initEventsPage(root, params) {
     return g ? occurrences(g, st - MIN, st + MIN).find((o) => o.start === st) : null;
   }
 
-  function renderDetail(now) {
-    const box = root.querySelector('#ev-tl-detail');
-    if (!box) return;
+  const pop = root.querySelector('#ev-tl-pop');
+  const isNarrow = () => window.matchMedia('(max-width: 560px)').matches;
+  function renderPop(now) {
+    if (!pop) return;
     const o = tl.sel ? findOcc(tl.sel) : null;
-    if (!o || o.end < now - TL_PAST) { tl.sel = ''; box.hidden = true; box.innerHTML = ''; return; }
-    const key = favKey(o);
-    const live = o.start <= now && o.end > now;
-    const kind = o.g.kind === 'boss' ? 'boss' : 'meta';
-    const label = o.end <= now ? t('ev.tlEnded') : t(live ? `ev.hero.${kind}Live` : `ev.tlSoon.${kind}`);
-    const notify = alert.on && favs.has(key)
-      ? `<span class="ev-tl-notify is-on">🔔 ${esc(t('ev.tlNotifyOn', { n: alert.lead }))}</span>`
-      : `<button type="button" class="guide-chip ev-tl-notify" data-notify="${esc(key)}">🔔 ${esc(t('ev.tlNotify', { n: alert.lead }))}</button>`;
-    box.hidden = false;
-    box.innerHTML = `<button type="button" class="ev-tl-close" data-tl="close" aria-label="${esc(t('ev.tlClose'))}" title="${esc(t('ev.tlClose'))}">×</button>
-      ${detailCard(o, now, label)}
-      <div class="ev-tl-detail-foot">${notify}</div>`;
+    if (!o) { closePop(); return; }
+    pop.hidden = false;
+    pop.setAttribute('aria-label', segOf(o).name);
+    pop.innerHTML = popHtml(o, now);
+    if (tl.moreOpen) pop.querySelector('.ev-pop-more')?.setAttribute('open', '');
+    placePop();
+  }
+  function closePop() {
+    tl.sel = '';
+    tl.copied = '';
+    tl.moreOpen = false;
+    if (!pop) return;
+    pop.hidden = true;
+    pop.innerHTML = '';
+    tlEl.querySelectorAll('.is-sel').forEach((b) => b.classList.remove('is-sel'));
+  }
+  // no computador a janelinha fica colada no bloco; no celular ela vira uma folha presa embaixo da tela (CSS)
+  function placePop() {
+    if (!pop || pop.hidden) return;
+    if (isNarrow()) { pop.style.top = ''; pop.style.left = ''; return; }
+    const el = tlEl.querySelector(`.ev-tl-${tl.anchor}[data-occ="${CSS.escape(tl.sel)}"]`) || tlEl.querySelector(`[data-occ="${CSS.escape(tl.sel)}"]`);
+    if (!el) { closePop(); return; }
+    const r = el.getBoundingClientRect();
+    const sc = tlEl.querySelector('.ev-tl-scroll').getBoundingClientRect();
+    // o pedaço do bloco que está à vista (o nome das faixas cobre a esquerda)
+    const visL = Math.max(r.left, sc.left + labelW());
+    const visR = Math.min(r.right, sc.right);
+    const x = visR > visL ? visL : Math.min(Math.max(r.left, sc.left + labelW()), sc.right - 20);
+    const w = pop.offsetWidth;
+    const h = pop.offsetHeight;
+    let top = r.bottom + 6;
+    if (top + h > window.innerHeight - 8) top = r.top - h - 6;
+    pop.style.top = `${Math.max(8, Math.min(top, window.innerHeight - h - 8))}px`;
+    pop.style.left = `${Math.max(8, Math.min(x, window.innerWidth - w - 8))}px`;
   }
 
   // aviso antes dos favoritos: liga/desliga e 5, 10 ou 15 min
@@ -332,7 +386,7 @@ export async function initEventsPage(root, params) {
       : Math.max(0, ((keepAt - tl.from) / MIN) * tl.zoom);
     requestAnimationFrame(() => { tl.busy = false; });
     moveNow(now);
-    renderDetail(now);
+    renderPop(now);
   }
 
   // a linha do "agora" anda a cada segundo, sem redesenhar a régua
@@ -349,7 +403,6 @@ export async function initEventsPage(root, params) {
   function tlAction(a) {
     const sc = tlEl.querySelector('.ev-tl-scroll');
     const now = Date.now();
-    if (a === 'close') { tl.sel = ''; renderDetail(now); renderTimeline(now); return; }
     if (a === 'now') { tl.follow = true; renderTimeline(now); return; }
     if (a === 'back' || a === 'fwd') {
       setFollow(false);
@@ -401,19 +454,30 @@ export async function initEventsPage(root, params) {
   tlEl.addEventListener('scroll', (e) => {
     if (tl.busy || !e.target.classList?.contains('ev-tl-scroll')) return;
     if (tl.follow) setFollow(false);
+    placePop();
   }, true);
   tlEl.addEventListener('click', (e) => {
     const a = e.target.closest('[data-tl]');
     if (a) { tlAction(a.dataset.tl); return; }
     const oc = e.target.closest('[data-occ]');
     if (oc) {
-      tl.sel = tl.sel === oc.dataset.occ ? '' : oc.dataset.occ;
+      if (tl.sel === oc.dataset.occ) { closePop(); return; }
+      tl.sel = oc.dataset.occ;
+      tl.anchor = oc.classList.contains('ev-tl-ico') ? 'ico' : 'seg';
+      tl.copied = '';
+      tl.moreOpen = false;
       renderTimeline(Date.now());
-      if (tl.sel) root.querySelector('#ev-tl-detail')?.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
+      // já copia o waypoint mais perto do evento (o toque é a permissão que o navegador pede para copiar)
+      const o = findOcc(tl.sel);
+      const wp = o && segOf(o).wp;
+      if (wp) {
+        const id = tl.sel;
+        copyText(wp).then((ok) => { if (ok && tl.sel === id) { tl.copied = id; renderPop(Date.now()); } });
+      }
     }
   });
-  // "Avisar": vira favorito e liga o aviso (pede a permissão de notificação, se o navegador tiver)
-  root.querySelector('#ev-tl-detail')?.addEventListener('click', (e) => {
+  // dentro da janelinha: "Avisar" (vira favorito e liga o aviso), fechar e o "mais"
+  pop?.addEventListener('click', (e) => {
     const nb = e.target.closest('[data-notify]');
     if (nb) {
       e.stopPropagation();
@@ -426,14 +490,31 @@ export async function initEventsPage(root, params) {
       else redo();
       return;
     }
-    if (e.target.closest('[data-tl="close"]')) { tl.sel = ''; renderTimeline(Date.now()); }
+    if (e.target.closest('[data-pop-close]')) closePop();
   });
+  pop?.addEventListener('toggle', (e) => { if (e.target.matches?.('.ev-pop-more')) { tl.moreOpen = e.target.open; placePop(); } }, true);
+  // fecha com Esc ou com um toque fora (o que foi redesenhado no meio do clique não conta como "fora")
+  const onDocClick = (e) => {
+    if (!pop || pop.hidden || !e.target.isConnected) return;
+    if (e.target.closest('#ev-tl-pop') || e.target.closest('[data-occ]')) return;
+    closePop();
+  };
+  const onKey = (e) => { if (e.key === 'Escape' && pop && !pop.hidden) closePop(); };
+  const onWin = () => placePop();
+  document.addEventListener('click', onDocClick);
+  document.addEventListener('keydown', onKey);
+  window.addEventListener('resize', onWin);
+  document.addEventListener('scroll', onWin, { capture: true, passive: true });
   // limpa os ouvintes da janela quando a página sai
   const cleanTl = setInterval(() => {
     if (root.isConnected) return;
     clearInterval(cleanTl);
     window.removeEventListener('pointermove', onMove);
     window.removeEventListener('pointerup', onUp);
+    document.removeEventListener('click', onDocClick);
+    document.removeEventListener('keydown', onKey);
+    window.removeEventListener('resize', onWin);
+    document.removeEventListener('scroll', onWin, { capture: true });
   }, 5000);
 
   // ---------------------------------------------------------------- aviso antes dos favoritos
