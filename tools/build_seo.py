@@ -22,7 +22,7 @@ ROOT = Path(__file__).resolve().parent.parent
 SITE_URL = 'https://fantasfor.github.io/fantasfor-gw2-wiki/'
 SITE_NAME = 'Guild Wars 2 Fantasfor Wiki'
 OG_IMAGE_FILE = ROOT / 'assets' / 'img' / 'og-banner.jpg'   # opcional (1200x630)
-OG_IMAGE = SITE_URL + 'assets/img/og-banner.jpg'
+OG_IMAGE = SITE_URL + 'assets/img/og-banner.jpg?v=2'
 OG_IMAGE_SIZE = (1200, 630)
 
 # Código de verificação do Google Search Console (só o valor de content="..."), quando houver.
