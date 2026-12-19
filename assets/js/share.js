@@ -1,7 +1,7 @@
 // "Copiar link": endereço próprio de um item, zumbi ou POI (abre a página certa já com ele aberto/filtrado).
 // Uso: copyLinkButton('#itens?item=gunHandgunT1Pistol') -> HTML do botão; o clique é tratado uma vez para o site todo.
-import { t } from './i18n.js?v=gw-ef99fe5c';
-import { esc } from './data.js?v=gw-ef99fe5c';
+import { t } from './i18n.js?v=gw-ba52a9a8';
+import { esc } from './data.js?v=gw-ba52a9a8';
 
 export const siteLink = (hash) => `${location.origin}${location.pathname.replace(/[^/]*$/, '')}${hash}`;
 

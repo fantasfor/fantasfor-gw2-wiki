@@ -3,10 +3,10 @@
 // (tools/build_gw2_extra.py, API oficial). Cada aba baixa só o próprio arquivo. As skins sem nome na API ficam de fora.
 // Clique no cartão: abre o item que desbloqueia (janela do item, crafting.js), quando a API informa.
 // Endereço: #colecao?tab=armor&q=aether&f1=Helm&f2=Heavy&f3=Exotic
-import { t, tCount } from '../i18n.js?v=gw-ef99fe5c';
-import { loadData, esc, normalize, fmtNum, iconUrl } from '../data.js?v=gw-ef99fe5c';
-import { openItemModal, rarLabel } from '../crafting.js?v=gw-ef99fe5c';
-import { fillIcons } from './items.js?v=gw-ef99fe5c';
+import { t, tCount } from '../i18n.js?v=gw-ba52a9a8';
+import { loadData, esc, normalize, fmtNum, iconUrl } from '../data.js?v=gw-ba52a9a8';
+import { openItemModal, rarLabel } from '../crafting.js?v=gw-ba52a9a8';
+import { fillIcons } from './items.js?v=gw-ba52a9a8';
 
 const PAGE = 48;
 const RAR_ORDER = ['Junk', 'Basic', 'Fine', 'Masterwork', 'Rare', 'Exotic', 'Ascended', 'Legendary'];

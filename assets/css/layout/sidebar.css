@@ -549,3 +549,7 @@ a.sidebar-brand-text:hover .site-logo, a.sidebar-brand-text:focus-visible .site-
 .brand-row .sidebar-brand-text { flex: 0 1 auto; }
 .brand-row .site-logo { width: 158px; }
 @media (max-width: 900px) { .brand-row .site-logo { width: 130px; } .brand-row .fantasfor-sites .fs-row img { width: 38px; height: 38px; } }
+
+/* Outros sites à DIREITA do logo (pedido do usuário) */
+.brand-row .fantasfor-sites { order: 2; }
+.brand-row .sidebar-brand-text { order: 1; }

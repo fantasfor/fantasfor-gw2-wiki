@@ -4,10 +4,10 @@
 // Dados: assets/data/rec/all.json (receitas de bancada, API oficial) e rec/index.json (moedas), de tools/build_gw2_pages.py;
 // assets/data/craft/forge.json (Mystic Forge) e craft/vendors.json (mercadores), da Guild Wars 2 Wiki sob GFDL 1.3
 // (tools/build_gw2_craft.py): cada receita da Forja e cada mercador levam o link da página de origem na wiki.
-import { t } from './i18n.js?v=gw-ef99fe5c';
-import { loadData, esc, gwIcon, chatButton, fmtNum, moreBlock } from './data.js?v=gw-ef99fe5c';
-import { copyLinkButton } from './share.js?v=gw-ef99fe5c';
-import { loadSrcLinks, srcLink } from './src-links.js?v=gw-ef99fe5c';
+import { t } from './i18n.js?v=gw-ba52a9a8';
+import { loadData, esc, gwIcon, chatButton, fmtNum, moreBlock } from './data.js?v=gw-ba52a9a8';
+import { copyLinkButton } from './share.js?v=gw-ba52a9a8';
+import { loadSrcLinks, srcLink } from './src-links.js?v=gw-ba52a9a8';
 
 const tr = (key, fallback) => { const s = t(key); return s === key ? fallback : s; };
 // tipo da receita: tradução própria, senão o nome da arma/armadura (type.*), senão o original do jogo
