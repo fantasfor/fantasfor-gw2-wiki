@@ -6,11 +6,11 @@
 // faixa do dia e noite de Tyria e ícones dos world bosses na régua. Etapas dos world bosses: event-steps.js (texto nosso).
 // occurrences() também é usada pelo Mapa interativo (maps.js).
 // Endereço: #eventos?g=hot-ab (destaca uma faixa) ou #eventos?cat=hot (rola até a categoria)
-import { t, getLang, locale } from '../i18n.js?v=gw-d5d26585';
-import { helpTip } from '../help-tip.js?v=gw-d5d26585';
-import { loadData, esc, chatButton, gwIcon } from '../data.js?v=gw-d5d26585';
-import { BOSS_STEPS } from './event-steps.js?v=gw-d5d26585';
-import { loadSrcLinks, eventRewards } from '../src-links.js?v=gw-d5d26585';
+import { t, getLang, locale } from '../i18n.js?v=gw-9585c9b6';
+import { helpTip } from '../help-tip.js?v=gw-9585c9b6';
+import { loadData, esc, chatButton, gwIcon } from '../data.js?v=gw-9585c9b6';
+import { BOSS_STEPS } from './event-steps.js?v=gw-9585c9b6';
+import { loadSrcLinks, eventRewards } from '../src-links.js?v=gw-9585c9b6';
 
 const MIN = 60000;
 const DAY = 1440 * MIN;
@@ -500,7 +500,7 @@ export async function initEventsPage(root, params) {
     const lb = e.target.closest('[data-loot]');
     if (lb) {
       e.preventDefault();
-      import('../crafting.js?v=gw-d5d26585').then((m) => m.openItemModal(Number(lb.dataset.loot)))
+      import('../crafting.js?v=gw-9585c9b6').then((m) => m.openItemModal(Number(lb.dataset.loot)))
         .catch(() => { location.hash = lb.getAttribute('href'); });
     }
   });

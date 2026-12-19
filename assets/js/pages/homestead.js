@@ -2,12 +2,12 @@
 // de guilda com o custo, permissões e emblemas. Dados: assets/data/extra/casa/*.json (tools/build_gw2_extra.py, API oficial).
 // Clique num item (glifo, custo de melhoria) abre a janela do item (crafting.js).
 // Endereço: #homestead?tab=decorations|glyphs|nodes|upgrades|permissions|emblems&q=busca&c=categoria
-import { t } from '../i18n.js?v=gw-d5d26585';
-import { helpTip, helpLine } from '../help-tip.js?v=gw-d5d26585';
-import { loadData, esc, normalize, gwIcon, iconUrl, fmtNum } from '../data.js?v=gw-d5d26585';
-import { openItemModal } from '../crafting.js?v=gw-d5d26585';
-import { fillIcons, loadItemIndex } from './items.js?v=gw-d5d26585';
-import { humanize } from './history.js?v=gw-d5d26585';
+import { t } from '../i18n.js?v=gw-9585c9b6';
+import { helpTip, helpLine } from '../help-tip.js?v=gw-9585c9b6';
+import { loadData, esc, normalize, gwIcon, iconUrl, fmtNum } from '../data.js?v=gw-9585c9b6';
+import { openItemModal } from '../crafting.js?v=gw-9585c9b6';
+import { fillIcons, loadItemIndex } from './items.js?v=gw-9585c9b6';
+import { humanize } from './history.js?v=gw-9585c9b6';
 
 const TABS = ['decorations', 'glyphs', 'nodes', 'upgrades', 'permissions', 'emblems'];
 const PAGE = 48;

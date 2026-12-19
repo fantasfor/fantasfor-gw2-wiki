@@ -13,7 +13,7 @@ const STRINGS = {
     'site.noResults': 'Nenhum resultado',
     'site.loading': 'Carregando...',
     'site.lang': 'Idioma',
-    'site.otherWikis': 'Outras wikis:',
+    'site.otherWikis': 'Outros sites Fantasfor',
     'site.help': 'Ajuda',
 
     'nav.intro': 'Introdução',
@@ -1473,7 +1473,7 @@ const STRINGS = {
     'site.noResults': 'No results',
     'site.loading': 'Loading...',
     'site.lang': 'Language',
-    'site.otherWikis': 'Other wikis:',
+    'site.otherWikis': 'Other Fantasfor sites',
     'site.help': 'Help',
 
     'nav.intro': 'Introduction',
