@@ -6,11 +6,11 @@
 //        assets/data/vend/index.json (camada Comerciantes: centro da área de cada mercador, tools/build_gw2_vendors.py).
 // Endereço: #mapas?m=15 (abre o mapa) · #mapas?wp=[&BPoAAAA=] (vai até o waypoint) · #mapas?ev=Tequatl the Sunless
 //           #mapas?vend=Nome do mercador&i=0 (vai até o lugar i do mercador, com marcador)
-import { t, getLang, locale } from '../i18n.js?v=gw-9635eefe';
-import { loadData, esc, normalize, chatButton, fmtNum } from '../data.js?v=gw-9635eefe';
-import { copyLinkButton } from '../share.js?v=gw-9635eefe';
-import { helpTip } from '../help-tip.js?v=gw-9635eefe';
-import { occurrences } from './events.js?v=gw-9635eefe';
+import { t, getLang, locale } from '../i18n.js?v=gw-efbb2b97';
+import { loadData, esc, normalize, chatButton, fmtNum } from '../data.js?v=gw-efbb2b97';
+import { copyLinkButton } from '../share.js?v=gw-efbb2b97';
+import { helpTip } from '../help-tip.js?v=gw-efbb2b97';
+import { occurrences } from './events.js?v=gw-efbb2b97';
 
 const LEAFLET_JS = 'https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js';
 const LEAFLET_CSS = 'https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css';

@@ -14,6 +14,8 @@ const STRINGS = {
     'site.loading': 'Carregando...',
     'site.lang': 'Idioma',
     'site.otherWikis': 'Outros sites Fantasfor',
+    'site.sbCollapse': 'Recolher a barra lateral',
+    'site.sbExpand': 'Expandir a barra lateral',
     'site.help': 'Ajuda',
 
     'nav.intro': 'Introdução',
@@ -1474,6 +1476,8 @@ const STRINGS = {
     'site.loading': 'Loading...',
     'site.lang': 'Language',
     'site.otherWikis': 'Other Fantasfor sites',
+    'site.sbCollapse': 'Collapse sidebar',
+    'site.sbExpand': 'Expand sidebar',
     'site.help': 'Help',
 
     'nav.intro': 'Introduction',
