@@ -2,8 +2,8 @@
 // traits, itens lendários). Índice: assets/data/search-index.json (tools/build_gw2_data.py),
 // baixado só quando a pessoa começa a digitar. Tolerante: sem acento, aceita parte da palavra e pequenos erros
 // de digitação (uma letra trocada, faltando, sobrando ou invertida). Resultados agrupados por tipo, com ícone.
-import { t, getLang } from './i18n.js?v=gw-9585c9b6';
-import { loadData, esc, normalize, iconUrl } from './data.js?v=gw-9585c9b6';
+import { t, getLang } from './i18n.js?v=gw-ef99fe5c';
+import { loadData, esc, normalize, iconUrl } from './data.js?v=gw-ef99fe5c';
 
 const PER_GROUP = 5;
 // onde "Ver todos" leva para cada tipo (a busca da própria página)

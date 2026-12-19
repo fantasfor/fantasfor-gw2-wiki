@@ -13,7 +13,7 @@
 //   data-tip-title="a.howTitle"      título em negrito no topo do balão (chave i18n)
 //   data-tip-src="id"                copia o conteúdo de um elemento escondido da página (lista montada pelo JS)
 // No JS: helpTip('cr.treeHint') devolve o HTML do botão.
-import { t } from './i18n.js?v=gw-9585c9b6';
+import { t } from './i18n.js?v=gw-ef99fe5c';
 
 let bubble = null;
 let current = null;   // botão com o balão aberto

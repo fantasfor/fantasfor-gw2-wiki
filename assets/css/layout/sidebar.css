@@ -537,3 +537,15 @@ a.sidebar-brand-text:hover .site-logo, a.sidebar-brand-text:focus-visible .site-
 .fantasfor-sites .fs-row img { width: 46px; height: 46px; transition: transform 0.15s, filter 0.15s; }
 .fantasfor-sites .fs-row a:hover img, .fantasfor-sites .fs-row a:focus-visible img { transform: scale(1.08); filter: brightness(1.15); }
 .fantasfor-sites .fs-row a:hover, .fantasfor-sites .fs-row a:focus-visible { color: var(--accent, #ece084); }
+
+/* Topo: outros sites Fantasfor pequenos à esquerda, logo do site à direita */
+.sidebar-brand.has-logo .brand-row { display: flex; align-items: center; justify-content: center; gap: 10px; width: 100%; }
+.brand-row .fantasfor-sites { flex: none; margin: 0; }
+.brand-row .fantasfor-sites .fs-label { position: absolute !important; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+.brand-row .fantasfor-sites .fs-row { flex-direction: column; gap: 8px; }
+.brand-row .fantasfor-sites .fs-row a { width: auto; }
+.brand-row .fantasfor-sites .fs-row a span { position: absolute !important; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+.brand-row .fantasfor-sites .fs-row img { width: 42px; height: 42px; }
+.brand-row .sidebar-brand-text { flex: 0 1 auto; }
+.brand-row .site-logo { width: 158px; }
+@media (max-width: 900px) { .brand-row .site-logo { width: 130px; } .brand-row .fantasfor-sites .fs-row img { width: 38px; height: 38px; } }
