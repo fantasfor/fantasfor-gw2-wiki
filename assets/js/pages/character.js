@@ -8,11 +8,11 @@
 // - as mensagens de erro nunca mostram o endereço da chamada, só o código de erro;
 // - o nome do personagem escolhido também não vai para o endereço da página.
 // Chaves do GW2 só leem dados: não dá para gastar, vender ou mudar nada na conta com elas.
-import { t, tCount, locale } from '../i18n.js?v=gw-c6be40ad';
-import { esc, fmtNum, gwIcon, loadData, skillCard } from '../data.js?v=gw-c6be40ad';
-import { coins } from './tp.js?v=gw-c6be40ad';
-import { regionLabel } from './masteries.js?v=gw-c6be40ad';
-import { openItemModal } from '../crafting.js?v=gw-c6be40ad';
+import { t, tCount, locale } from '../i18n.js?v=gw-2c017605';
+import { esc, fmtNum, gwIcon, loadData, skillCard } from '../data.js?v=gw-2c017605';
+import { coins } from './tp.js?v=gw-2c017605';
+import { regionLabel } from './masteries.js?v=gw-2c017605';
+import { openItemModal } from '../crafting.js?v=gw-2c017605';
 
 const API = 'https://api.guildwars2.com/v2/';
 const KEY_STORE = 'gw2-api-key';
@@ -144,7 +144,7 @@ export async function initCharacterPage(root) {
     setMsg(t('char.ok', { name: info.name || '' }), 'ok');
     const missing = PERMS.filter((p) => !perms.has(p));
     out.innerHTML = `
-      ${missing.length ? `<div class="char-warn">${esc(t('char.missing'))} ${missing.map((p) => `<code>${p}</code>`).join(' ')}</div>` : ''}
+      ${missing.length ? `<div class="char-warn">${esc(t('char.missing'))} ${missing.map((p) => `<code>${esc(p)}</code>`).join(' ')}</div>` : ''}
       <section class="char-box" id="char-account"><p class="gw-empty">${esc(t('site.loading'))}</p></section>
       <section class="char-box" id="char-wallet" ${perms.has('wallet') ? '' : 'hidden'}></section>
       <section class="char-box" id="char-list-box" ${perms.has('characters') ? '' : 'hidden'}>
@@ -255,7 +255,7 @@ export async function initCharacterPage(root) {
       many('specializations', specs.map((s) => s.id)),
       many('traits', specs.flatMap((s) => s.traits || [])),
       many('skills', skillIds),
-      c.title ? call(`titles?ids=${c.title}`).then((x) => x[0]).catch(() => null) : null
+      c.title ? call(`titles?ids=${encodeURIComponent(c.title)}`).then((x) => x[0]).catch(() => null) : null
     ]);
     if (my !== run) return;
     const p = profs.get(c.profession);
@@ -266,7 +266,7 @@ export async function initCharacterPage(root) {
       const it = items.get(e.id);
       const stat = e.stats?.id ? lookups.stats[String(e.stats.id)] : '';
       const ups = [...(e.upgrades || []), ...(e.infusions || [])].map((id) => items.get(id)).filter(Boolean);
-      return `<li><button type="button" class="char-slot rar-${esc(it?.rarity || 'Basic')}" data-item="${e.id}">
+      return `<li><button type="button" class="char-slot rar-${esc(it?.rarity || 'Basic')}" data-item="${esc(e.id)}">
           ${it?.icon ? gwIcon(it.icon, 'char-item-icon', '', 40) : '<span class="char-item-icon"></span>'}
           <span><small>${esc(tr(`char.slot.${slot}`, slot))}</small><strong>${esc(it?.name || `#${e.id}`)}</strong>
           ${stat ? `<em>${esc(stat)}</em>` : ''}
@@ -281,7 +281,7 @@ export async function initCharacterPage(root) {
       const sp = specMap.get(s.id);
       const tr3 = (s.traits || []).map((id) => traitMap.get(id)).filter(Boolean);
       return `<li class="char-spec">
-          <a href="#profissoes?p=${esc(c.profession.toLowerCase())}&spec=${s.id}">${sp?.icon ? gwIcon(sp.icon, 'char-spec-icon', '', 36) : ''}<strong>${esc(sp?.name || `#${s.id}`)}</strong></a>
+          <a href="#profissoes?p=${esc(c.profession.toLowerCase())}&spec=${esc(s.id)}">${sp?.icon ? gwIcon(sp.icon, 'char-spec-icon', '', 36) : ''}<strong>${esc(sp?.name || `#${s.id}`)}</strong></a>
           <span class="char-traits">${tr3.map((x) => `<span title="${esc(x.name)}">${gwIcon(x.icon, 'char-trait-icon', x.name, 28)}<small>${esc(x.name)}</small></span>`).join('')}</span>
         </li>`;
     }).join('');
