@@ -5,10 +5,10 @@
 // Guarda: localStorage "gw2-builds" (lista) e "gw2-build-draft" (rascunho automático).
 // Compartilhar: #build-maker?b=<JSON em base64url>. Código de chat: [&DQ...] (só traits, habilidades, lendas e pets:
 // o jogo não guarda o equipamento no código).
-import { t } from '../i18n.js?v=gw-2d92e0ae';
-import { helpTip } from '../help-tip.js?v=gw-2d92e0ae';
-import { loadData, esc, gwIcon, skillCard, fmtNum } from '../data.js?v=gw-2d92e0ae';
-import { siteLink } from '../share.js?v=gw-2d92e0ae';
+import { t } from '../i18n.js?v=gw-f3267294';
+import { helpTip } from '../help-tip.js?v=gw-f3267294';
+import { loadData, esc, gwIcon, skillCard, fmtNum } from '../data.js?v=gw-f3267294';
+import { siteLink } from '../share.js?v=gw-f3267294';
 
 const LS_LIST = 'gw2-builds';
 const LS_DRAFT = 'gw2-build-draft';
