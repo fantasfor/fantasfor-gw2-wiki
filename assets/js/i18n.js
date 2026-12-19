@@ -17,6 +17,7 @@ const STRINGS = {
     'site.help': 'Ajuda',
 
     'nav.intro': 'Introdução',
+    'nav.tools': 'Ferramentas',
     'nav.info': 'Informações',
     'nav.home': 'Página inicial',
     'nav.professions': 'Profissões e builds',
@@ -1476,6 +1477,7 @@ const STRINGS = {
     'site.help': 'Help',
 
     'nav.intro': 'Introduction',
+    'nav.tools': 'Tools',
     'nav.info': 'Information',
     'nav.home': 'Home',
     'nav.professions': 'Professions & builds',

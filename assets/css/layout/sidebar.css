@@ -345,6 +345,67 @@ a.sidebar-brand-text:focus-visible .site-name {
   text-decoration: none;
 }
 
+/* favoritos (assets/js/favorites.js, igual às wikis Soulmask e 7DTD): estrela dentro de cada botão do menu,
+   desenhada aqui (sem texto no link, para não entrar no nome nem na ordem alfabética) */
+#site-sidebar .nav-link[data-page]:not([data-page="home"]) {
+  padding-right: 38px;
+}
+
+.nav-fav {
+  position: absolute;
+  top: 50%;
+  right: 4px;
+  display: grid;
+  place-items: center;
+  width: 30px;
+  height: 30px;
+  transform: translateY(-50%);
+  color: #5d6266;
+  font-size: 15px;
+  line-height: 1;
+  cursor: pointer;
+  opacity: 0;
+  transition: color 160ms ease, opacity 160ms ease;
+}
+
+.nav-fav::before {
+  content: '\2606';
+}
+
+.nav-fav.is-on::before {
+  content: '\2605';
+}
+
+.nav-link:hover .nav-fav,
+.nav-link:focus-visible .nav-fav,
+.nav-fav:focus-visible,
+.nav-fav.is-on {
+  opacity: 1;
+}
+
+.nav-fav:hover,
+.nav-fav:focus-visible,
+.nav-fav.is-on {
+  color: #ecd760;
+  outline: none;
+}
+
+/* em telas de toque não há "passar o mouse": a estrela fica sempre visível, e maior */
+@media (hover: none) {
+  .nav-fav {
+    opacity: 1;
+    width: 36px;
+    height: 34px;
+    right: 0;
+    font-size: 17px;
+  }
+}
+
+.nav-fav-section[hidden],
+#nav-fav-list[hidden] {
+  display: none;
+}
+
 .nav-link::before {
   content: '';
   position: absolute;

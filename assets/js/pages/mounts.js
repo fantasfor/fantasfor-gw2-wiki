@@ -4,10 +4,10 @@
 // montaria), de tools/build_gw2_pages.py. As habilidades de montaria não estão na API (/v2/skills): o texto delas
 // é nosso (i18n mount.<id>.sk); se um dia vierem na API, aparecem sozinhas embaixo.
 // Endereço: #montarias?m=griffon
-import { t, tCount } from '../i18n.js?v=gw-c8923724';
-import { loadData, esc, normalize, gwIcon, skillCard } from '../data.js?v=gw-c8923724';
-import { copyLinkButton } from '../share.js?v=gw-c8923724';
-import { levelHtml, trackTotals } from './masteries.js?v=gw-c8923724';
+import { t, tCount } from '../i18n.js?v=gw-2d92e0ae';
+import { loadData, esc, normalize, gwIcon, skillCard } from '../data.js?v=gw-2d92e0ae';
+import { copyLinkButton } from '../share.js?v=gw-2d92e0ae';
+import { levelHtml, trackTotals } from './masteries.js?v=gw-2d92e0ae';
 
 const SLOT_ORDER = ['Weapon_1', 'Weapon_2', 'Weapon_3', 'Weapon_4', 'Weapon_5', 'Elite', 'Utility_1', 'Utility_2', 'Utility_3', 'Heal'];
 // de onde vem cada montaria (selo da lista)
