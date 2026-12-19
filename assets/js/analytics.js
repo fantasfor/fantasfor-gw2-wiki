@@ -1,7 +1,7 @@
 // Google Analytics 4: conta quantas pessoas abrem cada página do site.
 // Cole aqui o "ID da métrica" do GA4 (formato G-XXXXXXXXXX). Vazio = analytics desligado.
 // A wiki do GW2 precisa de um fluxo de dados próprio no GA4 (o dono cria e cola o ID aqui).
-const GA_ID = '';
+const GA_ID = 'G-BZEFYYFS1Y';
 
 // Base dos endereços enviados ao GA: cada seção aparece como /fantasfor-gw2-wiki/<pagina>
 const BASE_PATH = '/fantasfor-gw2-wiki/';
