@@ -2,9 +2,9 @@
 // e ranks do WvW. Dados: assets/data/extra/pvpwvw/*.json (tools/build_gw2_extra.py, API oficial).
 // O mapa do WvW é um desenho (SVG) com os objetivos nas coordenadas da API.
 // Endereço: #pvp-wvw?tab=amulets|ranks|seasons|heroes|map|upgrades|abilities|wvwranks&m=Center
-import { t, locale } from '../i18n.js?v=gw-f3267294';
-import { helpLine } from '../help-tip.js?v=gw-f3267294';
-import { loadData, esc, gwIcon, iconUrl, chatButton, fmtNum } from '../data.js?v=gw-f3267294';
+import { t, locale } from '../i18n.js?v=gw-6057cf2c';
+import { helpLine } from '../help-tip.js?v=gw-6057cf2c';
+import { loadData, esc, gwIcon, iconUrl, chatButton, fmtNum } from '../data.js?v=gw-6057cf2c';
 
 const TABS = ['amulets', 'ranks', 'seasons', 'heroes', 'map', 'upgrades', 'abilities', 'wvwranks'];
 const MAPS = ['Center', 'RedHome', 'BlueHome', 'GreenHome', 'EdgeOfTheMists'];
@@ -207,7 +207,7 @@ export async function initPvpWvwPage(root, params) {
     const ob = e.target.closest('[data-obj]');
     if (ob) { focusObj(ob.dataset.obj, ob.classList.contains('pw-pt') ? 'map' : 'list'); return; }
     const it = e.target.closest('[data-item-id]');
-    if (it) { const { openItemModal } = await import('../crafting.js?v=gw-f3267294'); openItemModal(it.dataset.itemId); }
+    if (it) { const { openItemModal } = await import('../crafting.js?v=gw-6057cf2c'); openItemModal(it.dataset.itemId); }
   });
   main.addEventListener('keydown', (e) => {
     const pt = e.target.closest?.('.pw-pt');

@@ -1,7 +1,7 @@
 // Links internos para as "páginas de origem" dos baús (o evento, o mapa, o baú, a missão...) e os baús que saem
 // de cada evento da agenda. Dados: assets/data/chest/src.json (tools/build_gw2_internal_links.py), feito só com os
 // dados que o site já tem. Nada de link de conteúdo para outros sites: o que não tem página nossa vira texto.
-import { loadData, esc } from './data.js?v=gw-f3267294';
+import { loadData, esc } from './data.js?v=gw-6057cf2c';
 
 let srcP = null;
 let src = { src: {}, ev: {} };
