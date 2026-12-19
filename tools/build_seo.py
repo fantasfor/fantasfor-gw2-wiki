@@ -91,6 +91,8 @@ PAGES: dict[str, tuple[str, str, str]] = {
     'personagem': ('Personagem (chave de API)', 'GW2 personagem e conta pela chave de API',
                    'Veja sua conta, carteira e personagens de Guild Wars 2 com a sua chave de API: equipamento, build '
                    'e crafting. A chave fica só no seu navegador.'),
+    'reportar': ('Reportar / Sugestão', 'Reportar problema ou enviar sugestão',
+                 'Achou um erro na wiki de Guild Wars 2 ou tem uma ideia? Envie aqui, leva menos de um minuto.'),
     'comandos': ('Comandos de chat', 'GW2 comandos de chat e emotes',
                  'Os comandos de chat de Guild Wars 2 explicados em português: canais, grupo, esquadrão, contatos, '
                  'informações e emotes.'),
@@ -152,13 +154,15 @@ OG_EN: dict[str, tuple[str, str]] = {
     'personagem': ('Guild Wars 2 Character & Account Viewer (API key)',
                    'See your GW2 account, wallet and characters with your API key: equipment, build and crafting. '
                    'The key stays in your browser.'),
+    'reportar': ('Guild Wars 2 Fantasfor Wiki — Report a problem or send a suggestion',
+                 'Found a bug in the GW2 wiki or have an idea? Send it here, it takes less than a minute.'),
     'comandos': ('Guild Wars 2 Chat Commands & Emotes',
                  'GW2 chat commands explained: channels, party, squad, contacts, information and emotes.'),
 }
 
 PRIORITY = {'home': '1.0', 'profissoes': '0.9', 'itens': '0.9', 'forja': '0.7', 'eventos': '0.9', 'cofre': '0.8', 'conquistas': '0.8', 'crafting': '0.8', 'comerciantes': '0.8', 'build-maker': '0.8', 'colecao': '0.8', 'historia': '0.8', 'pvp-wvw': '0.8', 'homestead': '0.8',
             'mapas': '0.8', 'montarias': '0.8', 'comandos': '0.7', 'mercado': '0.8',
-            'maestrias': '0.8', 'personagem': '0.6'}
+            'maestrias': '0.8', 'personagem': '0.6', 'reportar': '0.3'}
 
 def page_url(page: str) -> str:
     return SITE_URL if page == 'home' else f'{SITE_URL}{page}.html'

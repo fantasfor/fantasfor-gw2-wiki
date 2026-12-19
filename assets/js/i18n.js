@@ -22,6 +22,8 @@ const STRINGS = {
     'nav.tools': 'Ferramentas',
     'nav.info': 'Informações',
     'nav.home': 'Página inicial',
+    'nav.report': 'Reportar / Sugestão',
+    'report.intro': 'Achou um erro, uma informação errada ou tem uma ideia para o site? Escolha abaixo e envie — leva menos de um minuto.',
     'nav.professions': 'Profissões e builds',
     'nav.legendaries': 'Lendárias',
 
@@ -1484,6 +1486,8 @@ const STRINGS = {
     'nav.tools': 'Tools',
     'nav.info': 'Information',
     'nav.home': 'Home',
+    'nav.report': 'Report / Suggestion',
+    'report.intro': 'Found a bug, wrong information or have an idea for the site? Pick below and send it — it takes less than a minute.',
     'nav.professions': 'Professions & builds',
     'nav.legendaries': 'Legendaries',
 

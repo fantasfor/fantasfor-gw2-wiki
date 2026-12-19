@@ -1,0 +1,33 @@
+/* Reportar / Sugestão (assets/js/report-form.js). O MESMO arquivo nos 4 sites: as cores vêm das
+   variáveis de cada site (--accent, --muted), com cores neutras se a variável não existir. */
+.rf { max-width: 760px; }
+.rf-tabs { display: flex; margin: 18px 0 14px; }
+.rf-tab { flex: 1; min-height: 44px; font: inherit; font-weight: 700; cursor: pointer; }
+.rf-form, .rf-done { display: grid; gap: 14px; }
+.rf-field { display: grid; gap: 6px; }
+.rf-field > span { font-weight: 700; }
+.rf-field small, .rf-privacy { color: var(--muted, #a9a39a); font-size: 0.85rem; line-height: 1.4; }
+.rf-field input, .rf-field textarea {
+  width: 100%; box-sizing: border-box; padding: 10px 12px;
+  border: 1px solid rgba(255, 255, 255, 0.18); background: rgba(0, 0, 0, 0.35); color: inherit;
+  font: inherit; line-height: 1.5;
+}
+.rf-field textarea { resize: vertical; min-height: 140px; }
+.rf-field input:focus, .rf-field textarea:focus { outline: 2px solid var(--accent, #ecd760); outline-offset: 1px; }
+.rf-trap { position: absolute !important; left: -9999px !important; width: 1px; height: 1px; opacity: 0; }
+.rf-row { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px 16px; }
+.rf-send { min-width: 140px; min-height: 42px; font-weight: 700; cursor: pointer; }
+.rf-send:disabled { opacity: 0.6; cursor: wait; }
+.rf-msg { margin: 0; min-height: 1.2em; }
+.rf-msg.rf-error { color: #ff8a80; }
+.rf-done { padding: 20px; border: 1px solid var(--accent, #ecd760); background: rgba(255, 255, 255, 0.04); justify-items: start; }
+.rf-done p { margin: 0; font-weight: 700; }
+.rf-form[hidden], .rf-done[hidden] { display: none; }
+
+/* GW2: cabeçalho da página e abas (a wiki GW2 não tinha a página Reportar) */
+.report-page { width: 100%; margin: 0 auto; padding: 28px 20px 48px; box-sizing: border-box; }
+.report-header h1 { margin: 0 0 6px; }
+.report-header p { margin: 0; color: var(--muted, #a9a39a); line-height: 1.5; }
+.rf-tab { padding: 8px 12px; border: 1px solid rgba(255, 255, 255, 0.2); background: rgba(0, 0, 0, 0.3); color: var(--muted, #a9a39a); }
+.rf-tab + .rf-tab { border-left: 0; }
+.rf-tab[aria-selected="true"] { color: var(--accent, #ecd760); border-color: var(--accent, #ecd760); background: rgba(255, 255, 255, 0.06); }
