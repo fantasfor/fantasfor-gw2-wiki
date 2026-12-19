@@ -553,3 +553,7 @@ a.sidebar-brand-text:hover .site-logo, a.sidebar-brand-text:focus-visible .site-
 /* Outros sites à DIREITA do logo (pedido do usuário) */
 .brand-row .fantasfor-sites { order: 2; }
 .brand-row .sidebar-brand-text { order: 1; }
+
+/* YouTube, Discord e Twitch centralizados embaixo do logo grande (a coluna dos outros sites fica à direita: 42px + 10px) */
+.sidebar-brand.has-logo .sidebar-social { margin-right: 52px; }
+@media (max-width: 900px) { .sidebar-brand.has-logo .sidebar-social { margin-right: 48px; } }
