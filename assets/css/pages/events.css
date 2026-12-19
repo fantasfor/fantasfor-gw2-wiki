@@ -1,107 +1,10 @@
 /* World bosses e eventos (#eventos): assets/js/pages/events.js */
-.ev-clock {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: baseline;
-  gap: 4px 14px;
-  margin: 0 0 14px;
-}
-
-.ev-clock strong {
-  font-size: 30px;
-  font-variant-numeric: tabular-nums;
-  color: var(--gold);
-}
-
-.ev-clock span {
-  color: #a9adb1;
-  font-size: 14px;
-}
-
-.ev-cats {
-  margin-bottom: 14px;
-}
-
-.ev-layout {
-  display: grid;
-  grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr);
-  gap: 14px;
-  align-items: start;
-  margin-bottom: 14px;
-}
 
 .ev-box {
   min-width: 0;
   padding: 14px;
   border: 1px solid #3a3d40;
   background: #141515;
-}
-
-.ev-box h2 {
-  margin: 0 0 8px;
-  font-size: 18px;
-}
-
-.ev-hint {
-  margin: 0 0 10px;
-  color: #a9adb1;
-  font-size: 13px;
-}
-
-/* ------------------------------------------------ agora e a seguir */
-.ev-next {
-  display: grid;
-  gap: 6px;
-  margin: 0;
-  padding: 0;
-  list-style: none;
-}
-
-.ev-item {
-  display: grid;
-  grid-template-columns: 46px minmax(0, 1fr);
-  gap: 10px;
-  align-items: center;
-  padding: 8px 10px;
-  border-left: 3px solid #3a3d40;
-  background: #1b1c1d;
-}
-
-.ev-item.is-live {
-  border-left-color: var(--accent);
-  background: linear-gradient(90deg, rgba(226, 70, 63, 0.14), #1b1c1d 60%);
-}
-
-.ev-item.is-hard:not(.is-live) {
-  border-left-color: var(--gold);
-}
-
-.ev-item-time {
-  font-weight: 700;
-  font-variant-numeric: tabular-nums;
-}
-
-.ev-item-body {
-  min-width: 0;
-}
-
-.ev-item-body strong {
-  overflow-wrap: anywhere;
-}
-
-.ev-item-body small {
-  display: block;
-  color: #a9adb1;
-  font-size: 12px;
-}
-
-.ev-item-side {
-  grid-column: 2;
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: space-between;
-  gap: 4px 10px;
 }
 
 .ev-status {
@@ -113,68 +16,6 @@
 
 .ev-status.is-live {
   color: #ff9b93;
-  font-weight: 700;
-}
-
-.ev-item .chat-copy {
-  font-size: 12px;
-}
-
-.sk-tag.is-hard {
-  color: #1a1408;
-  background: var(--gold);
-}
-
-/* ------------------------------------------------ tabela de world bosses */
-.ev-table-wrap {
-  position: relative;
-  max-height: 560px;
-  overflow: auto;
-}
-
-.ev-table {
-  width: 100%;
-  border-collapse: collapse;
-  font-size: 14px;
-}
-
-.ev-table th {
-  position: sticky;
-  top: 0;
-  padding: 6px 8px;
-  text-align: left;
-  background: #202223;
-  color: #a9adb1;
-  font-weight: 600;
-}
-
-.ev-table td {
-  padding: 5px 8px;
-  border-top: 1px solid #26282a;
-  vertical-align: top;
-}
-
-.ev-table td small {
-  display: block;
-  color: #8d9196;
-  font-size: 12px;
-}
-
-.ev-table-time {
-  font-variant-numeric: tabular-nums;
-  white-space: nowrap;
-}
-
-.ev-table tr.is-past {
-  opacity: 0.45;
-}
-
-.ev-table tr.is-next td {
-  background: rgba(226, 70, 63, 0.14);
-}
-
-.ev-table tr.is-next .ev-table-time {
-  color: var(--gold);
   font-weight: 700;
 }
 
@@ -443,23 +284,7 @@
   font-size: 13px;
 }
 
-@media (max-width: 900px) {
-  .ev-layout {
-    grid-template-columns: 1fr;
-  }
-}
-
 /* ---------------------------------------------------------------- destaque: próximo world boss e próximo meta */
-.ev-hero {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
-  gap: 12px;
-  margin: 14px 0;
-}
-
-.ev-hero:empty {
-  display: none;
-}
 
 .ev-hero-card {
   display: grid;
@@ -574,42 +399,23 @@
   text-decoration: none;
 }
 
-.ev-map-link.is-small {
-  display: block;
-  font-size: 0.7rem;
-}
-
 @media (max-width: 560px) {
-  .ev-hero {
-    grid-template-columns: 1fr;
-  }
-
   .ev-hero-card {
     grid-template-columns: 92px minmax(0, 1fr);
     gap: 10px;
   }
 }
 /* ---------------------------------------------------------------- favoritos, "já fiz hoje", aviso, etapas, dia/noite, grupos, ícones */
-.ev-cycle {
-  padding: 2px 10px;
-  border: 1px solid #3a3d40;
-  border-radius: 999px;
-  background: #1b1c1d;
-  color: #d6d8da !important;
-  font-size: 13px !important;
-}
-
-.ev-tools {
-  display: flex;
+/* aviso antes dos favoritos: controle pequeno na barra da linha do tempo */
+.ev-tl-alert {
+  display: inline-flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: 8px 12px;
-  margin: -4px 0 14px;
-}
-
-.ev-tools .guide-chip.is-active {
-  border-color: var(--gold);
-  color: var(--gold);
+  gap: 4px 8px;
+  margin-left: auto;
+  padding: 2px 8px;
+  border: 1px solid #3a3d40;
+  background: #1b1c1d;
 }
 
 .ev-alert-opt {
@@ -673,14 +479,6 @@
   vertical-align: middle;
 }
 
-.ev-fav.is-small,
-.ev-done.is-small {
-  min-width: 26px;
-  min-height: 26px;
-  padding: 0 5px;
-  justify-content: center;
-}
-
 .ev-fav:hover,
 .ev-done:hover,
 .ev-fav:focus-visible,
@@ -706,51 +504,20 @@
   font-family: inherit;
 }
 
-.ev-item-btns {
-  display: inline-flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 4px 6px;
-}
-
-.ev-item.is-done,
-.ev-hero-card.is-done,
-.ev-table td.is-done {
+.ev-hero-card.is-done {
   opacity: 0.55;
 }
 
-.ev-item.is-done .ev-item-body strong,
-.ev-table td.is-done .ev-boss-name {
-  text-decoration: line-through;
-}
-
-.ev-cell-head {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 4px;
-}
-
-.ev-cell-head .ev-boss-name {
-  margin-right: 2px;
-}
-
-/* etapas: dentro do destaque (aberto) e na lista (abre e fecha) */
+/* etapas: dentro do cartão de detalhes */
 .ev-steps {
   grid-column: 1 / -1;
   margin-top: 2px;
   font-size: 13px;
 }
 
-.ev-steps > strong,
-.ev-steps summary {
+.ev-steps > strong {
   color: #ecd760;
   font-size: 0.8rem;
-  cursor: pointer;
-}
-
-.ev-steps > strong {
-  cursor: default;
 }
 
 .ev-steps-list {

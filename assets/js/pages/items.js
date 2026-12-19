@@ -8,9 +8,9 @@
 // Endereço: #itens?q=ectoplasm&type=CraftingMaterial&rar=Exotic&quick=armory&disc=weaponsmith&item=19721
 // (disc = disciplina em minúsculas ou "forge"; é a antiga lista da aba Receitas, que virou o filtro "Fabricáveis por
 // disciplina")
-import { t, tCount } from '../i18n.js?v=gw-b2680aed';
-import { loadData, esc, normalize, fmtNum } from '../data.js?v=gw-b2680aed';
-import { openItemModal, rarLabel } from '../crafting.js?v=gw-b2680aed';
+import { t, tCount } from '../i18n.js?v=gw-9bcc7557';
+import { loadData, esc, normalize, fmtNum } from '../data.js?v=gw-9bcc7557';
+import { openItemModal, rarLabel } from '../crafting.js?v=gw-9bcc7557';
 
 const PAGE = 48;
 const RAR_ORDER = ['Junk', 'Basic', 'Fine', 'Masterwork', 'Rare', 'Exotic', 'Ascended', 'Legendary'];

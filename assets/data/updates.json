@@ -64,6 +64,7 @@
         "Crafting: \"Custo mais barato\" no topo da árvore e, em cada item, a etiqueta da escolha automática (fabricar ou comprar), com os dois custos no balão. Baús também entram no seletor, à mão: o nó mostra o baú e quantos abrir, e o nome abre um painel com os lugares onde ele sai, \"Ver no mapa\" e o link do baú."
       ],
       "changed": [
+        "World bosses e eventos: a página agora mostra só a linha do tempo (saíram o destaque do topo, a lista Agora e a seguir, a tabela do dia, os filtros e o relógio); o aviso antes dos favoritos, com 5, 10 ou 15 min, fica na barra da linha do tempo",
         "Crafting: a roda do mouse sobre a árvore agora aproxima e afasta (zoom) no ponto do cursor; arrastar continua movendo",
         "Atalho para a nova página na página inicial e no menu",
         "Rodapé com o aviso de marca exato pedido pela ArenaNet nas regras para sites de fãs",
@@ -150,6 +151,7 @@
         "Crafting: \"Cheapest cost\" at the top of the tree and, on each item, a tag for the automatic pick (craft or buy), with both costs in the tooltip. Chests also show up in the picker, by hand: the node shows the chest and how many to open, and the name opens a panel with the places it comes from, \"See on map\" and the chest link."
       ],
       "changed": [
+        "World bosses & events: the page now shows only the timeline (the top highlight, the Now and next list, today's table, the filters and the clock are gone); the alert before favorites, with 5, 10 or 15 min, sits in the timeline bar",
         "Crafting: the mouse wheel over the tree now zooms in and out at the cursor; dragging still moves it",
         "Shortcut to the new page on the home page and in the menu",
         "Footer with the exact trademark notice ArenaNet asks for in its fan site rules",

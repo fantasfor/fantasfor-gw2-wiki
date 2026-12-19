@@ -1,39 +1,15 @@
 <section class="items-page ev-page">
   <div class="items-header">
-    <h1><span data-i18n="ev.title">World bosses e eventos</span><button type="button" class="help-tip" aria-label="Ajuda" data-i18n-aria="site.help" data-tip-title="ev.howTitle" data-tip-key="ev.how1 ev.how2 ev.how3 ev.how4" aria-expanded="false">?</button></h1>
+    <h1><span data-i18n="ev.title">World bosses e eventos</span><button type="button" class="help-tip" aria-label="Ajuda" data-i18n-aria="site.help" data-tip-title="ev.howTitle" data-tip-key="ev.how1 ev.timelineHint ev.how2 ev.how3 ev.how4" aria-expanded="false">?</button></h1>
     <p class="items-subtitle" data-i18n="ev.subtitle"></p>
-  </div>
-
-  <div class="ev-clock">
-    <strong id="ev-clock-time">--:--</strong>
-    <span id="ev-clock-tz"></span>
-    <span class="ev-cycle" id="ev-cycle" title="Ciclo de dia e noite de Tyria" data-i18n-title="ev.cycleTitle"></span>
   </div>
 
   <!-- aviso antes de um favorito (só com a página aberta) -->
   <div class="ev-toast" id="ev-toast" role="status" aria-live="polite" hidden></div>
 
-  <!-- destaque: o próximo world boss e o próximo metaevento (ou os que estão acontecendo agora) -->
-  <div class="ev-hero" id="ev-hero" aria-live="polite"></div>
-
-  <div class="guide-chips ev-cats" id="ev-cats" role="group"></div>
-  <div class="ev-tools" id="ev-tools"></div>
-
-  <div class="ev-layout">
-    <section class="ev-box">
-      <h2 data-i18n="ev.nowNext">Agora e a seguir</h2>
-      <ol class="ev-next" id="ev-next"></ol>
-    </section>
-    <section class="ev-box">
-      <h2><span data-i18n="ev.bossTable">World bosses do dia</span><button type="button" class="help-tip" aria-label="Ajuda" data-i18n-aria="site.help" data-tip-key="ev.bossTableHint" aria-expanded="false">?</button></h2>
-      <div class="ev-table-wrap"><table class="ev-table" id="ev-table"></table></div>
-    </section>
-  </div>
-
-  <section class="ev-box ev-timeline-box">
-    <h2><span data-i18n="ev.timeline">Linha do tempo</span><button type="button" class="help-tip" aria-label="Ajuda" data-i18n-aria="site.help" data-tip-key="ev.timelineHint" aria-expanded="false">?</button></h2>
-    <div class="ev-timeline" id="ev-timeline"></div>
-    <!-- detalhes do bloco clicado na linha do tempo -->
+  <section class="ev-box ev-timeline-box" aria-label="Linha do tempo" data-i18n-aria="ev.timeline">
+    <div class="ev-timeline" id="ev-timeline"><p class="gw-empty" data-i18n="site.loading">Carregando...</p></div>
+    <!-- detalhes do bloco tocado na linha do tempo -->
     <div class="ev-tl-detail" id="ev-tl-detail" aria-live="polite" hidden></div>
   </section>
 </section>
