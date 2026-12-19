@@ -6,10 +6,11 @@
 // faixa do dia e noite de Tyria e ícones dos world bosses na régua. Etapas dos world bosses: event-steps.js (texto nosso).
 // occurrences() também é usada pelo Mapa interativo (maps.js).
 // Endereço: #eventos?g=hot-ab (destaca uma faixa) ou #eventos?cat=hot (rola até a categoria)
-import { t, getLang, locale } from '../i18n.js?v=gw-8d549343';
-import { helpTip } from '../help-tip.js?v=gw-8d549343';
-import { loadData, esc, chatButton } from '../data.js?v=gw-8d549343';
-import { BOSS_STEPS } from './event-steps.js?v=gw-8d549343';
+import { t, getLang, locale } from '../i18n.js?v=gw-c8923724';
+import { helpTip } from '../help-tip.js?v=gw-c8923724';
+import { loadData, esc, chatButton, gwIcon } from '../data.js?v=gw-c8923724';
+import { BOSS_STEPS } from './event-steps.js?v=gw-c8923724';
+import { loadSrcLinks, eventRewards } from '../src-links.js?v=gw-c8923724';
 
 const MIN = 60000;
 const DAY = 1440 * MIN;
@@ -97,6 +98,8 @@ export async function initEventsPage(root, params) {
   }
   const groups = data.groups;
   const cycle = groups.find((g) => g.kind === 'cycle');
+  // baús de cada evento (abrem a janela do item, a nossa; não esperam: chegam a tempo do primeiro toque)
+  loadSrcLinks();
   // g = destaca um grupo (faixa); cat = rola até a categoria (links de outras páginas, ex.: #eventos?cat=hot)
   const state = {
     focus: params?.get('g') || '',
@@ -192,6 +195,7 @@ export async function initEventsPage(root, params) {
     const ach = (links.ev[s.name] || []).slice(0, 3);
     const rewKey = o.g.hard ? 'ev.rew.hard' : `ev.rew.${o.g.kind}`;
     const copied = tl.copied === occId(o);
+    const rewards = eventRewards(s.name);
     const wp = s.wp ? `<button type="button" class="chat-copy ev-pop-wp${copied ? ' is-copied' : ''}" data-chat-copy="${esc(s.wp)}" title="${esc(t('ev.wpTitle'))}">${copied ? `✓ ${esc(t('ev.wpCopied'))}` : esc(t('ev.wp'))} <code>${esc(s.wp)}</code></button>` : '';
     const href = mapHref(s);
     const notify = alert.on && favs.has(key)
@@ -208,6 +212,7 @@ export async function initEventsPage(root, params) {
         </div>
       </div>
       <div class="ev-pop-actions">${wp}${doneBtn(key)}${href ? `<a class="ev-map-link is-btn" href="${esc(href)}">${esc(t('ev.seeMap'))}</a>` : ''}${notify}</div>
+      ${rewards.length ? `<div class="ev-pop-loot"><strong>${esc(t('ev.loot'))}</strong>${rewards.map(([id, nm, ic, ra]) => `<a class="ev-loot${ra ? ` rar-${esc(ra)}` : ''}" href="#itens?item=${id}" data-loot="${id}" title="${esc(nm)}">${gwIcon(ic, 'ev-loot-icon', '', 24)}<span>${esc(nm)}</span></a>`).join('')}</div>` : ''}
       <details class="ev-pop-more"><summary>${esc(t('ev.popMore'))}</summary>
         ${stepsHtml(o)}
         <p class="ev-hero-rew"><strong>${esc(t('ev.rewTitle'))}</strong> ${esc(t(rewKey))}</p>
@@ -490,7 +495,14 @@ export async function initEventsPage(root, params) {
       else redo();
       return;
     }
-    if (e.target.closest('[data-pop-close]')) closePop();
+    if (e.target.closest('[data-pop-close]')) { closePop(); return; }
+    // baú do evento: abre a janela do item aqui mesmo (a mesma da aba Itens); sem ela, o link leva para #itens
+    const lb = e.target.closest('[data-loot]');
+    if (lb) {
+      e.preventDefault();
+      import('../crafting.js?v=gw-c8923724').then((m) => m.openItemModal(Number(lb.dataset.loot)))
+        .catch(() => { location.hash = lb.getAttribute('href'); });
+    }
   });
   pop?.addEventListener('toggle', (e) => { if (e.target.matches?.('.ev-pop-more')) { tl.moreOpen = e.target.open; placePop(); } }, true);
   // fecha com Esc ou com um toque fora (o que foi redesenhado no meio do clique não conta como "fora")

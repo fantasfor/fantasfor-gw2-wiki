@@ -4,9 +4,10 @@
 // Dados: assets/data/rec/all.json (receitas de bancada, API oficial) e rec/index.json (moedas), de tools/build_gw2_pages.py;
 // assets/data/craft/forge.json (Mystic Forge) e craft/vendors.json (mercadores), da Guild Wars 2 Wiki sob GFDL 1.3
 // (tools/build_gw2_craft.py): cada receita da Forja e cada mercador levam o link da página de origem na wiki.
-import { t } from './i18n.js?v=gw-8d549343';
-import { loadData, esc, gwIcon, chatButton, fmtNum, moreBlock } from './data.js?v=gw-8d549343';
-import { copyLinkButton } from './share.js?v=gw-8d549343';
+import { t } from './i18n.js?v=gw-c8923724';
+import { loadData, esc, gwIcon, chatButton, fmtNum, moreBlock } from './data.js?v=gw-c8923724';
+import { copyLinkButton } from './share.js?v=gw-c8923724';
+import { loadSrcLinks, srcLink } from './src-links.js?v=gw-c8923724';
 
 const tr = (key, fallback) => { const s = t(key); return s === key ? fallback : s; };
 // tipo da receita: tradução própria, senão o nome da arma/armadura (type.*), senão o original do jogo
@@ -150,6 +151,7 @@ let chestIdxP = null;
 const chestPartP = new Map();
 export async function loadChest(id) {
   const num = Number(id);
+  const linksP = loadSrcLinks();   // links internos das páginas de origem (o sourceRow responde na hora)
   if (!chestIdxP) chestIdxP = loadData('chest/index').catch(() => { chestIdxP = null; return { parts: [] }; });
   const parts = (await chestIdxP).parts || [];
   let lo = 0; let hi = parts.length - 1; let k = null;
@@ -158,6 +160,7 @@ export async function loadChest(id) {
   if (!chestPartP.has(k)) chestPartP.set(k, loadData(`chest/${k}`).catch(() => { chestPartP.delete(k); return null; }));
   const part = await chestPartP.get(k);
   const e = part?.[num];
+  await linksP;
   return e ? { ...e, items: part.items || {}, maps: part.maps || {} } : null;
 }
 export const chanceLabel = (c) => (c ? tr(`chest.ch.${c}`, c) : '');
@@ -168,7 +171,7 @@ export function placeHref(l, maps, title) {
   if (x != null) return `#mapas?at=${x},${y}&m=${mid}&t=${encodeURIComponent(`${title} · ${area}`)}`;
   return m && m[1] >= 0 ? `#mapas?m=${mid}` : '';
 }
-// uma linha de "Onde conseguir": tipo, página de origem (wiki) e os lugares, com "Ver no mapa" e o waypoint
+// uma linha de "Onde conseguir": tipo, página de origem (link para a página do site, quando temos) e os lugares, com "Ver no mapa" e o waypoint
 export function sourceRow(s, maps, title) {
   const [kind, page, locs] = s;
   const places = locs.map((l) => {
@@ -178,7 +181,7 @@ export function sourceRow(s, maps, title) {
     return `<span class="chest-place">${esc(label)}${href ? ` <a class="chest-map" href="${esc(href)}">${esc(t('chest.onMap'))}</a>` : ''}${l[4] ? ` ${chatButton(l[4], t('vd.wp'), t('ev.wpTitle'))}` : ''}</span>`;
   }).join('');
   return `<li class="chest-src"><span class="chest-kind">${esc(tr(`chest.k.${kind}`, kind))}</span>
-      <a href="${esc(wikiUrl(page))}" target="_blank" rel="noopener">${esc(page)}</a>${places ? `<span class="chest-places">${places}</span>` : ''}</li>`;
+      ${srcLink(page)}${places ? `<span class="chest-places">${places}</span>` : ''}</li>`;
 }
 const CHEST_FOLD = 12;
 function chestHtml(ce, num, name) {

@@ -375,6 +375,50 @@
   color: var(--gold);
 }
 
+/* baús que saem do evento: abrem a janela do item (a nossa) */
+.ev-pop-loot {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 6px;
+  font-size: 0.8rem;
+}
+
+.ev-pop-loot > strong {
+  flex-basis: 100%;
+  color: #ecd760;
+}
+
+.ev-loot {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  max-width: 100%;
+  padding: 2px 8px 2px 2px;
+  border: 1px solid #3a3d40;
+  background: #1b1c1d;
+  color: #d6d8da;
+  text-decoration: none;
+}
+
+.ev-loot:hover,
+.ev-loot:focus-visible {
+  border-color: var(--gold);
+  color: var(--gold);
+}
+
+.ev-loot span {
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+.ev-loot-icon {
+  flex: 0 0 24px;
+  width: 24px;
+  height: 24px;
+}
+
 .ev-pop-more summary {
   color: #ecd760;
   font-size: 0.8rem;

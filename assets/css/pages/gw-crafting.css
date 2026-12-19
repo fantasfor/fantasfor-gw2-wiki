@@ -777,3 +777,29 @@ button.cr-vend-name:focus-visible {
     width: 100%;
   }
 }
+
+/* 2º seletor (qual receita / comerciante / baú) e a linha "auto: ..." embaixo do nó */
+.cr-spec {
+  margin-top: 2px;
+}
+
+.cr-spec > span:first-child {
+  color: var(--muted);
+}
+
+.cr-auto-pick {
+  margin-top: 2px;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: #a9c3e6;
+  font: inherit;
+  font-size: 0.72rem;
+  text-decoration: underline dotted;
+  cursor: pointer;
+}
+
+.cr-auto-pick:hover,
+.cr-auto-pick:focus-visible {
+  color: #ecd760;
+}

@@ -64,6 +64,7 @@
         "Crafting: \"Custo mais barato\" no topo da árvore e, em cada item, a etiqueta da escolha automática (fabricar ou comprar), com os dois custos no balão. Baús também entram no seletor, à mão: o nó mostra o baú e quantos abrir, e o nome abre um painel com os lugares onde ele sai, \"Ver no mapa\" e o link do baú."
       ],
       "changed": [
+        "Links de conteúdo agora levam para páginas do próprio site: a janelinha de cada evento mostra os baús e recompensas que ele dá (como o Hero's Choice Chest do Battle in Tarir), que abrem a janela do item aqui mesmo; as fontes dos baús ganharam links para o evento, o mapa, a missão, a conquista ou o item do site; e a ficha do comerciante não tem mais o botão para a wiki (o crédito da licença continua)",
         "World bosses e eventos: tocar num bloco da linha do tempo já copia o waypoint mais perto e abre uma janelinha ao lado do bloco (no celular, embaixo da tela) com ☆, ✓ já fiz hoje, o waypoint, Ver no mapa, Avisar e as etapas e recompensas; saiu o cartão grande que ficava embaixo da linha do tempo",
         "World bosses e eventos: a página agora mostra só a linha do tempo (saíram o destaque do topo, a lista Agora e a seguir, a tabela do dia, os filtros e o relógio); o aviso antes dos favoritos, com 5, 10 ou 15 min, fica na barra da linha do tempo",
         "Crafting: a roda do mouse sobre a árvore agora aproxima e afasta (zoom) no ponto do cursor; arrastar continua movendo",
@@ -83,7 +84,9 @@
         "Mapa interativo: waypoints, corações, pontos de interesse, vistas, desafios de herói, world bosses e comerciantes agora aparecem com os ícones oficiais do jogo, também nos filtros, na busca e no resumo do mapa.",
         "Crafting: \"Usar o que tenho na conta\" agora é uma caixa de marcar. Marcada, a conta é lida sozinha toda vez que você abre o Crafting ou troca de item (vale 5 minutos), com um botão \"Atualizar\" para ler na hora. Só a escolha fica salva no navegador; os dados da conta, não.",
         "Crafting: a escolha automática de cada material agora é sempre a mais barata em ouro: compara fabricar, comprar no Trading Post e comprar de comerciante que cobra só ouro. Outras moedas (Karma, Spirit Shard...) ficam como alternativa, e baús nunca são escolhidos sozinhos (a regra está no \"?\").",
-        "Crafting: o seletor virou \"Obter de:\", fica no próprio item e é separado em grupos: Fabricar (cada receita), Trading Post, Comerciantes e Baús."
+        "Crafting: o seletor virou \"Obter de:\", fica no próprio item e é separado em grupos: Fabricar (cada receita), Trading Post, Comerciantes e Baús.",
+        "Crafting: o \"Obter de:\" agora mostra só as categorias que o item tem (Automático, Fabricar, Trading Post, Comerciantes, Baús), cada uma com o custo resumido; a escolha de qual receita, comerciante ou baú aparece logo abaixo, na própria árvore. No Automático, a linha \"auto: ...\" mostra o que foi escolhido, e o clique fixa essa escolha.",
+        "Crafting: o link \"Como conseguir (wiki)\" da lista de compras virou \"Ver onde conseguir\" e abre a janela do item da própria wiki."
       ],
       "fixed": [
         "Ao clicar num resultado da busca, a página às vezes abria vazia",
@@ -152,6 +155,7 @@
         "Crafting: \"Cheapest cost\" at the top of the tree and, on each item, a tag for the automatic pick (craft or buy), with both costs in the tooltip. Chests also show up in the picker, by hand: the node shows the chest and how many to open, and the name opens a panel with the places it comes from, \"See on map\" and the chest link."
       ],
       "changed": [
+        "Content links now lead to pages on this site: each event's small window lists the chests and rewards it gives (like the Hero's Choice Chest from Battle in Tarir), which open the item window right here; chest sources got links to the event, map, story step, achievement or item on the site; and the vendor sheet no longer has the wiki button (the license credit stays)",
         "World bosses & events: tapping a timeline block now copies the nearest waypoint right away and opens a small window next to the block (at the bottom of the screen on phones) with ☆, ✓ done today, the waypoint, See on map, Alert me and the steps and rewards; the big card under the timeline is gone",
         "World bosses & events: the page now shows only the timeline (the top highlight, the Now and next list, today's table, the filters and the clock are gone); the alert before favorites, with 5, 10 or 15 min, sits in the timeline bar",
         "Crafting: the mouse wheel over the tree now zooms in and out at the cursor; dragging still moves it",
@@ -171,7 +175,9 @@
         "Interactive map: waypoints, hearts, points of interest, vistas, hero challenges, world bosses and vendors now use the official game icons, also in the filters, the search and the map summary.",
         "Crafting: \"Use what I have on my account\" is now a checkbox. When checked, the account is read by itself every time you open Crafting or change the item (it lasts 5 minutes), with a \"Refresh\" button to read it right away. Only the choice is saved in the browser, never the account data.",
         "Crafting: the automatic pick for each material is now always the cheapest in gold: it compares crafting, buying on the Trading Post and buying from a vendor who only charges gold. Other currencies (Karma, Spirit Shards...) stay as an alternative, and chests are never picked on their own (the rule is in the \"?\").",
-        "Crafting: the picker is now \"Get from:\", sits on the item itself and is split into groups: Craft (each recipe), Trading Post, Vendors and Chests."
+        "Crafting: the picker is now \"Get from:\", sits on the item itself and is split into groups: Craft (each recipe), Trading Post, Vendors and Chests.",
+        "Crafting: \"Get from:\" now shows only the categories the item has (Automatic, Craft, Trading Post, Vendors, Chests), each with a short cost; the pick of which recipe, vendor or chest shows up right below, in the tree itself. On Automatic, the \"auto: ...\" line shows what was picked, and clicking it locks that pick in.",
+        "Crafting: the \"How to get it (wiki)\" link in the shopping list is now \"See where to get it\" and opens this wiki's own item window."
       ],
       "fixed": [
         "Clicking a search result sometimes opened an empty page",

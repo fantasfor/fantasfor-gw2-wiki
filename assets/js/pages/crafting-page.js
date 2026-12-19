@@ -4,15 +4,15 @@
 // preço, link para a página na wiki), preço ao vivo no Trading Post ou "obtido jogando", e o custo total por moeda.
 // No mesmo formato da Bancada de trabalho da wiki do Soulmask (produto no topo, materiais embaixo ligados por linhas).
 // Endereço: #crafting?item=30699&qty=1 (os antigos #receitas?tab=tree&item=... também chegam aqui, pelo main.js)
-import { t } from '../i18n.js?v=gw-8d549343';
-import { helpTip } from '../help-tip.js?v=gw-8d549343';
-import { esc, normalize, gwIcon, fmtNum, chatButton } from '../data.js?v=gw-8d549343';
-import { loadVendorIndex, svcLabel } from './vendors.js?v=gw-8d549343';
-import { loadItemIndex } from './items.js?v=gw-8d549343';
-import { loadCraft, loadVendors, itemOf, rarLabel, treeHash, costHtml, wikiUrl, wikiSearchUrl, vendorName, loadChest, chanceLabel, sourceRow } from '../crafting.js?v=gw-8d549343';
+import { t } from '../i18n.js?v=gw-c8923724';
+import { helpTip } from '../help-tip.js?v=gw-c8923724';
+import { esc, normalize, gwIcon, fmtNum, chatButton } from '../data.js?v=gw-c8923724';
+import { loadVendorIndex, svcLabel } from './vendors.js?v=gw-c8923724';
+import { loadItemIndex } from './items.js?v=gw-c8923724';
+import { loadCraft, loadVendors, itemOf, rarLabel, treeHash, costHtml, wikiUrl, vendorName, loadChest, chanceLabel, sourceRow } from '../crafting.js?v=gw-c8923724';
 // "Usar o que tenho na conta": a mesma chave salva na aba Personagem e a mesma chamada segura (só api.guildwars2.com,
 // ?access_token= da própria chamada, sem cookies nem referrer). A chave nunca vai para o endereço da página.
-import { readApiKey, apiCall, errorText } from './character.js?v=gw-8d549343';
+import { readApiKey, apiCall, errorText } from './character.js?v=gw-c8923724';
 
 // "Obter de:" (item -> 'tp' | 'n:<grupo>:<mercador>' | 'b:<baú>') e "Tenho" digitado (item -> quantidade), no navegador
 const BUY_STORE = 'gw2-craft-buy';
@@ -34,6 +34,7 @@ const TPV_STORE = 'gw2-craft-tpv';                  // { on: false } quando a pe
 const BUY = -1;                                     // escolha "Trading Post" (compra o item pronto, não fabrica)
 const FOLD_STORE = 'gw2-craft-fold';                // { on: true } com a caixa "Árvore recolhida" marcada
 const CHEST_MAX = 8;                                // baús que aparecem no seletor de cada material
+const DD_GROUPS = { craft: 'cr.grpCraft', tp: 'cr.grpTp', npc: 'cr.grpNpc', chest: 'cr.grpChest' };   // grupos do seletor
 
 export async function initCraftingPage(root, params) {
   const search = root.querySelector('#wb-search');
@@ -193,6 +194,8 @@ export async function initCraftingPage(root, params) {
       opts.push({
         grp: 'craft',
         val: `r:${i}`,
+        p: price,
+        cost: price != null ? costPlain([[price, 'c1']]) : '',
         text: `${optLabel(x, i)}${price != null ? ` — ${coinText(price)}` : ''}`,
         html: `${price != null ? costPlain([[price, 'c1']]) : ''}<span class="cr-dd-who">${price != null ? ' — ' : ''}${esc(optLabel(x, i))}</span>`,
       });
@@ -202,6 +205,8 @@ export async function initCraftingPage(root, params) {
         opts.push({
           grp: 'tp',
           val: 'tp',
+          p: prices.has(id) ? prices.get(id) * n : null,
+          cost: prices.has(id) ? costPlain([[prices.get(id) * n, 'c1']]) : `<span class="cost-part">${esc(t('cr.tpLive'))}</span>`,
           text: `${prices.has(id) ? coinText(prices.get(id) * n) : t('cr.tpLive')} — Trading Post`,
           html: `${prices.has(id) ? costPlain([[prices.get(id) * n, 'c1']]) : `<span class="cost-part">${esc(t('cr.tpLive'))}</span>`}<span class="cr-dd-who"> — Trading Post</span>`,
         });
@@ -209,6 +214,9 @@ export async function initCraftingPage(root, params) {
       vendorOpts(id).forEach((o) => opts.push({
         grp: 'npc',
         val: o.key,
+        // só o preço em ouro conta para o resumo da categoria (as outras moedas não se comparam)
+        p: o.grp === goldGrp(id) ? o.grp[1].reduce((s, [v]) => s + v, 0) * Math.ceil(n / (o.grp[0] || 1)) : null,
+        cost: costPlain(o.grp[1], Math.ceil(n / (o.grp[0] || 1))),
         text: `${costText(o.grp[1], Math.ceil(n / (o.grp[0] || 1)))} — ${vendorName(o.who)}`,
         html: `${costPlain(o.grp[1], Math.ceil(n / (o.grp[0] || 1)))}<span class="cr-dd-who"> — ${esc(vendorName(o.who))}</span>`,
       }));
@@ -227,18 +235,116 @@ export async function initCraftingPage(root, params) {
   }
   // valor atual do seletor: fonte escolhida, receita escolhida ou automático
   const curVal = (id) => buyPick[id] || (id in choice && choice[id] !== BUY ? `r:${choice[id]}` : '');
-  // lista própria (o <select> do navegador não mostra ícones nem grupos); só aparece quando há o que escolher
-  function choiceSelect(id, n, inTree, isRoot = false) {
-    if (typeof id !== 'number' || !n) return '';
-    const opts = choiceOptions(id, n, isRoot);
-    if (opts.length < 3 && !opts.some((o) => o.grp === 'chest')) return '';
-    const val = curVal(id);
-    const cur = opts.find((o) => o.val === val) || opts[0];
+  // categoria escolhida à mão ('' = automático)
+  const curCat = (id) => {
+    const p = buyPick[id];
+    if (p) return p === 'tp' ? 'tp' : p.startsWith('n:') ? 'npc' : p.startsWith('b:') ? 'chest' : '';
+    return id in choice && choice[id] !== BUY ? 'craft' : '';
+  };
+  const CAT_ORDER = ['craft', 'tp', 'npc', 'chest'];
+  const CAT_COUNT = { craft: 'cr.nRecipes', npc: 'cr.nVendors', chest: 'cr.nChests' };
+  // 1º seletor: só as categorias que o item tem (Automático / Fabricar / Trading Post / Comerciantes / Baús), cada
+  // uma com o custo resumido (o menor em ouro; sem ouro, o da primeira opção); baú mostra quantos baús dão o item
+  function catOptions(id, n, isRoot) {
+    const all = choiceOptions(id, n, isRoot);
+    const cats = CAT_ORDER.map((cat) => {
+      const list = all.filter((o) => o.grp === cat);
+      if (!list.length) return null;
+      const priced = list.filter((o) => o.p != null);
+      const best = priced.length ? priced.reduce((a, b) => (b.p < a.p ? b : a)) : list[0];
+      const label = t(DD_GROUPS[cat]);
+      const count = list.length > 1 && CAT_COUNT[cat] ? t(CAT_COUNT[cat], { n: list.length }) : '';
+      const cost = cat === 'chest' ? '' : best.cost || '';
+      const det = count || (cat === 'chest' ? best.text : '');
+      return {
+        cat,
+        val: `c:${cat}`,
+        n: list.length,
+        text: `${label}${det ? ` (${det})` : ''}`,
+        html: `${cost}<span class="cr-dd-who">${cost ? ' — ' : ''}${esc(label)}${det ? ` <small>${esc(det)}</small>` : ''}</span>`,
+      };
+    }).filter(Boolean);
+    return [all[0], ...cats];
+  }
+  // lista própria (o <select> do navegador não mostra ícones); só aparece quando há o que escolher
+  function catSelect(id, n, inTree, isRoot) {
+    const opts = catOptions(id, n, isRoot);
+    const cats = opts.slice(1);
+    if (!cats.length || (cats.length === 1 && cats[0].n < 2)) return '';
+    const cat = curCat(id);
+    const cur = opts.find((o) => o.cat === cat && cat) || opts[0];
     return `<span class="cr-buy"><span>${esc(t('cr.buyFrom'))}</span>
       <button type="button" class="cr-dd-btn" data-buy="${id}" data-n="${n}"${isRoot ? ' data-root="1"' : ''}${inTree ? ` data-group="buy${id}" data-idx="0"` : ''}
         aria-haspopup="listbox" aria-expanded="false" aria-label="${esc(`${t('cr.buyFrom')} ${name(id)}: ${cur.text}`)}">
         <span class="cr-dd-val">${cur.html}</span><span class="cr-dd-caret" aria-hidden="true">▾</span>
       </button></span>`;
+  }
+  // 2º seletor, logo abaixo: qual receita / comerciante / baú dentro da categoria (só com mais de uma opção)
+  function specSelect(id, n, inTree, isRoot) {
+    const cat = curCat(id);
+    if (!cat) return '';
+    const opts = choiceOptions(id, n, isRoot).filter((o) => o.grp === cat);
+    if (opts.length < 2) return '';
+    const val = curVal(id);
+    const cur = opts.find((o) => o.val === val) || opts[0];
+    const lbl = t(`cr.spec.${cat}`);
+    return `<span class="cr-buy cr-spec"><span>${esc(lbl)}</span>
+      <button type="button" class="cr-dd-btn" data-buy="${id}" data-n="${n}" data-spec="${cat}"${isRoot ? ' data-root="1"' : ''}${inTree ? ` data-group="spec${id}" data-idx="0"` : ''}
+        aria-haspopup="listbox" aria-expanded="false" aria-label="${esc(`${lbl} ${name(id)}: ${cur.text}`)}">
+        <span class="cr-dd-val">${cur.html}</span><span class="cr-dd-caret" aria-hidden="true">▾</span>
+      </button></span>`;
+  }
+  // "auto: fabricar, Receita 2 (Armorsmith)" embaixo do nó; o clique fixa essa escolha (troca para a categoria)
+  function autoLine(id, n, ci, isRoot) {
+    if (curCat(id)) return '';
+    const rs = g.byOut.get(id) || [];
+    let val = '';
+    let txt = '';
+    if (rs.length && ci !== BUY) {
+      if (isRoot && rs.length < 2) return '';
+      val = `r:${ci}`;
+      txt = t('cr.autoPickCraft', { r: optLabel(rs[ci], ci) });
+    } else {
+      const s = sourceOf(id, n);
+      if (s.kind === 'tp') { val = 'tp'; txt = t('cr.autoPickTp'); }
+      else if (s.kind === 'npc') {
+        const who = s.who || s.grp[2][0];
+        val = `n:${s.gi}:${vendorName(who)}`;
+        txt = t('cr.autoPickNpc', { v: vendorName(who) });
+      } else return '';
+    }
+    const c = cheapest(id);
+    const craft = c?.craft && !c.craft.miss ? coinText(c.craft.v) : '—';
+    const buy = c?.buy ? coinText(c.buy.v) : '—';
+    const tip = `${t('cr.autoTip', { c: craft, b: buy })}${c?.craft?.miss ? ` ${t('cr.autoMiss')}` : ''} ${t('cr.autoPickTip')}`;
+    return `<button type="button" class="cr-auto-pick" data-auto-pick="${esc(val)}" data-auto-item="${id}" title="${esc(tip)}">${esc(txt)}</button>`;
+  }
+  // os dois seletores + a linha "auto" (na árvore e na lista de compras)
+  function choiceSelect(id, n, inTree, isRoot = false) {
+    if (typeof id !== 'number' || !n) return '';
+    const cs = catSelect(id, n, inTree, isRoot);
+    if (!cs) return '';
+    return `${cs}${specSelect(id, n, inTree, isRoot)}${autoLine(id, n, recipeOf(id).ci, isRoot)}`;
+  }
+  // aplica uma escolha: '' automático, 'r:<receita>', 'tp', 'n:<grupo>:<mercador>' ou 'b:<baú>'
+  function applyPick(bid, val) {
+    if (!val) { delete buyPick[bid]; delete choice[bid]; }
+    else if (val.startsWith('r:')) { choice[bid] = Number(val.slice(2)); delete buyPick[bid]; }
+    else { buyPick[bid] = val; choice[bid] = BUY; }
+    writeJson(BUY_STORE, buyPick);
+  }
+  // categoria escolhida no 1º seletor -> a opção dentro dela (a que já estava, a do automático ou a primeira)
+  function catDefault(id, cat) {
+    const cur = curVal(id);
+    if (cat === 'craft') return cur.startsWith('r:') ? cur : `r:${cheapest(id)?.craft?.ri ?? 0}`;
+    if (cat === 'tp') return 'tp';
+    if (cat === 'npc') {
+      if (cur.startsWith('n:')) return cur;
+      const vo = vendorOpts(id);
+      return (vo.find((o) => o.grp === goldGrp(id)) || vo[0])?.key || '';
+    }
+    if (cat === 'chest') return cur.startsWith('b:') ? cur : (chestOpts(id)[0] ? `b:${chestOpts(id)[0][0]}` : '');
+    return '';
   }
 
   // escolha automática: o jeito mais barato em ouro (veja cheapest); o item escolhido sempre é fabricado
@@ -303,7 +409,9 @@ export async function initCraftingPage(root, params) {
     const tags = [];
     if (r?.src === 'forge') tags.push(`<a class="cr-tag cr-tag-wiki" href="${esc(wikiUrl(r.page))}" target="_blank" rel="noopener" title="${esc(t('cr.wikiTitle'))}">wiki</a>`);
     if (!r && isItem && vd.v[id]) tags.push(`<span class="cr-tag cr-tag-npc" title="${esc(t('cr.npcTitle'))}">NPC</span>`);
-    if (isItem && depth > 0 && rs.length && need && !isManual(id)) tags.push(autoTag(id, ci));
+    const pickHtml = need && isItem ? choiceSelect(id, need, true, depth === 0) : '';
+    // sem seletor (nada a escolher), a etiqueta ainda diz se o automático fabrica ou compra
+    if (isItem && depth > 0 && rs.length && need && !isManual(id) && !pickHtml.includes('cr-auto-pick')) tags.push(autoTag(id, ci));
     // os filhos são montados sempre (a lista de compras e o "Tenho" dependem deles); recolhido, só não aparecem
     const kids = `${need ? expand(id, need, depth, path, key) : ''}${!r && need && isItem ? sourceNode(id, need) : ''}`;
     const open = isOpen(key);
@@ -320,7 +428,7 @@ export async function initCraftingPage(root, params) {
         ${isItem ? tpVals(id) : ''}
         ${r && need ? `<span class="wb-bench${r.src ? ' is-forge' : ''}"><span>${esc(benchName(r))}</span></span>` : ''}
         ${tags.length ? `<span class="cr-tags">${tags.join('')}</span>` : ''}
-        ${need && isItem ? choiceSelect(id, need, true, depth === 0) : ''}
+        ${pickHtml}
         ${foldBtn}
       </div>${open ? kids : ''}`;
   }
@@ -446,7 +554,8 @@ export async function initCraftingPage(root, params) {
       } else if (s.kind === 'cur') {
         src = `<span class="cr-src">${esc(t('cr.srcCur'))}</span>`;
       } else {
-        src = `<span class="cr-src cr-src-game">${esc(t('cr.srcGame'))} <a href="${esc(wikiSearchUrl(name(id)))}" target="_blank" rel="noopener">${esc(t('cr.howGetWiki'))}</a></span>`;
+        // "como conseguir": a janela do item da própria wiki (Onde conseguir, Sai de, Vendido por)
+        src = `<span class="cr-src cr-src-game">${esc(t('cr.srcGame'))} <a href="#" data-item-link="${esc(id)}">${esc(t('cr.howGetItem'))}</a></span>`;
       }
       return `<div class="wb-base-row">${typeof id === 'number'
         ? `<button type="button" class="wb-item" data-item-link="${esc(id)}">${head}</button>`
@@ -824,7 +933,6 @@ export async function initCraftingPage(root, params) {
   // ---------------------------------------------------------------- "Comprar de:" (lista própria, com ícones)
   // A lista abre presa ao <body> (position: fixed), para não ser cortada pela área da árvore nem pelo zoom.
   let dd = null;   // { btn, list }
-  const DD_GROUPS = { craft: 'cr.grpCraft', tp: 'cr.grpTp', npc: 'cr.grpNpc', chest: 'cr.grpChest' };
   function closeDd(focusBtn) {
     if (!dd) return;
     const { btn, list } = dd;
@@ -837,18 +945,25 @@ export async function initCraftingPage(root, params) {
     closeDd();
     const id = Number(btn.dataset.buy);
     const n = Number(btn.dataset.n);
-    const pick = curVal(id);
+    const isRoot = btn.dataset.root === '1';
+    const spec = btn.dataset.spec;
     const list = document.createElement('ul');
     list.className = 'cr-dd-list';
     list.setAttribute('role', 'listbox');
-    list.setAttribute('aria-label', `${t('cr.buyFrom')} ${name(id)}`);
-    // grupos visuais: Fabricar / Trading Post / Comerciantes / Baús (o título não é escolhível)
-    let lastGrp = null;
-    list.innerHTML = choiceOptions(id, n, btn.dataset.root === '1').map((o, i) => {
-      let head = '';
-      if (o.grp && o.grp !== lastGrp) { head = `<li class="cr-dd-grp" role="presentation">${esc(t(DD_GROUPS[o.grp]))}</li>`; lastGrp = o.grp; }
-      return `${head}<li role="option" tabindex="-1" id="crdd-${i}" data-val="${esc(o.val)}" aria-selected="${o.val === pick}">${o.html}</li>`;
-    }).join('');
+    // 1º seletor: as categorias; 2º (data-spec): as opções daquela categoria
+    let opts;
+    let pick;
+    if (spec) {
+      opts = choiceOptions(id, n, isRoot).filter((o) => o.grp === spec);
+      pick = curVal(id);
+      list.setAttribute('aria-label', `${t(`cr.spec.${spec}`)} ${name(id)}`);
+    } else {
+      opts = catOptions(id, n, isRoot);
+      const cat = curCat(id);
+      pick = cat ? `c:${cat}` : '';
+      list.setAttribute('aria-label', `${t('cr.buyFrom')} ${name(id)}`);
+    }
+    list.innerHTML = opts.map((o, i) => `<li role="option" tabindex="-1" id="crdd-${i}" data-val="${esc(o.val)}" aria-selected="${o.val === pick}">${o.html}</li>`).join('');
     document.body.appendChild(list);
     // embaixo do botão (ou em cima, se não couber), sem passar da tela; cabe a 375 px
     const r = btn.getBoundingClientRect();
@@ -887,13 +1002,11 @@ export async function initCraftingPage(root, params) {
     closeDd();
     setAnchor(btn);   // só vale na árvore (na lista de compras não há o que seguir)
     const bid = btn.dataset.buy;
-    if (!val) { delete buyPick[bid]; delete choice[bid]; }                                   // automático
-    else if (val.startsWith('r:')) { choice[bid] = Number(val.slice(2)); delete buyPick[bid]; }   // fabricar
-    else { buyPick[bid] = val; choice[bid] = BUY; }                                          // comprar / baú
-    writeJson(BUY_STORE, buyPick);
+    // categoria: a opção dentro dela é a que já estava, a do automático ou a primeira
+    applyPick(bid, val.startsWith('c:') ? catDefault(Number(bid), val.slice(2)) : val);
     render();
     // o foco volta para o mesmo seletor, já redesenhado
-    const again = root.querySelector(`.cr-dd-btn[data-buy="${CSS.escape(btn.dataset.buy)}"]${btn.dataset.group ? '[data-group]' : ':not([data-group])'}`);
+    const again = root.querySelector(`.cr-dd-btn[data-buy="${CSS.escape(bid)}"]${btn.dataset.spec ? '[data-spec]' : ':not([data-spec])'}${btn.dataset.group ? '[data-group]' : ':not([data-group])'}`);
     again?.focus({ preventScroll: true });
   }
   main.addEventListener('keydown', (e) => {
@@ -1043,6 +1156,14 @@ export async function initCraftingPage(root, params) {
       setAnchor(fb);
       render();
       treeArea.querySelector(`[data-fold="${CSS.escape(k)}"]`)?.focus({ preventScroll: true });
+      return;
+    }
+    // "auto: ..." clicado: fixa essa escolha; a tela segue o seletor de categoria do mesmo nó
+    const ap = e.target.closest('[data-auto-pick]');
+    if (ap) {
+      setAnchor(ap.closest('.wb-card')?.querySelector('.cr-dd-btn[data-group]:not([data-spec])'));
+      applyPick(ap.dataset.autoItem, ap.dataset.autoPick);
+      render();
       return;
     }
     const cb = e.target.closest('[data-chest]');

@@ -3,10 +3,10 @@
 // e vend/d/<n>.json (o que cada mercador vende, uma parte por grupo de mercadores), de tools/build_gw2_vendors.py.
 // Ofertas, função e lugar: Guild Wars 2 Wiki (GFDL 1.3, só dados); mapa, posição da área e waypoint: API oficial.
 // Endereço: #comerciantes?q=busca&r=região|m:mapa|none&c=moeda · #comerciantes?v=Nome do mercador (ficha)
-import { t } from '../i18n.js?v=gw-8d549343';
-import { loadData, esc, normalize, gwIcon, fmtNum, chatButton } from '../data.js?v=gw-8d549343';
-import { copyLinkButton } from '../share.js?v=gw-8d549343';
-import { openItemModal, costHtml, wikiUrl, rarLabel } from '../crafting.js?v=gw-8d549343';
+import { t } from '../i18n.js?v=gw-c8923724';
+import { loadData, esc, normalize, gwIcon, fmtNum, chatButton } from '../data.js?v=gw-c8923724';
+import { copyLinkButton } from '../share.js?v=gw-c8923724';
+import { openItemModal, costHtml, wikiUrl, rarLabel } from '../crafting.js?v=gw-c8923724';
 
 const PAGE = 60;
 const tr = (key, fallback) => { const s = t(key); return s === key ? fallback : s; };
@@ -226,7 +226,7 @@ export async function initVendorsPage(root, params) {
         <header class="vd-sheet-head">
           <h2>${esc(v.name)}</h2>
           ${svc ? `<span class="vd-svc">${esc(svc)}</span>` : ''}
-          <span class="vd-sheet-links">${copyLinkButton(vendorHash(v.name))}<a class="wiki-src" href="${esc(wikiUrl(v.name))}" target="_blank" rel="noopener" title="${esc(t('cr.wikiTitle'))}">${esc(t('vd.wikiPage'))}</a></span>
+          <span class="vd-sheet-links">${copyLinkButton(vendorHash(v.name))}</span>
         </header>
         <section class="vd-block">
           <h3><span>${esc(t('vd.where'))}</span>${v.locs.some((l) => l[2] != null) ? `<button type="button" class="help-tip" aria-label="${esc(t('site.help'))}" data-tip-key="vd.approx" aria-expanded="false">?</button>` : ''}</h3>
