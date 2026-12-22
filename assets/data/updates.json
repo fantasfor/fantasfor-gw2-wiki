@@ -4,12 +4,12 @@
     "date": "2026-12-21",
     "pt": {
       "added": [
-        "Página inicial: embaixo dos números, a build do jogo de onde os dados saíram e uma checagem automática que avisa se o jogo já está numa build mais nova, com o link para o que mudou no jogo",
+        "Página inicial: embaixo dos números, a linha \"Atualização build 211934\", com a build do jogo de onde os dados saíram",
         "Mystic Forge: lista com todas as 2.122 receitas da Forja (2.092 completas e 30 com ingrediente \"qualquer\"), com busca por item ou ingrediente, filtros de tipo, raridade e ingrediente, ordem e o botão \"Ver no Crafting\"",
         "Trading Post: coluna Variação (preço de venda atual contra a média de 24 horas e de 7 dias) e, ao abrir um item, gráfico com o histórico de compra e venda em 7 dias, 30 dias, 90 dias ou 1 ano, com a variação do período. O histórico vem da DataWars2 (API pública de Silveress), com o crédito na página"
       ],
       "changed": [
-        "Página inicial: a frase de abertura agora resume o que a wiki tem, e os números mostram itens, receitas, receitas da Mystic Forge, comerciantes, baús, eventos e world bosses e conquistas, contados direto dos dados do site",
+        "Página inicial: a frase de abertura agora resume o que a wiki tem, e os números mostram itens, receitas, receitas da Mystic Forge, comerciantes, baús, eventos e world bosses e conquistas, contados direto dos dados do site, sem cor",
         "Dados atualizados para a build 211934 do jogo (entrou 1 item novo: Giftbringer's Tassets)",
         "Mapa interativo: os pontos de maestria agora aparecem com o ícone de ponto de maestria na cor da região (Central Tyria, Heart of Thorns, Path of Fire, Icebrood Saga, End of Dragons, Secrets of the Obscure, Janthir Wilds e Visions of Eternity), com filtro por região que também serve de legenda",
         "A página Profissões e builds saiu: o Build Maker já mostra as profissões, especializações, traits e habilidades. Os links antigos, a busca e o botão da página inicial agora abrem o Build Maker na mesma profissão e especialização",
@@ -22,12 +22,12 @@
     },
     "en": {
       "added": [
-        "Home page: below the numbers, the game build the data comes from and an automatic check that tells you if the game is already on a newer build, with a link to what changed in the game",
+        "Home page: below the numbers, the \"Update build 211934\" line, with the game build the data comes from",
         "Mystic Forge: a list of all 2,122 Forge recipes (2,092 complete and 30 with an \"any\" ingredient), with search by item or ingredient, type, rarity and ingredient filters, sorting and a \"View in Crafting\" button",
         "Trading Post: Change column (current sell price against the 24-hour and 7-day average) and, when opening an item, a buy and sell history chart for 7 days, 30 days, 90 days or 1 year, with the change over the period. The history comes from DataWars2 (a public API by Silveress), credited on the page"
       ],
       "changed": [
-        "Home page: the opening sentence now sums up what the wiki has, and the numbers show items, recipes, Mystic Forge recipes, vendors, chests, events and world bosses and achievements, counted straight from the site data",
+        "Home page: the opening sentence now sums up what the wiki has, and the numbers show items, recipes, Mystic Forge recipes, vendors, chests, events and world bosses and achievements, counted straight from the site data, without colors",
         "Data updated to game build 211934 (1 new item: Giftbringer's Tassets)",
         "Interactive map: mastery points now show the mastery point icon in their region color (Central Tyria, Heart of Thorns, Path of Fire, Icebrood Saga, End of Dragons, Secrets of the Obscure, Janthir Wilds and Visions of Eternity), with a region filter that also works as the legend",
         "The Professions & builds page was removed: the Build Maker already shows professions, specializations, traits and skills. Old links, search and the home page button now open the Build Maker on the same profession and specialization",
