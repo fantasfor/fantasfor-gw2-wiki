@@ -4,25 +4,42 @@
     "date": "2026-12-21",
     "pt": {
       "added": [
-        "Página inicial: embaixo dos números, a build do jogo de onde os dados saíram e uma checagem automática que avisa se o jogo já está numa build mais nova, com o link para o que mudou no jogo"
+        "Página inicial: embaixo dos números, a build do jogo de onde os dados saíram e uma checagem automática que avisa se o jogo já está numa build mais nova, com o link para o que mudou no jogo",
+        "Mystic Forge: lista com todas as 2.122 receitas da Forja (2.092 completas e 30 com ingrediente \"qualquer\"), com busca por item ou ingrediente, filtros de tipo, raridade e ingrediente, ordem e o botão \"Ver no Crafting\"",
+        "Trading Post: coluna Variação (preço de venda atual contra a média de 24 horas e de 7 dias) e, ao abrir um item, gráfico com o histórico de compra e venda em 7 dias, 30 dias, 90 dias ou 1 ano, com a variação do período. O histórico vem da DataWars2 (API pública de Silveress), com o crédito na página"
       ],
       "changed": [
         "Página inicial: a frase de abertura agora resume o que a wiki tem, e os números mostram itens, receitas, receitas da Mystic Forge, comerciantes, baús, eventos e world bosses e conquistas, contados direto dos dados do site",
-        "Dados atualizados para a build 211934 do jogo (entrou 1 item novo: Giftbringer's Tassets)"
+        "Dados atualizados para a build 211934 do jogo (entrou 1 item novo: Giftbringer's Tassets)",
+        "Mapa interativo: os pontos de maestria agora aparecem com o ícone de ponto de maestria na cor da região (Central Tyria, Heart of Thorns, Path of Fire, Icebrood Saga, End of Dragons, Secrets of the Obscure, Janthir Wilds e Visions of Eternity), com filtro por região que também serve de legenda",
+        "A página Profissões e builds saiu: o Build Maker já mostra as profissões, especializações, traits e habilidades. Os links antigos, a busca e o botão da página inicial agora abrem o Build Maker na mesma profissão e especialização",
+        "Build Maker virou um editor de build completo: no topo, profissão, armas dos conjuntos I e II e arma aquática, ambiente (terra ou água) e modo PvE, WvW ou PvP; tudo numa barra só no topo, com profissão e armas escolhidas por ícone (a escolha de profissão mostra as 9 profissões e, embaixo, todas as especializações de elite: clicar numa elite já escolhe a profissão dela com a elite no 3º espaço), e uma linha fina com as especializações, runa, relíquia, comida e utilitário; abas Habilidades, Traits, Equipamento e Pets (Ranger) só com ícone numa coluna estreita à esquerda (no celular, uma barra em cima); barra de habilidades grande com F1-F5 e o botão de trocar de armas; na aba Traits, cada especialização numa linha com seta para trocar, emblema, trait menor e coluna de 3 escolhas em cada grupo e uma linha dourada fina ligando os traits escolhidos, que só segue até onde já há escolha; os detalhes (habilidade, trait, arma, runa, sigil, relíquia, comida, utilitário, amuleto, pet, resumo e atributos) aparecem num balão junto do mouse, que vira de lado para não sair da tela (no celular, um toque mostra o balão e o segundo toque escolhe), no lugar do painel Detalhes; armas mostradas pelo ícone do item da arma inicial de cada tipo (o conjunto básico do jogo); abas laterais com os ícones do painel de herói do jogo (espada, cubo e elmo com asas), apagados quando inativos e com brilho dourado na aba aberta; atributos em grade de ícone + número; o editor inteiro cabe na tela sem rolar; cura, utilitárias, elite, especialização, runa, sigils, relíquia, comida, utilitário, amuleto e pets escolhidos numa janela de ícones com busca; passar o mouse mostra o que cada coisa faz",
+        "Build Maker: uma runa por peça de armadura (6 casas), com os bônus somados conforme quantas peças iguais você usa (2, 4 ou 6) e o total de atributos seguindo isso; builds e links antigos com uma runa só abrem com as 6 peças iguais. O total de atributos agora conta comida, utilitário (pedras e óleos) e, no PvP, o amuleto; e uma faixa de resumo embaixo mostra todas as condições, bênçãos, controles, auras, outros efeitos e campos e finalizadores de combo em ícones, acesos os que as armas, habilidades e traits escolhidos dão. Builds salvas e links antigos continuam abrindo"
       ],
-      "fixed": []
+      "fixed": [
+        "Fatos de habilidades e traits (em todo o site): os rótulos técnicos que vinham crus da API (como \"AttributeAdjust\", \"StunBreak\" ou \"Number\") agora aparecem em texto legível em português e inglês; quando o fato aumenta um atributo, mostra o nome do atributo com o valor (ex.: \"Poder: +120\"), e as conversões de atributo também mostram os nomes traduzidos"
+      ]
     },
     "en": {
       "added": [
-        "Home page: below the numbers, the game build the data comes from and an automatic check that tells you if the game is already on a newer build, with a link to what changed in the game"
+        "Home page: below the numbers, the game build the data comes from and an automatic check that tells you if the game is already on a newer build, with a link to what changed in the game",
+        "Mystic Forge: a list of all 2,122 Forge recipes (2,092 complete and 30 with an \"any\" ingredient), with search by item or ingredient, type, rarity and ingredient filters, sorting and a \"View in Crafting\" button",
+        "Trading Post: Change column (current sell price against the 24-hour and 7-day average) and, when opening an item, a buy and sell history chart for 7 days, 30 days, 90 days or 1 year, with the change over the period. The history comes from DataWars2 (a public API by Silveress), credited on the page"
       ],
       "changed": [
         "Home page: the opening sentence now sums up what the wiki has, and the numbers show items, recipes, Mystic Forge recipes, vendors, chests, events and world bosses and achievements, counted straight from the site data",
-        "Data updated to game build 211934 (1 new item: Giftbringer's Tassets)"
+        "Data updated to game build 211934 (1 new item: Giftbringer's Tassets)",
+        "Interactive map: mastery points now show the mastery point icon in their region color (Central Tyria, Heart of Thorns, Path of Fire, Icebrood Saga, End of Dragons, Secrets of the Obscure, Janthir Wilds and Visions of Eternity), with a region filter that also works as the legend",
+        "The Professions & builds page was removed: the Build Maker already shows professions, specializations, traits and skills. Old links, search and the home page button now open the Build Maker on the same profession and specialization",
+        "The Build Maker is now a full build editor: at the top, profession, weapon sets I and II plus the aquatic weapon, environment (land or water) and PvE, WvW or PvP mode; everything in a single top bar, with profession and weapons picked by icon (the profession picker shows the 9 professions and, below, every elite specialization: clicking an elite picks its profession with that elite in the 3rd slot), and a thin row with specializations, rune, relic, food and utility; icon-only Skills, Traits, Equipment and Pets (Ranger) tabs in a narrow left column (a bar on top on mobile); a large skill bar with F1-F5 and the weapon swap button; on the Traits tab, each specialization in a row with an arrow to change it, an emblem, the minor trait and a column of 3 choices per tier, and a thin gold line linking the chosen traits, which only goes as far as you have picked; details (skill, trait, weapon, rune, sigil, relic, food, utility, amulet, pet, summary and stats) show in a tooltip next to the mouse that flips sides to stay on screen (on phones, one tap shows it and a second tap picks), replacing the Details panel; weapons shown by the item icon of each type's starter weapon (the game's basic set); side tabs with the game hero panel icons (sword, cube and winged helm), dimmed when inactive and with a gold glow on the open tab; stats as an icon + number grid; the whole editor fits on screen without scrolling; heal, utilities, elite, specialization, rune, sigils, relic, food, utility, amulet and pets are picked from an icon window with search; hovering shows what each one does",
+        "Build Maker: one rune per armor piece (6 slots), with bonuses added by how many matching pieces you use (2, 4 or 6) and stat totals following that; old builds and links with a single rune open with all 6 pieces the same. Stat totals now count food, utility (stones and oils) and, in PvP, the amulet; and a summary strip at the bottom shows every condition, boon, control, aura, other effect and combo field and finisher as icons, lit for the ones your chosen weapons, skills and traits provide. Saved builds and old links still open"
       ],
-      "fixed": []
+      "fixed": [
+        "Skill and trait facts (site-wide): technical labels that came raw from the API (like \"AttributeAdjust\", \"StunBreak\" or \"Number\") now show as readable text in Portuguese and English; when a fact raises an attribute, it shows the attribute name with the value (e.g. \"Power: +120\"), and attribute conversions also show translated names"
+      ]
     }
-  },  {
+  },
+  {
     "version": "0.5.0",
     "date": "2026-12-19",
     "pt": {

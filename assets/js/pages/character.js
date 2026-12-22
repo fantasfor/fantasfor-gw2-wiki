@@ -8,11 +8,11 @@
 // - as mensagens de erro nunca mostram o endereço da chamada, só o código de erro;
 // - o nome do personagem escolhido também não vai para o endereço da página.
 // Chaves do GW2 só leem dados: não dá para gastar, vender ou mudar nada na conta com elas.
-import { t, tCount, locale } from '../i18n.js?v=gw-a5319827';
-import { esc, fmtNum, gwIcon, loadData, skillCard } from '../data.js?v=gw-a5319827';
-import { coins } from './tp.js?v=gw-a5319827';
-import { regionLabel } from './masteries.js?v=gw-a5319827';
-import { openItemModal } from '../crafting.js?v=gw-a5319827';
+import { t, tCount, locale } from '../i18n.js?v=gw-1683410c';
+import { esc, fmtNum, gwIcon, loadData, skillCard } from '../data.js?v=gw-1683410c';
+import { coins } from './tp.js?v=gw-1683410c';
+import { regionLabel } from './masteries.js?v=gw-1683410c';
+import { openItemModal } from '../crafting.js?v=gw-1683410c';
 
 const API = 'https://api.guildwars2.com/v2/';
 const KEY_STORE = 'gw2-api-key';
@@ -281,7 +281,7 @@ export async function initCharacterPage(root) {
       const sp = specMap.get(s.id);
       const tr3 = (s.traits || []).map((id) => traitMap.get(id)).filter(Boolean);
       return `<li class="char-spec">
-          <a href="#profissoes?p=${esc(c.profession.toLowerCase())}&spec=${esc(s.id)}">${sp?.icon ? gwIcon(sp.icon, 'char-spec-icon', '', 36) : ''}<strong>${esc(sp?.name || `#${s.id}`)}</strong></a>
+          <a href="#build-maker?prof=${esc(c.profession.toLowerCase())}&spec=${esc(s.id)}">${sp?.icon ? gwIcon(sp.icon, 'char-spec-icon', '', 36) : ''}<strong>${esc(sp?.name || `#${s.id}`)}</strong></a>
           <span class="char-traits">${tr3.map((x) => `<span title="${esc(x.name)}">${gwIcon(x.icon, 'char-trait-icon', x.name, 28)}<small>${esc(x.name)}</small></span>`).join('')}</span>
         </li>`;
     }).join('');

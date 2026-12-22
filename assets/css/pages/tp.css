@@ -287,3 +287,186 @@
     grid-template-columns: 1fr;
   }
 }
+
+/* variação (DataWars2): atual contra a média de 24 h e de 7 dias */
+.tp-trends {
+  display: inline-flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 2px;
+}
+
+.tp-trend {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 4px;
+  font-size: 0.8rem;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.tp-trend small {
+  display: inline;
+  color: var(--muted);
+  font-size: 0.68rem;
+}
+
+.tp-trend.is-up { color: #5fd38a; }
+.tp-trend.is-down { color: #ef6b5f; }
+.tp-trend.is-flat,
+.tp-trend.is-none { color: var(--muted); }
+
+/* histórico de preço (gráfico) */
+.tp-hist {
+  margin-top: 14px;
+  padding-top: 12px;
+  border-top: 1px solid #2c2e30;
+}
+
+.tp-hist-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 8px;
+}
+
+.tp-hist-head h3 {
+  margin: 0;
+  color: #ecd760;
+  font-family: "Cinzel", serif;
+  font-size: 0.8rem;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+}
+
+.tp-hist-periods {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.tp-hist-periods .guide-chip[aria-pressed="true"] {
+  border-color: #e2463f;
+  background: rgba(226, 70, 63, 0.18);
+  color: #fff;
+}
+
+.tp-hist-stats {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 16px;
+  margin-bottom: 6px;
+  font-size: 0.8rem;
+}
+
+.tp-hist-key {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.tp-hist-key i {
+  display: inline-block;
+  width: 14px;
+  height: 3px;
+  border-radius: 2px;
+}
+
+.tp-hist-key.is-sell i { background: #f2a03d; }
+.tp-hist-key.is-buy i { background: #4fa3ff; }
+
+.tp-hist-range {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  color: var(--muted);
+}
+
+.tp-hist-chart {
+  position: relative;
+}
+
+.tp-hist-chart svg {
+  display: block;
+  width: 100%;
+  height: 220px;
+  border: 1px solid #2c2e30;
+  background: #0d0d0d;
+  touch-action: pan-y;
+  cursor: crosshair;
+}
+
+.tp-hist-grid line {
+  stroke: #232526;
+  stroke-width: 1;
+  vector-effect: non-scaling-stroke;
+}
+
+.tp-hist-line {
+  fill: none;
+  stroke-width: 2;
+  stroke-linejoin: round;
+  vector-effect: non-scaling-stroke;
+}
+
+.tp-hist-line.is-sell { stroke: #f2a03d; }
+.tp-hist-line.is-buy { stroke: #4fa3ff; }
+
+.tp-hist-cursor {
+  stroke: #9a9a9a;
+  stroke-dasharray: 3 3;
+  vector-effect: non-scaling-stroke;
+}
+
+.tp-hist-tip {
+  position: absolute;
+  top: 6px;
+  display: grid;
+  gap: 2px;
+  padding: 6px 8px;
+  border: 1px solid #3a3d40;
+  background: rgba(17, 18, 18, 0.95);
+  font-size: 0.76rem;
+  pointer-events: none;
+  transform: translateX(-50%);
+  white-space: nowrap;
+}
+
+.tp-hist-tip[hidden] {
+  display: none;
+}
+
+.tp-hist-tip .is-sell { color: #f2a03d; }
+.tp-hist-tip .is-buy { color: #4fa3ff; }
+
+.tp-hist-x {
+  display: flex;
+  justify-content: space-between;
+  margin-top: 4px;
+  color: var(--muted);
+  font-size: 0.72rem;
+}
+
+.tp-hist-src {
+  margin: 8px 0 0;
+  color: var(--muted);
+  font-size: 0.74rem;
+}
+
+@media (max-width: 760px) {
+  .tp-table .tp-row .tp-col-trend {
+    grid-column: 1 / -1;
+  }
+
+  .tp-trends {
+    flex-direction: row;
+    gap: 12px;
+  }
+
+  .tp-hist-chart svg {
+    height: 180px;
+  }
+}

@@ -232,11 +232,16 @@ def build_maps() -> dict:
         # cada andar pode ter só parte dos pontos: fica o andar com mais conteúdo
         weight = lambda mm: len(mm.get('points_of_interest') or {}) + len(mm.get('tasks') or {}) if mm else -1  # noqa: E731
         m = whole.get(info['id'])
+        # pontos de maestria: juntados de todos os andares (cada andar pode trazer só parte deles), sem repetir o id
+        mast = {s['id']: s for s in ((m or {}).get('mastery_points') or []) if s.get('coord')}
         for fl in dict.fromkeys([info.get('default_floor', 1), *info.get('floors', [])]):
             try:
                 got = get(f"continents/{info['continent_id']}/floors/{fl}/regions/{info['region_id']}/maps/{info['id']}")
             except urllib.error.HTTPError:
                 continue
+            for s in got.get('mastery_points') or []:
+                if s.get('coord'):
+                    mast.setdefault(s['id'], s)
             if weight(got) > weight(m):
                 m = got
         if not m:
@@ -244,7 +249,7 @@ def build_maps() -> dict:
         pois = list((m.get('points_of_interest') or {}).values())
         tasks = list((m.get('tasks') or {}).values())
         wps = sorted([[clean(p.get('name')) or '—', p.get('chat_link', '')] for p in pois if p.get('type') == 'waypoint'])
-        if not wps and not tasks:
+        if not wps and not tasks and not mast:
             continue
         row = {
             'id': info['id'], 'name': clean(info['name']), 'region': clean(info.get('region_name')),
@@ -252,7 +257,7 @@ def build_maps() -> dict:
             'poi': sum(1 for p in pois if p.get('type') == 'landmark'),
             'vista': sum(1 for p in pois if p.get('type') == 'vista'),
             'hp': len(m.get('skill_challenges') or []),
-            'mastery': len(m.get('mastery_points') or []),
+            'mastery': len(mast),
             'hearts': sorted([[clean(t.get('objective')), t.get('level', 0), t.get('chat_link', '')] for t in tasks],
                              key=lambda t: t[1]),
         }
@@ -266,13 +271,22 @@ def build_maps() -> dict:
                 'vista': [xy(p['coord']) for p in pois if p.get('type') == 'vista' and p.get('coord')],
                 'heart': [[*xy(t['coord']), clean(t.get('objective')), t.get('level', 0), t.get('chat_link', '')] for t in tasks if t.get('coord')],
                 'hc': [xy(s['coord']) for s in (m.get('skill_challenges') or []) if s.get('coord')],
-                'mastery': [[*xy(s['coord']), s.get('region', '')] for s in (m.get('mastery_points') or []) if s.get('coord')],
+                'mastery': [[*xy(s['coord']), s.get('region', ''), s['id']] for s in mast.values()],
             }
         # o mesmo mapa às vezes existe em várias cópias (eventos antigos): fica a mais completa com o mesmo nome
         key = (row['name'], row['region'])
         size = lambda r: len(r['wp']) + len(r['hearts']) + r['poi'] + r['vista']  # noqa: E731
         if key not in rows or size(row) > size(rows[key]):
+            # a cópia que sai pode ter pontos de maestria que a que fica não tem: passam para a que fica
+            if key in rows and rows[key].get('_pts') and row.get('_pts'):
+                ids = {p[3] for p in row['_pts']['mastery']}
+                row['_pts']['mastery'] += [p for p in rows[key]['_pts']['mastery'] if p[3] not in ids]
+                row['mastery'] = len(row['_pts']['mastery'])
             rows[key] = row
+        elif row.get('_pts') and rows[key].get('_pts'):
+            ids = {p[3] for p in rows[key]['_pts']['mastery']}
+            rows[key]['_pts']['mastery'] += [p for p in row['_pts']['mastery'] if p[3] not in ids]
+            rows[key]['mastery'] = len(rows[key]['_pts']['mastery'])
     out = sorted(rows.values(), key=lambda r: (r['region'], r['lv'][0], r['name']))
     # mapa interativo: um arquivo com os pontos de todos os mapas de Tyria (posição = pixel no zoom 7 dos blocos oficiais)
     pts = {'maps': [], 'wp': [], 'poi': [], 'vista': [], 'heart': [], 'hc': [], 'mastery': []}
@@ -282,8 +296,9 @@ def build_maps() -> dict:
             continue
         mi = len(pts['maps'])
         pts['maps'].append([r['id'], r['name'], r['region'], r['lv'], p['rect'], p['label']])
-        for k in ('wp', 'poi', 'vista', 'heart', 'hc', 'mastery'):
+        for k in ('wp', 'poi', 'vista', 'heart', 'hc'):
             pts[k].extend([*row, mi] for row in p[k])
+        pts['mastery'].extend([x, y, region, mi] for x, y, region, _id in p['mastery'])   # o id só servia para não repetir
     write(DATA / 'maps.json', out)
     write(DATA / 'map' / 'points.json', pts)
     print(f'  {len(out)} mapas, {sum(len(r["wp"]) for r in out)} waypoints; no mapa interativo: '
@@ -312,9 +327,6 @@ def build_mounts() -> dict:
                      'skills': sk,
                      'skins': sorted([[clean(skins[s]['name']), icon(skins[s].get('icon'))] for s in t.get('skins', []) if s in skins])})
     write(DATA / 'mounts.json', out)
-    raptor = next((m for m in out if m['id'] == 'griffon'), out[0] if out else None)
-    if raptor and raptor['icon']:
-        home_icon('montarias', RENDER + raptor['icon'])
     print(f'  {len(out)} montarias, {sum(len(m["skins"]) for m in out)} skins')
     return {'mounts': len(out), 'mount_skins': sum(len(m['skins']) for m in out)}
 
@@ -335,9 +347,6 @@ def build_masteries() -> dict:
                                  'instr': clean(lv.get('instruction', '')), 'icon': icon(lv.get('icon')),
                                  'pts': lv.get('point_cost', 0), 'xp': lv.get('exp_cost', 0)} for lv in m.get('levels', [])]})
     write(DATA / 'masteries.json', {'mounts': MOUNT_MASTERIES, 'm': rows})
-    first = next((lv['icon'] for m in rows if m['id'] == 4 for lv in m['levels'] if lv['icon']), '')
-    if first:
-        home_icon('maestrias', RENDER + first)
     print(f'  {len(rows)} trilhas, {sum(len(m["levels"]) for m in rows)} níveis')
     return {'masteries': len(rows), 'mastery_levels': sum(len(m['levels']) for m in rows)}
 
@@ -361,29 +370,35 @@ def build_tp() -> dict:
 
 
 def build_home_icons() -> dict:
-    """Ícones oficiais dos atalhos da página inicial (categorias de conquistas e um item de crafting)."""
+    """Ícones oficiais dos atalhos da página inicial (categorias de conquistas, moedas e ícones do mapa do jogo)."""
     cats = {c['id']: c for c in get('achievements/categories?ids=5,6,7,10,13,496')}
     for name, cid in (('mapas', 5), ('conquistas', 7), ('comandos', 10), ('colecao', 6), ('historia', 496), ('pvp-wvw', 13)):
         if cats.get(cid, {}).get('icon'):
             home_icon(name, cats[cid]['icon'])
-    coin = get('items?ids=19976')   # Mystic Coin (atalho da Mystic Forge)
-    if coin and coin[0].get('icon'):
-        home_icon('forja', coin[0]['icon'])
-    clover = get('items?ids=19675')   # Mystic Clover
-    if clover and clover[0].get('icon'):
-        home_icon('receitas', clover[0]['icon'])
-    tpl = get('items?ids=92209')   # Build Template Expansion (atalho do Build Maker)
-    if tpl and tpl[0].get('icon'):
-        home_icon('build-maker', tpl[0]['icon'])
-    hall = get('guild/upgrades?ids=1203')   # Isle of Reflection (salão de guilda; atalho de Homestead e guilda)
-    if hall and hall[0].get('icon'):
-        home_icon('homestead', hall[0]['icon'])
+    # Atalhos com ícone de fundo transparente, para encaixar no losango da grade (ícones de item vêm num quadrado
+    # opaco e ficavam "um quadrado dentro do losango"). Gravados sempre (force), por isso só são definidos aqui.
+    more = {c['id']: c for c in get('achievements/categories?ids=2,4,108,110,114')}
+    for name, cid in (('personagem', 2),       # Hero
+                      ('receitas', 4),         # Tradesman (atalho de Crafting)
+                      ('maestrias', 108),      # Mastery Insights
+                      ('build-maker', 110),    # Specializations
+                      ('lendarias', 114)):     # Legendary Weapons (atalho de Itens)
+        if more.get(cid, {}).get('icon'):
+            home_icon(name, more[cid]['icon'], force=True)
+    files = {f['id']: f['icon'] for f in get('files?ids=map_vendor_mystic_forge')}
+    if files.get('map_vendor_mystic_forge'):    # o ícone da Mystic Forge no mapa do jogo
+        home_icon('forja', files['map_vendor_mystic_forge'], force=True, fill=True)
+    guild = next((c for c in get('currencies?ids=16') if c.get('icon')), None)   # Guild Commendation
+    if guild:
+        home_icon('homestead', guild['icon'], force=True)
+    # Montarias: a API não tem ícone transparente de montaria; o ícone do Griffon vai recortado num círculo suave
+    griffon = get('mounts/types/griffon')
+    skin = get(f"mounts/skins?ids={griffon['default_skin']}") if griffon and griffon.get('default_skin') else []
+    if skin and skin[0].get('icon'):
+        home_icon('montarias', skin[0]['icon'], force=True, round_mask=True)
     karma = next((c for c in get('currencies?ids=2') if c.get('icon')), None)   # Karma (atalho da aba Comerciantes)
     if karma:
         home_icon('comerciantes', karma['icon'])
-    kit = get('items?ids=35991')   # Total Makeover Kit (atalho da aba Personagem)
-    if kit and kit[0].get('icon'):
-        home_icon('personagem', kit[0]['icon'])
     return {}
 
 

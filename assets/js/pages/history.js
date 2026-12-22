@@ -3,11 +3,11 @@
 // crafting diário. Dados: assets/data/extra/pve/*.json (tools/build_gw2_extra.py, API oficial). As missões
 // (quests.json, ~600 KB) só são baixadas na aba História.
 // Endereço: #historia?tab=story&season=<id>&q=busca  ·  #historia?tab=dungeons|raids|open
-import { t } from '../i18n.js?v=gw-a5319827';
-import { helpTip } from '../help-tip.js?v=gw-a5319827';
-import { loadData, esc, normalize, chatButton } from '../data.js?v=gw-a5319827';
-import { openItemModal } from '../crafting.js?v=gw-a5319827';
-import { loadItemIndex } from './items.js?v=gw-a5319827';
+import { t } from '../i18n.js?v=gw-1683410c';
+import { helpTip } from '../help-tip.js?v=gw-1683410c';
+import { loadData, esc, normalize, chatButton } from '../data.js?v=gw-1683410c';
+import { openItemModal } from '../crafting.js?v=gw-1683410c';
+import { loadItemIndex } from './items.js?v=gw-1683410c';
 
 const TABS = ['story', 'dungeons', 'raids', 'open'];
 const tr = (key, fallback) => { const s = t(key); return s === key ? fallback : s; };

@@ -1,4 +1,5 @@
-/* Profissões e builds (#profissoes): assets/js/pages/professions.js */
+/* Estilos que eram da página Profissões e builds (removida) e que outras páginas ainda usam:
+   cartões de habilidade (sk-*) em Conquistas, Personagem e Wizard's Vault */
 .prof-picker {
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(118px, 1fr));

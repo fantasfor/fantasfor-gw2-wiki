@@ -1,7 +1,7 @@
 // Acesso aos dados do jogo (assets/data/*.json gerados por tools/build_gw2_data.py a partir da API oficial do GW2)
 // e peças compartilhadas pelas páginas (ícones, cartão de habilidade/trait, "Mostrar mais", copiar código do chat).
-import { t, locale } from './i18n.js?v=gw-a5319827';
-import { withVersion } from './site-version.js?v=gw-a5319827';
+import { t, locale } from './i18n.js?v=gw-1683410c';
+import { withVersion } from './site-version.js?v=gw-1683410c';
 
 const cache = {};
 
@@ -56,18 +56,33 @@ export function moreBlock(body, { cls = '', open = false } = {}) {
 
 // ------------------------------------------------------------------ fatos de habilidades e traits
 // rótulos que a API manda em inglês: os mais comuns ganham tradução (o resto fica como no jogo)
+// - com texto na API: o texto (traduzido se houver tradução; senão como no jogo);
+// - sem texto (a API manda só o tipo, ex.: "AttributeAdjust"): o nome legível do tipo (fact.type.*);
+// - AttributeAdjust com atributo (f.a): o nome do atributo ("Poder" / "Power") e o valor com sinal ("+120").
+const trOr = (key, fallback) => { const s = t(key); return s === key ? fallback : s; };
 export function factLabel(f) {
   if (f.k === 'Buff' || f.k === 'PrefixedBuff') return f.t; // nome de bênção/condição: como no jogo
-  const key = `fact.${f.t}`;
-  const tr = t(key);
-  return tr === key ? f.t : tr;
+  const raw = !f.t || f.t === f.k;
+  if (f.k === 'AttributeAdjust' && typeof f.a === 'string' && raw) return trOr(`attr.${f.a}`, f.a);
+  if (raw) return trOr(`fact.type.${f.k}`, f.k);
+  return trOr(`fact.${f.t}`, f.t);
+}
+
+export function factValue(f) {
+  if (f.k === 'AttributeAdjust' && f.v && !/^[-+]/.test(f.v)) return `+${f.v}`;
+  if (f.k === 'BuffConversion' && Array.isArray(f.a)) {
+    const pct = String(f.v || '').split('%')[0];
+    return `${pct}% ${trOr(`attr.${f.a[0]}`, f.a[0])} → ${trOr(`attr.${f.a[1]}`, f.a[1])}`;
+  }
+  return f.v;
 }
 
 export function factsHtml(list) {
   if (!list?.length) return '';
   return `<ul class="sk-facts">${list.map((f) => {
     const label = factLabel(f);
-    return `<li class="sk-fact"${f.d ? ` title="${esc(f.d)}"` : ''}>${f.i ? `<img src="${esc(iconUrl(f.i))}" alt="" loading="lazy" width="18" height="18" referrerpolicy="no-referrer">` : ''}<span>${esc(label)}${f.v ? `: <strong>${esc(f.v)}</strong>` : ''}</span></li>`;
+    const v = factValue(f);
+    return `<li class="sk-fact"${f.d ? ` title="${esc(f.d)}"` : ''}>${f.i ? `<img src="${esc(iconUrl(f.i))}" alt="" loading="lazy" width="18" height="18" referrerpolicy="no-referrer">` : ''}<span>${esc(label)}${v ? `: <strong>${esc(v)}</strong>` : ''}</span></li>`;
   }).join('')}</ul>`;
 }
 

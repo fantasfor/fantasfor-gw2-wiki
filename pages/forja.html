@@ -8,4 +8,21 @@
   <div id="forge-list" class="gp-list forge-list"></div>
   <p class="tp-note" id="forge-updated"></p>
   <p class="tp-note" data-i18n-html="forge.source"></p>
+
+  <!-- todas as receitas da Forja (dados da Guild Wars 2 Wiki, GFDL 1.3: assets/data/craft/forge.json), em blocos -->
+  <h2 class="forge-all-title" id="forge-all"><span data-i18n="forge.allTitle">Todas as receitas da Mystic Forge</span><button type="button" class="help-tip" aria-label="Ajuda" data-i18n-aria="site.help" data-tip-title="forge.allTitle" data-tip-key="forge.allHint1 forge.allHint2" aria-expanded="false">?</button></h2>
+  <div class="items-filters itm-filters forge-filters">
+    <input type="search" id="fg-search" class="items-search-input" placeholder="Buscar receita ou ingrediente (nome em inglês)..." data-i18n-placeholder="forge.search" aria-label="Buscar receita" data-i18n-aria="forge.search" />
+    <select id="fg-type" class="items-search-input itm-select" aria-label="Tipo" data-i18n-aria="itm.type"></select>
+    <select id="fg-rar" class="items-search-input itm-select" aria-label="Raridade" data-i18n-aria="craft.rarity"></select>
+    <select id="fg-ing" class="items-search-input itm-select" aria-label="Ingrediente" data-i18n-aria="forge.ingLabel"></select>
+    <select id="fg-sort" class="items-search-input itm-select" aria-label="Ordenar" data-i18n-aria="forge.sortLabel"></select>
+    <div class="items-stats"><span id="fg-count" data-i18n="site.loading">Carregando...</span></div>
+  </div>
+  <div id="fg-list" class="forge-recipes"></div>
+  <div class="items-more itm-more" id="fg-more" hidden>
+    <button type="button" class="guide-chip itm-more-btn"></button>
+    <small class="items-more-info"></small>
+  </div>
+  <p class="tp-note forge-credit" data-i18n-html="forge.allCredit"></p>
 </section>

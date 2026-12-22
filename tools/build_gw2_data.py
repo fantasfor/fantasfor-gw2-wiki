@@ -116,16 +116,21 @@ def fmt_time(sec) -> str:
 
 
 def fact(f: dict) -> dict | None:
-    """Fato de habilidade/trait -> {t: rótulo (inglês do jogo), k: tipo, v: valor já formatado, i: ícone}."""
+    """Fato de habilidade/trait -> {t: rótulo (inglês do jogo; sem texto na API = o tipo), k: tipo,
+    v: valor já formatado, i: ícone, a: atributo (AttributeAdjust: "Power"; BuffConversion: [origem, destino])}.
+    O site (data.js, factLabel) troca o tipo e o atributo por texto legível em PT/EN."""
     k = f.get('type', '')
     t = f.get('text', '') or k
     v = ''
+    a = None
+    if k == 'BuffArray' and not f.get('text'):
+        return None   # a API manda só o ícone, sem nenhum dado: não há o que mostrar
     if k in ('Recharge',):
         v = fmt_time(f.get('value', 0))
     elif k in ('Range', 'Number', 'AttributeAdjust', 'HealingAdjust'):
         v = str(num(f.get('value', 0))) if f.get('value') is not None else ''
-        if k == 'AttributeAdjust' and f.get('target'):
-            t = t or f['target']
+        if k == 'AttributeAdjust' and f.get('target') and f['target'] != 'None':
+            a = f['target']
     elif k == 'Distance' or k == 'Radius':
         v = str(num(f.get('distance', 0)))
     elif k == 'Damage':
@@ -152,6 +157,8 @@ def fact(f: dict) -> dict | None:
         return {'t': t, 'k': k, 'v': v, 'i': icon(f.get('icon')), **({'d': d} if d else {})}
     elif k == 'BuffConversion':
         v = f'{num(f.get("percent", 0))}% {f.get("source", "")} → {f.get("target", "")}'
+        if f.get('source') and f.get('target'):
+            a = [f['source'], f['target']]
     elif k == 'ComboField':
         v = f.get('field_type', '')
     elif k == 'ComboFinisher':
@@ -164,7 +171,7 @@ def fact(f: dict) -> dict | None:
         v = ''
     else:
         v = str(f.get('value', '')) if f.get('value') is not None else ''
-    return {'t': t, 'k': k, 'v': v, 'i': icon(f.get('icon'))}
+    return {'t': t, 'k': k, 'v': v, 'i': icon(f.get('icon')), **({'a': a} if a else {})}
 
 
 def facts(lst) -> list:
@@ -370,23 +377,59 @@ def build_legendaries() -> int:
 
 
 # ------------------------------------------------------------------ ícones da página inicial
-def home_icon(name: str, url: str) -> None:
-    """Baixa um ícone oficial para a grade da página inicial (assets/img/home-icons/<name>.png)."""
+def home_icon(name: str, url: str, force: bool = False, round_mask: bool = False, fill: bool = False) -> None:
+    """Baixa um ícone oficial para a grade da página inicial (assets/img/home-icons/<name>.png).
+
+    force: grava mesmo se o arquivo já existe (os atalhos definidos em build_home_icons).
+    round_mask: recorta um ícone de fundo quadrado num círculo de borda suave, para encaixar no losango da grade
+    como os ícones de fundo transparente (usado só quando a API não tem um ícone transparente bom).
+    fill: corta a sobra transparente em volta e aumenta o desenho até o tamanho dos outros ícones da grade.
+    """
     HOME_ICONS.mkdir(parents=True, exist_ok=True)
     f = HOME_ICONS / f'{name}.png'
-    if f.exists() and not FRESH:
+    if f.exists() and not FRESH and not force:
         return
     req = urllib.request.Request(url, headers={'User-Agent': UA})
     with urllib.request.urlopen(req, timeout=60) as r:
-        f.write_bytes(r.read())
+        data = r.read()
+    if round_mask:
+        import io
+        from PIL import Image, ImageDraw, ImageFilter
+        im = Image.open(io.BytesIO(data)).convert('RGBA')
+        big = 4   # desenha a máscara maior e reduz: borda lisa
+        w, h = im.size
+        m = Image.new('L', (w * big, h * big), 0)
+        pad = int(w * big * 0.05)
+        ImageDraw.Draw(m).ellipse((pad, pad, w * big - pad, h * big - pad), fill=255)
+        m = m.filter(ImageFilter.GaussianBlur(w * big * 0.035)).resize((w, h), Image.LANCZOS)
+        a = im.getchannel('A')
+        im.putalpha(Image.composite(a, Image.new('L', (w, h), 0), m) if a.getextrema() != (255, 255) else m)
+        out = io.BytesIO()
+        im.save(out, 'PNG', optimize=True)
+        data = out.getvalue()
+    if fill:
+        import io
+        from PIL import Image
+        im = Image.open(io.BytesIO(data)).convert('RGBA')
+        box = im.getchannel('A').point(lambda a: 255 if a > 20 else 0).getbbox()
+        if box:
+            part = im.crop(box)
+            side = max(part.size)
+            sq = Image.new('RGBA', (side, side), (0, 0, 0, 0))
+            sq.paste(part, ((side - part.width) // 2, (side - part.height) // 2))
+            canvas = Image.new('RGBA', (64, 64), (0, 0, 0, 0))
+            canvas.paste(sq.resize((58, 58), Image.LANCZOS), (3, 3))
+            out = io.BytesIO()
+            canvas.save(out, 'PNG', optimize=True)
+            data = out.getvalue()
+    f.write_bytes(data)
 
 
 # ------------------------------------------------------------------ índice da busca da barra lateral
 # linhas: [tipo, nome pt, nome en, ícone, endereço, palavras-chave]  (assets/js/search.js)
 SEARCH_TYPES = ['page', 'prof', 'spec', 'skill', 'trait', 'legendary', 'event', 'achcat', 'recipe', 'map', 'mount',
                 'mastery', 'vendor']
-PAGES = [('profissoes', 'Profissões e builds', 'Professions & builds', 'specializations traits skills weapons build'),
-         ('itens', 'Itens', 'Items', 'items itens legendary armory arsenal lendario lendarias atributos stats'),
+PAGES = [('itens', 'Itens', 'Items', 'items itens legendary armory arsenal lendario lendarias atributos stats'),
          ('forja', 'Mystic Forge', 'Mystic Forge', 'forja mistica mystic forge clover trevo promocao'),
          ('eventos', 'World bosses e eventos', 'World bosses & events', 'timer horario meta event boss tequatl'),
          ('cofre', "Wizard's Vault (dailies)", "Wizard's Vault (dailies)", 'daily diarias semanais weekly astral acclaim cofre'),
@@ -415,34 +458,33 @@ def build_search() -> None:
     for p in profs:
         slug = p['id'].lower()
         d = json.loads((DATA / 'prof' / f'{slug}.json').read_text(encoding='utf-8'))
-        add('prof', p['name'], p['name'], p['icon'], f'#profissoes?p={slug}', p['armor'])
+        add('prof', p['name'], p['name'], p['icon'], f'#build-maker?prof={slug}', p['armor'])
         seen = set()
         for s in d['specs']:
-            add('spec', s['name'], s['name'], s['icon'], f'#profissoes?p={slug}&spec={s["id"]}',
+            add('spec', s['name'], s['name'], s['icon'], f'#build-maker?prof={slug}&spec={s["id"]}',
                 p['name'] + (' elite' if s['elite'] else ''))
             for tr in ([s['wt']] if s.get('wt') else []) + s['minor'] + s['major']:
                 add('trait', tr['name'], tr['name'], tr['icon'],
-                    f'#profissoes?p={slug}&spec={s["id"]}&focus=t{tr["id"]}', f'{p["name"]} {s["name"]}')
+                    f'#build-maker?prof={slug}&spec={s["id"]}', f'{p["name"]} {s["name"]}')
         for w in d['weapons']:
             for sk in w['skills']:
                 if sk['id'] in seen:
                     continue
                 seen.add(sk['id'])
                 add('skill', sk['name'], sk['name'], sk['icon'],
-                    f'#profissoes?p={slug}&tab=weapons&w={w["name"]}&focus=s{sk["id"]}', f'{p["name"]} {w["name"]}')
+                    f'#build-maker?prof={slug}', f'{p["name"]} {w["name"]}')
         for sk in d['skills']:
             if sk['id'] in seen:
                 continue
             seen.add(sk['id'])
-            tab = 'mechanic' if str(sk.get('pslot', '')).startswith('Profession') else 'skills'
-            add('skill', sk['name'], sk['name'], sk['icon'], f'#profissoes?p={slug}&tab={tab}&focus=s{sk["id"]}',
+            add('skill', sk['name'], sk['name'], sk['icon'], f'#build-maker?prof={slug}',
                 f'{p["name"]} {sk.get("pslot", "")}')
         for lg in d.get('legends', []):
             for sk in [lg['swap'], *lg['skills']]:
                 if sk['id'] in seen:
                     continue
                 seen.add(sk['id'])
-                add('skill', sk['name'], sk['name'], sk['icon'], f'#profissoes?p={slug}&tab=legends&focus=s{sk["id"]}',
+                add('skill', sk['name'], sk['name'], sk['icon'], f'#build-maker?prof={slug}',
                     f'{p["name"]} {lg["name"]}')
     leg = json.loads((DATA / 'legendaries.json').read_text(encoding='utf-8'))
     for it in leg['items']:
@@ -511,9 +553,6 @@ def main() -> None:
     n_leg = build_legendaries()
     profs = json.loads((DATA / 'professions.json').read_text(encoding='utf-8'))
     leg = json.loads((DATA / 'legendaries.json').read_text(encoding='utf-8'))
-    home_icon('profissoes', RENDER + profs[0]['icon_big'])
-    first_weapon = next(i for i in leg['items'] if i['type'] == 'Weapon')
-    home_icon('lendarias', RENDER + first_weapon['icon'])
     # ícone da categoria de conquistas "Bosses" (achievements/categories 16)
     boss_cat = get('achievements/categories?ids=16')[0]
     home_icon('eventos', boss_cat['icon'])

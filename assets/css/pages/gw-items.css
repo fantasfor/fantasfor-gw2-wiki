@@ -285,3 +285,115 @@
   font-size: 0.66rem;
   text-transform: uppercase;
 }
+
+/* todas as receitas */
+.forge-all-title {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 28px 0 10px;
+  font-size: 1.25rem;
+  scroll-margin-top: 70px;
+}
+
+.forge-recipes {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+  gap: 10px;
+  margin-top: 12px;
+}
+
+.forge-rec {
+  display: grid;
+  align-content: start;
+  gap: 8px;
+  min-width: 0;
+  padding: 10px;
+  border: 1px solid #2c2e30;
+  background: #151617;
+}
+
+.forge-rec-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.forge-rec-out {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+  color: inherit;
+  text-decoration: none;
+}
+
+.forge-rec-out span {
+  display: grid;
+  min-width: 0;
+}
+
+.forge-rec-out strong {
+  overflow: hidden;
+  color: var(--rar, #f1f1f1);
+  font-size: 0.9rem;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.forge-rec-out small {
+  color: var(--muted);
+  font-size: 0.72rem;
+}
+
+.forge-rec-icon {
+  width: 40px;
+  height: 40px;
+  flex: none;
+  border: 1px solid var(--rar, #3a3d40);
+}
+
+.forge-rec-yield {
+  flex: none;
+  color: #ecd760;
+  font-size: 0.78rem;
+  white-space: nowrap;
+}
+
+.forge-rec-ings {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.forge-rec-ings .ing-chip {
+  min-width: 0;
+}
+
+.ing-any {
+  border-style: dashed;
+}
+
+.forge-rec-foot {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  font-size: 0.78rem;
+}
+
+.forge-rec-foot .guide-chip {
+  font-size: 0.78rem;
+}
+
+.forge-rec-foot .wiki-src {
+  margin-left: auto;
+}
+
+@media (max-width: 420px) {
+  .forge-recipes {
+    grid-template-columns: 1fr;
+  }
+}

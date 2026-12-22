@@ -312,9 +312,11 @@
 
 /* página inicial: números e build do jogo */
 .home-stats {
-  margin-top: 10px !important;
-  color: var(--gold) !important;
-  font-size: 0.9rem !important;
+  margin: 10px 0 0 !important;
+  color: #de6028 !important;
+  font-size: 14px !important;
+  font-weight: 600;
+  letter-spacing: 0.3px;
 }
 
 .home-stats small {
@@ -346,8 +348,12 @@
   font-size: 12px;
 }
 .home-game-version .gv-tag { padding: 2px 8px; border: 1px solid #de6028; color: #f0a070; }
+.home-game-version .gv-checked { color: #b9b3a6; }
 .home-game-version .gv-live.is-ok { color: #7bc67b; }
 .home-game-version .gv-live.is-old { color: #e5c07b; }
 .home-game-version a { color: #de6028; text-decoration: none; }
 .home-game-version a:hover,
 .home-game-version a:focus-visible { text-decoration: underline; }
+/* página inicial: números e versão do jogo sem cor (pedido do dono em 22/12/2026) */
+.home-stats { color: #d9d2c5 !important; }
+.home-game-version, .gv-home { display: block; margin: 6px 0 0; padding: 0; border: 0; color: #9a9284; font-size: 13px; }

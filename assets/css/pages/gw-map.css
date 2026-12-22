@@ -367,3 +367,52 @@
 .mp-src a {
   color: #f08a84;
 }
+
+/* pontos de maestria: filtro por região (também é a legenda das cores) */
+.map-mast-regions {
+  display: grid;
+  gap: 2px;
+  margin: 2px 0 6px 22px;
+}
+
+.map-mast-region {
+  display: grid;
+  grid-template-columns: auto 18px minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 4px;
+  font-size: 0.74rem;
+  cursor: pointer;
+}
+
+.map-mast-region input {
+  margin: 0;
+  accent-color: #e2463f;
+}
+
+.map-mast-region span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.map-mast-region small {
+  color: var(--muted);
+  font-size: 0.68rem;
+}
+
+.map-mast-region:has(input:not(:checked)) img,
+.map-mast-region:has(input:disabled) {
+  opacity: 0.45;
+}
+
+.mp-mast {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+}
+
+@media (max-width: 860px) {
+  .map-mast-regions {
+    margin-left: 0;
+  }
+}

@@ -15,6 +15,7 @@ Chamado por tools/build_gw2_pages.py (build_all), antes dos itens. Sozinho:
 
 Saída (assets/data/craft/):
   forge.json    {r: [[item, quantidade, [[ingrediente, qtd], ...], página na wiki], ...],
+                 g: [mesmo formato; um ou mais ingredientes são o nome de um grupo, ex. "Exotic staff"],
                  items: {id: [nome, ícone, raridade]}}
   vendors.json  {v: {item: [[qtd, [[valor, moeda], ...], [mercadores], [lugares], total de mercadores], ...]},
                  cur: {moeda: [nome, ícone]}, items: {id: [nome, ícone, raridade]}}
@@ -112,20 +113,27 @@ def page_of(subject: str) -> str:
 def fetch_forge():
     print('  Mystic Forge (wiki)...')
     rows = ask('[[Has recipe source::Mystic forge]]', ['Has output game id', 'Has output quantity', 'Has ingredient with id'])
-    recipes, skipped = [], 0
+    recipes, generic, skipped = [], [], 0
     seen = set()
     for subject, r in rows:
         p = r['printouts']
         out = p.get('Has output game id') or []
         ings = p.get('Has ingredient with id') or []
         if not out or not ings:
-            skipped += 1
+            skipped += 1   # (na wiki, as trocas de atributo das infusões não têm item nem ingredientes nos dados)
             continue
         ing = []
         ok = True
+        is_generic = False
         for rec in sorted(ings, key=lambda x: (x.get('Has ingredient index', {}).get('item') or [0])[0]):
             iid = (rec.get('Has ingredient id', {}).get('item') or [None])[0]
             qty = (rec.get('Has ingredient quantity', {}).get('item') or [None])[0]
+            nm = ((rec.get('Has ingredient name', {}).get('item') or [{}])[0] or {}).get('fulltext')
+            if iid is None and nm and qty is not None:
+                # ingrediente "qualquer um do grupo" (ex.: Exotic staff, Charm): fica só o nome do grupo
+                ing.append([re.sub(r'\s*\(ingredient\)$', '', nm), num(qty)])
+                is_generic = True
+                continue
             if iid is None or qty is None:
                 ok = False
                 break
@@ -138,10 +146,12 @@ def fetch_forge():
         if key in seen:
             continue
         seen.add(key)
-        recipes.append([int(out[0]), num(n) or 1, ing, page_of(subject)])
+        (generic if is_generic else recipes).append([int(out[0]), num(n) or 1, ing, page_of(subject)])
     recipes.sort(key=lambda x: (x[0], len(x[2])))
-    print(f'    {len(recipes)} receitas da Forja ({skipped} sem ids completos ficaram de fora)')
-    return recipes
+    generic.sort(key=lambda x: (x[0], len(x[2])))
+    print(f'    {len(recipes)} receitas da Forja, mais {len(generic)} com ingrediente genérico '
+          f'({skipped} sem ids nos dados da wiki ficaram de fora)')
+    return recipes, generic
 
 
 # ------------------------------------------------------------------ mercadores
@@ -249,7 +259,7 @@ def make_converter(all_items: dict):
 def build_craft() -> dict:
     print('Crafting (Mystic Forge e mercadores da wiki, GFDL 1.3)...')
     OUT.mkdir(parents=True, exist_ok=True)
-    forge = fetch_forge()
+    forge, generic = fetch_forge()
     offers = fetch_vendors()
     all_items = load_items()
     cost_of, cur_out, unknown = make_converter(all_items)
@@ -273,12 +283,18 @@ def build_craft() -> dict:
     for gid in vend:
         vend[gid].sort(key=lambda g: (-g[4], len(g[1])))
 
-    need = {r[0] for r in forge} | {i[0] for r in forge for i in r[2]} | set(vend)
+    need = {r[0] for r in forge + generic} | {i[0] for r in forge + generic for i in r[2]} | set(vend)
     need |= {c[1] for gs in vend.values() for g in gs for c in g[1] if isinstance(c[1], int)}
     minis = {i: item_mini(all_items[i]) for i in need if i in all_items}
+    ok_ing = lambda i: i[0] in all_items or isinstance(i[0], str)  # noqa: E731
     forge = [r for r in forge if r[0] in all_items and all(i[0] in all_items for i in r[2])]
+    generic = [r for r in generic if r[0] in all_items and all(ok_ing(i) for i in r[2])]
+    used_ids = {r[0] for r in forge + generic} | {i[0] for r in forge + generic for i in r[2]}
 
-    write(OUT / 'forge.json', {'source': WIKI, 'license': 'GFDL-1.3', 'r': forge, 'items': {str(k): v for k, v in sorted(minis.items()) if k in {r[0] for r in forge} | {i[0] for r in forge for i in r[2]}}})
+    # r: receitas com todos os ids (entram na árvore do Crafting); g: receitas com um ingrediente genérico, em que o
+    # ingrediente é o nome do grupo (texto) em vez do id (só aparecem na lista da aba Mystic Forge)
+    write(OUT / 'forge.json', {'source': WIKI, 'license': 'GFDL-1.3', 'r': forge, 'g': generic,
+                               'items': {str(k): v for k, v in sorted(minis.items()) if k in used_ids}})
     write(OUT / 'vendors.json', {'source': WIKI, 'license': 'GFDL-1.3', 'v': {str(k): v for k, v in sorted(vend.items()) if k in all_items},
                                  'cur': cur_out, 'items': {str(k): v for k, v in sorted(minis.items())}})
 
@@ -313,8 +329,9 @@ def build_craft() -> dict:
     if unknown:
         top = sorted(unknown.items(), key=lambda x: -x[1])[:15]
         print('    moedas sem correspondência (mostradas como texto):', ', '.join(f'{k} ({v})' for k, v in top))
-    print(f'    {len(forge)} receitas da Forja, {len(vend)} itens com mercador')
-    return {'forge': len(forge), 'vendor_items': len(vend)}
+    print(f'    {len(forge)} receitas da Forja (+{len(generic)} com ingrediente genérico), {len(vend)} itens com mercador')
+    # 'forge' = todas as receitas listadas na página Mystic Forge (completas + com ingrediente 'qualquer')
+    return {'forge': len(forge) + len(generic), 'forge_complete': len(forge), 'forge_generic': len(generic), 'vendor_items': len(vend)}
 
 
 if __name__ == '__main__':

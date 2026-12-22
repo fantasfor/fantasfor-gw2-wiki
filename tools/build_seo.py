@@ -3,7 +3,7 @@ sitemap.xml e robots.txt.
 
 O site usa rotas com "#" (index.html#mapa). O Google ignora tudo depois do "#", então para cada
 seção existir na busca ela precisa de um endereço próprio. Este script cria, na raiz, um arquivo
-por seção (profissoes.html, lendarias.html, ...) que é uma cópia do index.html com título, descrição e
+por seção (itens.html, mapas.html, ...) que é uma cópia do index.html com título, descrição e
 endereço canônico próprios. Ao abrir, o main.js mostra a seção certa e troca o endereço para ./#mapa.
 
 Rode depois de adicionar/renomear páginas ou mudar textos abaixo, e SEMPRE antes de publicar (ele troca a versão ?v=):
@@ -35,18 +35,15 @@ MAX_TITLE, MAX_DESC = 60, 155
 
 # página (pages/<nome>.html) -> (nome curto, título para o Google, descrição para o Google)
 PAGES: dict[str, tuple[str, str, str]] = {
-    'home': ('Início', 'GW2 Wiki PT-BR: profissões e builds',
+    'home': ('Início', 'GW2 Wiki PT-BR: builds, itens e mapas',
              'Wiki de Guild Wars 2 em português: builds, lendárias, world bosses, Wizard\'s Vault, conquistas, '
              'receitas, mapas e montarias, com dados da API oficial.'),
-    'profissoes': ('Profissões e builds', 'GW2 profissões, especializações e traits',
-                   'As 9 profissões de Guild Wars 2 com especializações base e de elite, traits Adept, Expert e Master, '
-                   'armas, habilidades e mecânica F1 a F5.'),
     'itens': ('Itens', 'GW2 itens: atributos, receitas e preços',
               'Todos os itens de Guild Wars 2 com atributos, efeitos, vínculo, receita, preço no Trading Post e o '
               'Arsenal Lendário completo.'),
-    'forja': ('Mystic Forge', 'GW2 Mystic Forge: guia da Forja Mística',
-              'Guia da Mystic Forge de Guild Wars 2: como funciona, trevos, promoção de materiais, lendárias e '
-              'sorteios, com preço ao vivo dos itens.'),
+    'forja': ('Mystic Forge', 'GW2 Mystic Forge: todas as receitas',
+              'Todas as receitas da Mystic Forge de Guild Wars 2, com busca e filtros, e o guia da Forja: trevos, '
+              'materiais, lendárias e sorteios.'),
     'eventos': ('World bosses e eventos', 'GW2 world bosses e eventos: horários',
                 'Horário dos world bosses e metaeventos de Guild Wars 2 no seu fuso, com contagem regressiva, linha do '
                 'tempo e código do waypoint.'),
@@ -100,17 +97,14 @@ PAGES: dict[str, tuple[str, str, str]] = {
 
 # Card das redes sociais (og:* e twitter:*): em inglês, para o público internacional
 OG_EN: dict[str, tuple[str, str]] = {
-    'home': ('Guild Wars 2 Wiki — Professions, Builds & Legendaries',
-             'Free Guild Wars 2 wiki in English & Portuguese: professions, specializations, traits, skills and '
-             'legendary items — straight from the official API.'),
-    'profissoes': ('Guild Wars 2 Professions — Specializations, Traits & Skills',
-                   'All 9 GW2 professions with core and elite specializations, every trait, weapon skill, utility '
-                   'and the F1–F5 mechanic.'),
+    'home': ('Guild Wars 2 Wiki — Builds, Items & Interactive Map',
+             'Free Guild Wars 2 wiki in English & Portuguese: Build Maker, items and legendaries, world bosses, '
+             'interactive map and Trading Post — straight from the official API.'),
     'itens': ('Guild Wars 2 Items — Stats, Recipes & Prices',
               'Every GW2 item with stats, effects, binding, recipe, Trading Post price and the full Legendary Armory.'),
-    'forja': ('Guild Wars 2 Mystic Forge Guide',
-              'GW2 Mystic Forge guide: how it works, clovers, material promotion, legendaries and gambles, with '
-              'live item prices.'),
+    'forja': ('Guild Wars 2 Mystic Forge Recipes & Guide',
+              'Every GW2 Mystic Forge recipe with search and filters, plus the Forge guide: clovers, material '
+              'promotion, legendaries and gambles, with live prices.'),
     'eventos': ('Guild Wars 2 World Boss & Meta Event Timer',
                 'GW2 world boss and meta event times in your own time zone, with countdowns, a timeline and '
                 'waypoint codes.'),
@@ -160,7 +154,7 @@ OG_EN: dict[str, tuple[str, str]] = {
                  'GW2 chat commands explained: channels, party, squad, contacts, information and emotes.'),
 }
 
-PRIORITY = {'home': '1.0', 'profissoes': '0.9', 'itens': '0.9', 'forja': '0.7', 'eventos': '0.9', 'cofre': '0.8', 'conquistas': '0.8', 'crafting': '0.8', 'comerciantes': '0.8', 'build-maker': '0.8', 'colecao': '0.8', 'historia': '0.8', 'pvp-wvw': '0.8', 'homestead': '0.8',
+PRIORITY = {'home': '1.0', 'itens': '0.9', 'forja': '0.7', 'eventos': '0.9', 'cofre': '0.8', 'conquistas': '0.8', 'crafting': '0.8', 'comerciantes': '0.8', 'build-maker': '0.8', 'colecao': '0.8', 'historia': '0.8', 'pvp-wvw': '0.8', 'homestead': '0.8',
             'mapas': '0.8', 'montarias': '0.8', 'comandos': '0.7', 'mercado': '0.8',
             'maestrias': '0.8', 'personagem': '0.6', 'reportar': '0.3'}
 
@@ -261,6 +255,7 @@ def replace_between(text: str, start: str, end: str, body: str) -> str:
 REDIRECTS: dict[str, tuple[str, str]] = {
     'lendarias': ('itens', 'quick=armory'),   # a aba Lendárias virou o atalho "Arsenal Lendário" da aba Itens
     'receitas': ('crafting', ''),             # "Receitas e crafting" virou "Crafting"; as receitas por disciplina ficam na aba Itens
+    'profissoes': ('build-maker', ''),        # "Profissões e builds" saiu: o Build Maker tem as profissões, traits e habilidades
 }
 
 

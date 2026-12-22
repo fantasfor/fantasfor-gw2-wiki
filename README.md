@@ -7,7 +7,6 @@ Site estático da wiki do Guild Wars 2 (SPA com rotas `#`), com a mesma base e o
 ## Páginas (versão 1.0.0)
 
 - **Página inicial**: números dos dados, notícias do GW2 (Steam), vídeos do canal e notas de atualização
-- **Profissões e builds** (`#profissoes`): 9 profissões, 81 especializações, traits Adept/Expert/Master, armas com habilidades 1–5, cura/utilitárias/elite, mecânica F1–F5 e lendas do Revenant; busca dentro da profissão
 - **Lendárias** (`#lendarias`): itens do Arsenal Lendário, com filtros por categoria, tipo e peso
 - **World bosses e eventos** (`#eventos`): world bosses e metaeventos dos mapas no fuso de quem abre, com contagem regressiva, tabela do dia, linha do tempo e código do waypoint
 - **Wizard's Vault** (`#cofre`): temporada, todos os objetivos diários/semanais/especiais e a loja (os objetivos de hoje são de cada conta e precisam de chave; o site não pede chaves)

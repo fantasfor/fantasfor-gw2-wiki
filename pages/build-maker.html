@@ -4,8 +4,14 @@
     <p class="items-subtitle" data-i18n="bm.subtitle"></p>
   </div>
 
-  <!-- barra: nome, minhas builds, salvar, compartilhar, código de chat, .json -->
+  <!-- editor: topo (profissão, armas, ambiente, modo), abas, total de atributos e resumo da build -->
+  <div id="bm-main" class="bm-main">
+    <p class="wb-empty" data-i18n="site.loading">Carregando...</p>
+  </div>
+
+  <!-- embaixo: nome, minhas builds, salvar, compartilhar, código de chat, .json -->
   <section class="guide-tool bm-bar" aria-label="Build">
+    <h2 class="bm-h2" data-i18n="bm.saveShare">Salvar e compartilhar</h2>
     <div class="bm-bar-row">
       <label class="bm-field bm-name-field"><span data-i18n="bm.name">Nome da build</span>
         <input type="text" id="bm-name" class="items-search-input" maxlength="60" autocomplete="off" placeholder="Minha build" data-i18n-placeholder="bm.namePh" /></label>
@@ -31,8 +37,4 @@
     </div>
     <p class="bm-msg" id="bm-msg" role="status" aria-live="polite"></p>
   </section>
-
-  <div id="bm-main" class="bm-main">
-    <p class="wb-empty" data-i18n="site.loading">Carregando...</p>
-  </div>
 </section>

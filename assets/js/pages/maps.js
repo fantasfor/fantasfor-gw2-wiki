@@ -6,11 +6,11 @@
 //        assets/data/vend/index.json (camada Comerciantes: centro da área de cada mercador, tools/build_gw2_vendors.py).
 // Endereço: #mapas?m=15 (abre o mapa) · #mapas?wp=[&BPoAAAA=] (vai até o waypoint) · #mapas?ev=Tequatl the Sunless
 //           #mapas?vend=Nome do mercador&i=0 (vai até o lugar i do mercador, com marcador)
-import { t, getLang, locale } from '../i18n.js?v=gw-a5319827';
-import { loadData, esc, normalize, chatButton, fmtNum } from '../data.js?v=gw-a5319827';
-import { copyLinkButton } from '../share.js?v=gw-a5319827';
-import { helpTip } from '../help-tip.js?v=gw-a5319827';
-import { occurrences } from './events.js?v=gw-a5319827';
+import { t, getLang, locale } from '../i18n.js?v=gw-1683410c';
+import { loadData, esc, normalize, chatButton, fmtNum } from '../data.js?v=gw-1683410c';
+import { copyLinkButton } from '../share.js?v=gw-1683410c';
+import { helpTip } from '../help-tip.js?v=gw-1683410c';
+import { occurrences } from './events.js?v=gw-1683410c';
 
 const LEAFLET_JS = 'https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js';
 const LEAFLET_CSS = 'https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css';
@@ -61,6 +61,65 @@ const loadImg = (src) => new Promise((res) => {
 const DEFAULT_ON = ['ev', 'wp', 'poi', 'vista', 'heart', 'hc', 'mastery', 'vend', 'labels',
   'dungeon', 'fractal', 'raid', 'craft', 'bank', 'tp', 'repair', 'guild', 'trainer', 'forge'];
 const LAYER_KEY = 'gw2-map-layers';
+// Pontos de maestria: a região vem da API (continents/.../maps: mastery_points[].region, a mesma de /v2/masteries).
+// A API não tem o ícone do ponto de maestria com a cor de cada região, então o ícone é desenhado aqui (losango com
+// brilho, como no jogo), na cor da região: comparada com a cor do fundo oficial das trilhas da região (/v2/masteries,
+// "background") e com as imagens de referência que o dono do site tirou do jogo.
+export const MASTERY_REGIONS = {
+  Tyria: '#ef3b2c',     // vermelho (Central Tyria)
+  Maguuma: '#45d65a',   // verde (Heart of Thorns)
+  Desert: '#c745e0',    // roxo (Path of Fire)
+  Tundra: '#3fd4ef',    // azul-claro (Icebrood Saga)
+  Jade: '#1fd09c',      // verde-água (End of Dragons)
+  Sky: '#f4bb22',       // dourado (Secrets of the Obscure)
+  Wild: '#3f7ff2',      // azul (Janthir Wilds)
+  Magic: '#f2822a'      // laranja (Visions of Eternity)
+};
+const MAST_KEY = 'gw2-map-mastery-off';   // regiões escondidas no filtro (fica salvo no navegador)
+const mix = (hex, to, a) => {
+  const n = parseInt(hex.slice(1), 16);
+  const c = [n >> 16, (n >> 8) & 255, n & 255].map((v) => Math.round(v + (to - v) * a));
+  return `rgb(${c.join(',')})`;
+};
+const rgba = (hex, a) => { const n = parseInt(hex.slice(1), 16); return `rgba(${n >> 16},${(n >> 8) & 255},${n & 255},${a})`; };
+// ícone do ponto de maestria (64x64): brilho em volta, losango facetado com contorno escuro e uma faísca
+function masteryIcon(color) {
+  const c = document.createElement('canvas');
+  c.width = 64; c.height = 64;
+  const g = c.getContext('2d');
+  const glow = g.createRadialGradient(32, 32, 4, 32, 32, 31);
+  glow.addColorStop(0, rgba(color, 0.75));
+  glow.addColorStop(0.55, rgba(color, 0.28));
+  glow.addColorStop(1, rgba(color, 0));
+  g.fillStyle = glow;
+  g.fillRect(0, 0, 64, 64);
+  const diamond = (cx, cy, rx, ry) => { g.beginPath(); g.moveTo(cx, cy - ry); g.lineTo(cx + rx, cy); g.lineTo(cx, cy + ry); g.lineTo(cx - rx, cy); g.closePath(); };
+  // pontas finas em cruz (o brilho do ícone do jogo)
+  [[32, 2, 35, 32, 32, 62, 29, 32], [2, 32, 32, 29, 62, 32, 32, 35]].forEach((p) => {
+    g.beginPath(); g.moveTo(p[0], p[1]); g.lineTo(p[2], p[3]); g.lineTo(p[4], p[5]); g.lineTo(p[6], p[7]); g.closePath();
+    g.fillStyle = mix(color, 255, 0.35); g.fill();
+  });
+  diamond(32, 32, 19, 24);
+  const body = g.createLinearGradient(18, 10, 46, 56);
+  body.addColorStop(0, mix(color, 255, 0.6));
+  body.addColorStop(0.45, color);
+  body.addColorStop(1, mix(color, 0, 0.55));
+  g.fillStyle = body;
+  g.fill();
+  g.lineWidth = 3;
+  g.strokeStyle = '#140f0a';
+  g.stroke();
+  // facetas: metade de cima mais clara e um losango interno
+  g.beginPath(); g.moveTo(32, 9); g.lineTo(50, 32); g.lineTo(14, 32); g.closePath();
+  g.fillStyle = 'rgba(255,255,255,0.16)'; g.fill();
+  diamond(32, 32, 8, 11);
+  g.fillStyle = mix(color, 255, 0.55); g.fill();
+  g.lineWidth = 1.2; g.strokeStyle = 'rgba(20,15,10,0.7)'; g.stroke();
+  // faísca
+  g.fillStyle = 'rgba(255,255,255,0.95)';
+  g.beginPath(); g.moveTo(26, 16); g.lineTo(27.5, 21); g.lineTo(32, 22.5); g.lineTo(27.5, 24); g.lineTo(26, 29); g.lineTo(24.5, 24); g.lineTo(20, 22.5); g.lineTo(24.5, 21); g.closePath(); g.fill();
+  return c;
+}
 const KNOWN_KEY = 'gw2-map-layers-known';   // camadas que existiam quando a escolha foi salva (as novas entram ligadas)
 
 let leafletPromise = null;
@@ -129,7 +188,13 @@ export async function initMapsPage(root, params) {
   const craftImgs = {};   // disciplina -> <img> (bancadas)
   const iconUrl = (k) => { const f = icons?.layers?.[k]; const p = f && icons.files?.[f]; return p ? RENDER + p : ''; };
   // ícone da camada na legenda, nos filtros, na busca e no resumo do mapa (ou o ponto colorido, sem ícone)
-  const layerIcon = (k) => (imgs[k]
+  // ícones dos pontos de maestria, um por região (desenhados no navegador: masteryIcon)
+  const mastImgs = Object.fromEntries(Object.entries(MASTERY_REGIONS).map(([r, col]) => [r, masteryIcon(col)]));
+  const mastSrc = Object.fromEntries(Object.entries(mastImgs).map(([r, cv]) => [r, cv.toDataURL('image/png')]));
+  const mastName = (r) => { const k = `mast.region.${r}`; const v = t(k); return v === k ? r : v; };
+  const layerIcon = (k) => (k === 'mastery'
+    ? `<img class="map-ico" src="${mastSrc.Tyria}" alt="" width="20" height="20" />`
+    : imgs[k]
     ? `<img class="map-ico" src="${esc(iconUrl(k))}" alt="" width="20" height="20" loading="lazy" />`
     : `<span class="map-dot" style="background:${LAYERS[k]?.color || LAYERS.labels.color}"></span>`);
   try {
@@ -224,7 +289,22 @@ export async function initMapsPage(root, params) {
   pts.vista.forEach(([x, y, mi]) => dot('vista', x, y, pop(t('maps.layer.vista'), 'vista', mi)).addTo(groups.vista));
   pts.heart.forEach(([x, y, obj, lv, chat, mi]) => dot('heart', x, y, pop(obj, 'heart', mi, `<span class="mp-meta">${esc(t('maps.level1', { n: lv }))}</span>${chat ? chatButton(chat) : ''}`)).addTo(groups.heart));
   pts.hc.forEach(([x, y, mi]) => dot('hc', x, y, pop(t('maps.layer.hc'), 'hc', mi)).addTo(groups.hc));
-  pts.mastery.forEach(([x, y, region, mi]) => dot('mastery', x, y, pop(t('maps.layer.mastery'), 'mastery', mi, region ? `<span class="mp-meta">${esc(region)}</span>` : '')).addTo(groups.mastery));
+  // pontos de maestria: ícone da região de cada um e filtro por região (as regiões escondidas ficam salvas)
+  const mastMarkers = [];   // [região, marcador]
+  pts.mastery.forEach(([x, y, region, mi]) => {
+    const img = mastImgs[region];
+    const html = pop(t('maps.layer.mastery'), 'mastery', mi, region ? `<span class="mp-meta mp-mast">${img ? `<img src="${mastSrc[region]}" alt="" width="18" height="18" />` : ''}${esc(mastName(region))}</span>` : '');
+    const m = (img ? new IconMarker(toLL(x, y), { img, radius: 6, scale: 1.15 }) : marker('mastery', x, y)).bindPopup(html, { className: 'map-info-popup', maxWidth: 320 });
+    mastMarkers.push([region, m]);
+  });
+  const mastRegions = Object.keys(MASTERY_REGIONS).filter((r) => mastMarkers.some(([x]) => x === r));
+  let mastOff = new Set();
+  try { mastOff = new Set(JSON.parse(localStorage.getItem(MAST_KEY)) || []); } catch (e) { /* ignora */ }
+  const applyMast = () => {
+    groups.mastery.clearLayers();
+    mastMarkers.forEach(([r, m]) => { if (!mastOff.has(r)) m.addTo(groups.mastery); });
+  };
+  applyMast();
 
   // serviços: masmorras, fractais, raides (API, posição exata), bancadas, banco, TP, reparo, guilda, treinadores e
   // Mystic Forge (wiki GFDL 1.3: centro da área, posição aproximada)
@@ -346,9 +426,19 @@ export async function initMapsPage(root, params) {
         <select data-craft-disc aria-label="${esc(t('maps.craftDisc'))}"${on.has('craft') ? '' : ' disabled'}>
           <option value="">${esc(t('maps.craftAll'))}</option>
           ${CRAFT_DISC.filter((d) => craftMarkers.some(([x]) => x === d)).map((d) => `<option value="${d}"${d === craftDisc ? ' selected' : ''}>${esc(discName(d))}</option>`).join('')}
-        </select></label>` : ''}`).join('');
+        </select></label>` : ''}${k === 'mastery' ? `<div class="map-mast-regions" role="group" aria-label="${esc(t('maps.mastRegions'))}">${mastRegions.map((r) => `<label class="map-mast-region">
+          <input type="checkbox" data-mast-region="${r}"${mastOff.has(r) ? '' : ' checked'}${on.has('mastery') ? '' : ' disabled'} />
+          <img src="${mastSrc[r]}" alt="" width="18" height="18" /><span>${esc(mastName(r))}</span><small>${esc(fmtNum(mastMarkers.filter(([x]) => x === r).length, 0))}</small>
+        </label>`).join('')}</div>` : ''}`).join('');
   }
   layersEl.addEventListener('change', (e) => {
+    if (e.target.matches('[data-mast-region]')) {
+      const r = e.target.dataset.mastRegion;
+      if (e.target.checked) mastOff.delete(r); else mastOff.add(r);
+      try { localStorage.setItem(MAST_KEY, JSON.stringify([...mastOff])); } catch (err) { /* ignora */ }
+      applyMast();
+      return;
+    }
     if (e.target.matches('[data-craft-disc]')) {
       craftDisc = e.target.value;
       try { localStorage.setItem(CRAFT_KEY, craftDisc); } catch (err) { /* ignora */ }
