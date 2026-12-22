@@ -1,12 +1,12 @@
-import { initUI } from './ui.js?v=gw-c87419a1';
-import { initHelpTips } from './help-tip.js?v=gw-c87419a1';
-import { t, getLang, setLang, applyI18n, locale } from './i18n.js?v=gw-c87419a1';
-import { loadData, esc, moreBlock } from './data.js?v=gw-c87419a1';
-import { trackPageView } from './analytics.js?v=gw-c87419a1';
-import { initFavorites, initHomeFavGrid } from './favorites.js?v=gw-c87419a1';
-import { setupSidebarSearch } from './search.js?v=gw-c87419a1';
-import { withVersion } from './site-version.js?v=gw-c87419a1';
-import { initSidebarCollapse } from './sidebar-collapse.js?v=gw-c87419a1';
+import { initUI } from './ui.js?v=gw-a5319827';
+import { initHelpTips } from './help-tip.js?v=gw-a5319827';
+import { t, getLang, setLang, applyI18n, locale } from './i18n.js?v=gw-a5319827';
+import { loadData, esc, moreBlock } from './data.js?v=gw-a5319827';
+import { trackPageView } from './analytics.js?v=gw-a5319827';
+import { initFavorites, initHomeFavGrid } from './favorites.js?v=gw-a5319827';
+import { setupSidebarSearch } from './search.js?v=gw-a5319827';
+import { withVersion } from './site-version.js?v=gw-a5319827';
+import { initSidebarCollapse } from './sidebar-collapse.js?v=gw-a5319827';
 
 // ícone de cada página na barra recolhida: os mesmos da navegação rápida da página inicial
 // (a página inicial usa o ícone de casa de sidebar-collapse.js)
@@ -24,26 +24,26 @@ const SITE_NAME = 'Guild Wars 2 Fantasfor Wiki (fansite)';
 // página -> função de inicialização (recebe o elemento raiz e os parâmetros da URL)
 // módulos das páginas: cada um só é baixado quando a página abre
 const pageModule = (path, name) => (...args) => import(path).then((m) => m[name](...args));
-const page_initProfessionsPage = pageModule('./pages/professions.js?v=gw-c87419a1', 'initProfessionsPage');
-const page_initItemsPage = pageModule('./pages/items.js?v=gw-c87419a1', 'initItemsPage');
-const page_initForgePage = pageModule('./pages/forge.js?v=gw-c87419a1', 'initForgePage');
-const page_initEventsPage = pageModule('./pages/events.js?v=gw-c87419a1', 'initEventsPage');
-const page_initVaultPage = pageModule('./pages/vault.js?v=gw-c87419a1', 'initVaultPage');
-const page_initAchievementsPage = pageModule('./pages/achievements.js?v=gw-c87419a1', 'initAchievementsPage');
-const page_initBuildMakerPage = pageModule('./pages/buildmaker.js?v=gw-c87419a1', 'initBuildMakerPage');
-const page_initCollectionPage = pageModule('./pages/collection.js?v=gw-c87419a1', 'initCollectionPage');
-const page_initPvpWvwPage = pageModule('./pages/pvpwvw.js?v=gw-c87419a1', 'initPvpWvwPage');
-const page_initHomesteadPage = pageModule('./pages/homestead.js?v=gw-c87419a1', 'initHomesteadPage');
-const page_initHistoryPage = pageModule('./pages/history.js?v=gw-c87419a1', 'initHistoryPage');
-const page_initCraftingPage = pageModule('./pages/crafting-page.js?v=gw-c87419a1', 'initCraftingPage');
-const page_initVendorsPage = pageModule('./pages/vendors.js?v=gw-c87419a1', 'initVendorsPage');
-const page_initMapsPage = pageModule('./pages/maps.js?v=gw-c87419a1', 'initMapsPage');
-const page_initMountsPage = pageModule('./pages/mounts.js?v=gw-c87419a1', 'initMountsPage');
-const page_initCommandsPage = pageModule('./pages/commands.js?v=gw-c87419a1', 'initCommandsPage');
-const page_initTpPage = pageModule('./pages/tp.js?v=gw-c87419a1', 'initTpPage');
-const page_initMasteriesPage = pageModule('./pages/masteries.js?v=gw-c87419a1', 'initMasteriesPage');
-const page_initCharacterPage = pageModule('./pages/character.js?v=gw-c87419a1', 'initCharacterPage');
-const page_initReportPage = pageModule('./pages/report.js?v=gw-c87419a1', 'initReportPage');
+const page_initProfessionsPage = pageModule('./pages/professions.js?v=gw-a5319827', 'initProfessionsPage');
+const page_initItemsPage = pageModule('./pages/items.js?v=gw-a5319827', 'initItemsPage');
+const page_initForgePage = pageModule('./pages/forge.js?v=gw-a5319827', 'initForgePage');
+const page_initEventsPage = pageModule('./pages/events.js?v=gw-a5319827', 'initEventsPage');
+const page_initVaultPage = pageModule('./pages/vault.js?v=gw-a5319827', 'initVaultPage');
+const page_initAchievementsPage = pageModule('./pages/achievements.js?v=gw-a5319827', 'initAchievementsPage');
+const page_initBuildMakerPage = pageModule('./pages/buildmaker.js?v=gw-a5319827', 'initBuildMakerPage');
+const page_initCollectionPage = pageModule('./pages/collection.js?v=gw-a5319827', 'initCollectionPage');
+const page_initPvpWvwPage = pageModule('./pages/pvpwvw.js?v=gw-a5319827', 'initPvpWvwPage');
+const page_initHomesteadPage = pageModule('./pages/homestead.js?v=gw-a5319827', 'initHomesteadPage');
+const page_initHistoryPage = pageModule('./pages/history.js?v=gw-a5319827', 'initHistoryPage');
+const page_initCraftingPage = pageModule('./pages/crafting-page.js?v=gw-a5319827', 'initCraftingPage');
+const page_initVendorsPage = pageModule('./pages/vendors.js?v=gw-a5319827', 'initVendorsPage');
+const page_initMapsPage = pageModule('./pages/maps.js?v=gw-a5319827', 'initMapsPage');
+const page_initMountsPage = pageModule('./pages/mounts.js?v=gw-a5319827', 'initMountsPage');
+const page_initCommandsPage = pageModule('./pages/commands.js?v=gw-a5319827', 'initCommandsPage');
+const page_initTpPage = pageModule('./pages/tp.js?v=gw-a5319827', 'initTpPage');
+const page_initMasteriesPage = pageModule('./pages/masteries.js?v=gw-a5319827', 'initMasteriesPage');
+const page_initCharacterPage = pageModule('./pages/character.js?v=gw-a5319827', 'initCharacterPage');
+const page_initReportPage = pageModule('./pages/report.js?v=gw-a5319827', 'initReportPage');
 
 const PAGE_INIT = {
   profissoes: page_initProfessionsPage,
@@ -337,10 +337,26 @@ async function renderHomeStats(root) {
   const el = root.querySelector('#home-stats');
   if (!el) return;
   try {
-    // stats.json (tools/build_gw2_data.py): só as contagens e a build do jogo
-    const s = await loadData('stats');
+    // stats.json (tools/build_gw2_data.py): só as contagens e a build do jogo; os eventos vêm da agenda (events.json):
+    // cada evento ou world boss com waypoint conta uma vez (o mesmo número da camada "Bosses e eventos" do mapa)
+    const [s, ev] = await Promise.all([loadData('stats'), loadData('events').catch(() => null)]);
     const date = s.generated ? new Date(`${s.generated}T12:00:00`).toLocaleDateString(locale()) : '';
-    el.innerHTML = `${esc(t('home.stats', s))}<br><small>${esc(t('home.statsBuild', { build: s.build, date }))}</small>`;
+    const events = new Set((ev?.groups || []).flatMap((g) => Object.values(g.segs || {}).filter((x) => x.wp).map((x) => x.name))).size;
+    const counts = { items: s.items, recipes: s.recipes, forge: s.forge, vendors: s.vendors, chests: s.chests, events, achievements: s.achievements };
+    el.textContent = Object.entries(counts).filter(([, n]) => n > 0)
+      .map(([k, n]) => t(`home.st.${k}`, { n: Number(n).toLocaleString(locale()) })).join(' · ');
+    // versão do jogo dos dados + checagem ao vivo da build atual (GET /v2/build da API oficial)
+    let gv = root.querySelector('.home-game-version');
+    if (!gv) { gv = document.createElement('p'); gv.className = 'home-game-version'; el.insertAdjacentElement('afterend', gv); }
+    const notes = `<a href="https://en-forum.guildwars2.com/forum/6-game-release-notes/" target="_blank" rel="noopener noreferrer">${esc(t('home.gvNotes'))} ›</a>`;
+    gv.innerHTML = `<span class="gv-tag">${esc(t('home.statsBuild', { build: s.build, date }))}</span><span class="gv-live"></span>${notes}`;
+    fetch('https://api.guildwars2.com/v2/build', { cache: 'no-store' }).then((r) => (r.ok ? r.json() : null)).then((b) => {
+      const live = gv.querySelector('.gv-live');
+      if (!b || !b.id || !live) return;
+      const ok = Number(b.id) <= Number(s.build);
+      live.className = `gv-live ${ok ? 'is-ok' : 'is-old'}`;
+      live.textContent = t(ok ? 'home.gvUpToDate' : 'home.gvNewer', { build: b.id });
+    }).catch(() => {});
   } catch (e) { el.textContent = ''; }
 }
 

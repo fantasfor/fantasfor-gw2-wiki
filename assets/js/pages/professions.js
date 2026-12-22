@@ -3,10 +3,10 @@
 // Dados: assets/data/professions.json (lista) + assets/data/prof/<profissão>.json (detalhe, baixado ao abrir).
 // Ranger: aba Pets, com os 67 pets e as skills completas (assets/data/extra/extras/pets-full.json).
 // Endereço: #profissoes?p=guardian&tab=specs|weapons|skills|mechanic|legends|pets&spec=ID&w=Arma&q=busca&focus=s123|t123
-import { t, tCount } from '../i18n.js?v=gw-c87419a1';
-import { helpLine } from '../help-tip.js?v=gw-c87419a1';
-import { loadData, esc, normalize, gwIcon, iconUrl, skillCard } from '../data.js?v=gw-c87419a1';
-import { copyLinkButton } from '../share.js?v=gw-c87419a1';
+import { t, tCount } from '../i18n.js?v=gw-a5319827';
+import { helpLine } from '../help-tip.js?v=gw-a5319827';
+import { loadData, esc, normalize, gwIcon, iconUrl, skillCard } from '../data.js?v=gw-a5319827';
+import { copyLinkButton } from '../share.js?v=gw-a5319827';
 
 // cores usadas pela comunidade para cada profissão (identificação visual)
 const COLORS = {

@@ -1,5 +1,28 @@
 [
   {
+    "version": "0.5.1",
+    "date": "2026-12-21",
+    "pt": {
+      "added": [
+        "Página inicial: embaixo dos números, a build do jogo de onde os dados saíram e uma checagem automática que avisa se o jogo já está numa build mais nova, com o link para o que mudou no jogo"
+      ],
+      "changed": [
+        "Página inicial: a frase de abertura agora resume o que a wiki tem, e os números mostram itens, receitas, receitas da Mystic Forge, comerciantes, baús, eventos e world bosses e conquistas, contados direto dos dados do site",
+        "Dados atualizados para a build 211934 do jogo (entrou 1 item novo: Giftbringer's Tassets)"
+      ],
+      "fixed": []
+    },
+    "en": {
+      "added": [
+        "Home page: below the numbers, the game build the data comes from and an automatic check that tells you if the game is already on a newer build, with a link to what changed in the game"
+      ],
+      "changed": [
+        "Home page: the opening sentence now sums up what the wiki has, and the numbers show items, recipes, Mystic Forge recipes, vendors, chests, events and world bosses and achievements, counted straight from the site data",
+        "Data updated to game build 211934 (1 new item: Giftbringer's Tassets)"
+      ],
+      "fixed": []
+    }
+  },  {
     "version": "0.5.0",
     "date": "2026-12-19",
     "pt": {

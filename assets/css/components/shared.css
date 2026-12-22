@@ -335,3 +335,19 @@
   }
   main, #main-content { margin-left: 0 !important; width: 100%; }
 }
+
+/* Página inicial: versão do jogo dos dados + checagem ao vivo da build (main.js renderHomeStats) */
+.home-game-version {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 12px;
+  margin: 8px 0 0;
+  font-size: 12px;
+}
+.home-game-version .gv-tag { padding: 2px 8px; border: 1px solid #de6028; color: #f0a070; }
+.home-game-version .gv-live.is-ok { color: #7bc67b; }
+.home-game-version .gv-live.is-old { color: #e5c07b; }
+.home-game-version a { color: #de6028; text-decoration: none; }
+.home-game-version a:hover,
+.home-game-version a:focus-visible { text-decoration: underline; }
